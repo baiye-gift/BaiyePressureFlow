@@ -1,0 +1,11 @@
+{
+  "profile": "product-admin",
+  "sourceRoots": ["src"],
+  "locale": "zh-CN",
+  "canonicalMap": "UX-CONTRACT.md",
+  "requiredCapabilities": ["Form", "Scrollbar", "Select/Listbox"],
+  "ownership": {"Form": "native", "Scrollbar": "native", "Select/Listbox": "native"},
+  "requiredCommands": ["unit", "native", "assets"],
+  "commands": {"unit": "pwsh -File tools/test.ps1", "native": "pwsh -File tools/test.ps1 -Suite Native", "assets": "python tools/verify-assets.py"},
+  "evidence": {"nativeInteraction": "docs/playtest.md"}
+}

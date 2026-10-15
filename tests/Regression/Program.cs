@@ -1,0 +1,24 @@
+using System;
+using System.Reflection;
+
+static class Program
+{
+    static int passed, failed;
+    static float Rule(string name, params object[] args)
+    {
+        var type = Assembly.GetExecutingAssembly().GetType("Baiye.PressureFlow.PressureRules");
+        if (type == null) throw new Exception("PressureRules behavior is not implemented");
+        return (float)type.GetMethod(name, BindingFlags.Public | BindingFlags.Static).Invoke(null, args);
+    }
+    static void Equal(float expected, float actual) { if (Math.Abs(expected - actual) > .0001f || float.IsNaN(actual)) throw new Exception($"expected {expected}, got {actual}"); }
+    static void Test(string name, Action action) { try { action(); passed++; Console.WriteLine("PASS " + name); } catch (Exception ex) { failed++; Console.WriteLine("FAIL " + name + ": " + ex.GetBaseException().Message); } }
+    static int Main()
+    {
+        Test("high pipe capacity leaves ordinary pipe unchanged", () => { Equal(200,Rule("Capacity",false,true)); Equal(10,Rule("Capacity",false,false)); Equal(20,Rule("Capacity",true,true)); Equal(1,Rule("Capacity",true,false)); });
+        Test("pump base and maximum rates differ from gas pipe capacity", () => { Equal(10,Rule("PumpRate",false,1f)); Equal(200,Rule("PumpRate",false,20f)); Equal(.5f,Rule("PumpRate",true,1f)); Equal(10,Rule("PumpRate",true,20f)); });
+        Test("configured flow determines power without actual throughput input", () => { Equal(240,Rule("Power",1f,5f)); Equal(1200,Rule("Power",20f,5f)); Equal(720,Rule("Power",10.5f,5f)); Equal(240,Rule("Power",20f,1f)); Equal(4800,Rule("Power",20f,20f)); });
+        Test("invalid pump flow repairs safely rather than escaping limits", () => { Equal(1,Rule("ClampMultiplier",float.NaN)); Equal(1,Rule("ClampMultiplier",float.PositiveInfinity)); Equal(1,Rule("ClampMultiplier",-10f)); Equal(20,Rule("ClampMultiplier",100f)); });
+        Test("invalid power configuration uses documented safe default", () => { Equal(5,Rule("ClampPower",float.NaN)); Equal(5,Rule("ClampPower",float.NegativeInfinity)); Equal(1,Rule("ClampPower",0f)); Equal(20,Rule("ClampPower",500f)); });
+        Console.WriteLine($"TOTAL: {passed} passed, {failed} failed"); return failed == 0 ? 0 : 1;
+    }
+}
