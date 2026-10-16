@@ -1,11 +1,11 @@
 """Decode and validate original source + native KAnim; does not run Unity."""
 from pathlib import Path
-from PIL import Image, ImageChops
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 import hashlib, json, math, re, struct, xml.etree.ElementTree as ET
 
 ROOT = Path(__file__).resolve().parents[1]
 SIZES = {'pump':(1,2), 'pipe':(1,1), 'bridge':(3,1), 'valve':(2,1),
-         'shutoff':(2,1), 'adapter':(2,1), 'vent':(1,1)}
+         'shutoff':(2,1), 'adapter':(2,1), 'vent':(1,1), 'thermostat':(2,1)}
 BASE = {'ui','place','off','on','idle'}
 CHECKS = 0
 
@@ -115,7 +115,7 @@ def verify(name,kind):
     check(BASE<=clips.keys(),'missing base animation: '+name)
     native,hashes=read_anim(dest/(name+'_anim.bytes'))
     atlas=Image.open(dest/(name+'.png'))
-    check(atlas.mode=='RGBA' and max(atlas.size)<=2048,'atlas alpha/size: '+name)
+    check(atlas.mode=='RGBA' and max(atlas.size)<=1024 and atlas.height<=512,'atlas alpha/size budget: '+name)
     check(atlas.getchannel('A').getextrema()==(0,255),'atlas missing transparent/opaque pixels')
     build=read_build(dest/(name+'_build.bytes'),len(files))
     check(clips.keys()==native.keys(),'source/native clip mismatch')
@@ -209,6 +209,39 @@ def verify(name,kind):
             rotated=preview.rotate(angle,expand=True)
             check(rotated.size==((512,256) if angle%180==0 else (256,512)),'rotated adapter footprint')
             check(rotated.getchannel('A').getbbox() is not None,'empty rotated adapter')
+    if kind=='thermostat':
+        required=BASE|{'heating','cooling','passthrough','blocked'}
+        check(set(native)==required,'thermostat static clip contract')
+        fixed={'port_input','port_output','direction'}
+        reference={hashes.get(p[0]):p for p in native['place'][1][0] if hashes.get(p[0]) in fixed}
+        check(set(reference)==fixed,'thermostat permanent directional symbols')
+        for clip,(_,frames) in native.items():
+            check(len(frames)==1,'thermostat must never have ambient animation')
+            if clip!='ui':
+                current={hashes.get(p[0]):p for p in frames[0] if hashes.get(p[0]) in fixed}
+                check(current==reference,'thermostat flow marks changed with state')
+        for symbol,x in (('port_input',-.5),('port_output',.5)):
+            _,b=geometry(reference[symbol],build)
+            check(b[0]<=x<=b[2] and b[1]<=.5<=b[3],'thermostat mark must cover actual port cell')
+        states=[native[c][1][0] for c in ('off','heating','cooling','passthrough','blocked')]
+        check(len({str(f) for f in states})==5,'thermostat status frames must differ')
+        preview=decode_frame(native['place'][1][0],build,atlas,(512,256))
+        for angle in (0,90,180,270):
+            rotated=preview.rotate(angle,expand=True)
+            check(rotated.size==((512,256) if angle%180==0 else (256,512)),'thermostat rotated footprint')
+            check(rotated.getchannel('A').getbbox() is not None,'empty rotated thermostat')
+        states_out=Image.new('RGB',(1280,750),'#282C35');d=ImageDraw.Draw(states_out)
+        label_font=ImageFont.truetype('C:/Windows/Fonts/msyh.ttc',22)
+        d.text((20,15),'恒温器状态与四向旋转 · 实际编译资源离线解码，非游戏截图',font=label_font,fill='#F1D8A0')
+        for i,(clip,label) in enumerate((('off','停止'),('heating','加热'),('cooling','冷却'),('passthrough','直通'),('blocked','阻塞'))):
+            image=decode_frame(native[clip][1][0],build,atlas,(512,256)).resize((256,128),Image.Resampling.LANCZOS)
+            states_out.paste(image,(i*256,70),image);d.text((i*256+80,205),label,font=label_font,fill='#F1D8A0')
+        for i,angle in enumerate((0,90,180,270)):
+            image=preview.rotate(angle,expand=True);image.thumbnail((290,290),Image.Resampling.LANCZOS)
+            states_out.paste(image,(i*320+(320-image.width)//2,320),image)
+            d.text((i*320+90,640),str(angle)+'°',font=label_font,fill='#F1D8A0')
+        (ROOT/'art/native-decoded').mkdir(exist_ok=True)
+        states_out.save(ROOT/'art/native-decoded'/(name+'-states.png'))
     # Keep a decoded native frame next to its editable sources for review.
     decoded=ROOT/'art/native-decoded';decoded.mkdir(exist_ok=True)
     decode_frame(native['place'][1][0],build,atlas,(w*256,h*256)).save(decoded/(name+'.png'))
@@ -246,8 +279,22 @@ def main():
     check((ROOT/'art/palette.json').is_file(),'missing art/palette.json')
     report=[verify(f'baiye_pressure_{medium}_{kind}',kind) for medium in ('liquid','gas') for kind in SIZES]
     verify_medium_shapes()
+    sheet=Image.new('RGB',(1920,1680),'#282C35');d=ImageDraw.Draw(sheet)
+    label_font=ImageFont.truetype('C:/Windows/Fonts/msyh.ttc',23)
+    d.text((25,15),'十六种建筑 · 实际编译资源离线解码，非游戏截图',font=label_font,fill='#F1D8A0')
+    for i,item in enumerate(report):
+        x=(i%4)*480+30;y=(i//4)*395+75;im=Image.open(ROOT/'art/native-decoded'/(item['asset']+'.png'))
+        half=im.resize((im.width//2,im.height//2),Image.Resampling.LANCZOS);sheet.paste(half,(x,y),half)
+        small=im.resize((item['footprint'][0]*32,item['footprint'][1]*32),Image.Resampling.LANCZOS);sheet.paste(small,(x,y+280),small)
+        d.text((x,y+350),item['asset'].removeprefix('baiye_pressure_'),font=label_font,fill='#F1D8A0')
+    sheet.save(ROOT/'art/native-decoded/contact-sheet.png')
     (ROOT/'art/asset-manifest.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
-    print(f'PASS {CHECKS} asset assertions; 14 original KAnim packages; ANIM/BILD decode, UV/symbol/frame references, source alpha, footprint bounds, 16 pipe masks and seams, native aliases, pump mechanics, fixed adapter ports and arrows. No Unity rendering.')
+    check(len(report)==16,'sixteen original assets')
+    check(sum(item['atlas'][0]*item['atlas'][1] for item in report)<=4500000,'total atlas pixel budget')
+    native_files=[p for p in (ROOT/'anim/assets').rglob('*') if p.is_file()]
+    expected={ROOT/'anim/assets'/item['asset']/(item['asset']+suffix) for item in report for suffix in ('.png','_anim.bytes','_build.bytes')}
+    check(set(native_files)==expected,'sixteen exact native triplets; no extra runtime files')
+    print(f'PASS {CHECKS} asset assertions; 16 original KAnim packages; ANIM/BILD decode, UV/symbol/frame references, source alpha, footprint bounds, 16 pipe masks and seams, native aliases, pump mechanics, fixed adapter ports/arrows, thermostat static states and permanent ports. No Unity rendering.')
     for item in report:
         print(f"{item['asset']}: footprint {item['footprint']}, atlas {item['atlas']}, {item['sprites']} source sprites, {len(item['clips'])} clips")
 

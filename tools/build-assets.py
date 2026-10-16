@@ -10,12 +10,12 @@ import argparse, copy, json, math, os, subprocess, xml.etree.ElementTree as ET
 
 ROOT=Path(__file__).resolve().parents[1]
 SCALE=100/256
-PALETTE={'ink':'#282D35','shadow':'#34353D','graphite':'#454953',
-         'steel':'#666C73','edge':'#8B9294','ochre':'#C69A49',
-         'ochre_shadow':'#8C6538','sand':'#E5CE99','high':'#E47B65',
-         'high_shadow':'#A95248','low':'#91A7A7','dark':'#1D232A'}
+PALETTE={'ink':'#242634','shadow':'#303343','graphite':'#545560',
+         'steel':'#7B7A7C','edge':'#B1A99B','ochre':'#CDA45C',
+         'ochre_shadow':'#8C654C','sand':'#F1D8A0','high':'#D77562',
+         'high_shadow':'#8C4D4E','low':'#92A5A0','dark':'#20242E'}
 SIZES={'pump':(1,2),'pipe':(1,1),'bridge':(3,1),'valve':(2,1),
-       'shutoff':(2,1),'adapter':(2,1),'vent':(1,1)}
+       'shutoff':(2,1),'adapter':(2,1),'vent':(1,1),'thermostat':(2,1)}
 SS=2
 
 def font(size,bold=True,zh=False):
@@ -24,20 +24,74 @@ def font(size,bold=True,zh=False):
     return ImageFont.truetype(str(path),size)
 
 class Paint:
-    """Supersampled outline/paint primitives; hard-shadow cartoon construction."""
+    """Authored broken contours and pigment planes, baked once into sprites.
+
+    Shape-local marks follow the material/lighting, never whole-image dirt.
+    Long edges bow, corners sit out of square, contour widths vary, and each
+    painted face has broad warm upper/cool lower planes before sparse hatching.
+    """
     def __init__(self,w,h):
         self.im=Image.new('RGBA',(w*SS,h*SS));self.d=ImageDraw.Draw(self.im)
     def coords(self,points):return [(round(x*SS),round(y*SS)) for x,y in points]
+    def contour(self,points,closed=False):
+        out=[]; pairs=list(zip(points,points[1:]+points[:1] if closed else points[1:]))
+        for i,((x,y),(xx,yy)) in enumerate(pairs):
+            if i==0:out.append((x,y))
+            length=math.hypot(xx-x,yy-y);n=max(1,int(length/18))
+            for j in range(1,n+1):
+                t=j/n; amount=math.sin(math.pi*t)*math.sin((x+y)*.07+i*1.9)*min(2.1,length*.024)
+                out.append((x+(xx-x)*t-(yy-y)/max(1,length)*amount,y+(yy-y)*t+(xx-x)/max(1,length)*amount))
+        return out
     def poly(self,points,fill,outline='ink',width=6):
-        p=self.coords(points);self.d.polygon(p,fill=PALETTE.get(fill,fill))
-        if outline:self.d.line(p+[p[0]],fill=PALETTE.get(outline,outline),width=width*SS,joint='curve')
+        hand=self.contour(list(points),True);p=self.coords(hand);self.d.polygon(p,fill=PALETTE.get(fill,fill))
+        xs=[x for x,y in points];ys=[y for x,y in points];w=max(xs)-min(xs);h=max(ys)-min(ys)
+        if fill in ('graphite','steel','ochre','high','low') and min(w,h)>18:
+            # Broad irregular planes establish volume even at 32px; surface
+            # strokes remain sparse and deliberately subordinate to form.
+            mask=Image.new('L',self.im.size);ImageDraw.Draw(mask).polygon(p,fill=255)
+            marks=Image.new('RGBA',self.im.size);md=ImageDraw.Draw(marks)
+            x0,y0,x1,y1=min(xs),min(ys),max(xs),max(ys)
+            warm={'ochre':'#E5BD75','high':'#E58E73','graphite':'#68656A','steel':'#979187','low':'#AFBAB0'}[fill]
+            cool={'ochre':'#9D7551','high':'#A15C58','graphite':'#393E50','steel':'#535966','low':'#647C82'}[fill]
+            md.polygon(self.coords([(x0,y0),(x1,y0),(x1-6,y0+h*.24),(x0+w*.52,y0+h*.19),(x0,y0+h*.35)]),fill=warm)
+            md.polygon(self.coords([(x0,y1-h*.18),(x0+w*.4,y1-h*.26),(x1,y1-h*.34),(x1,y1),(x0,y1)]),fill=cool)
+            for i in range(max(1,min(6,int(w/55)))):
+                xx=x0+12+(i+.25)*max(12,(w-25)/max(1,min(6,int(w/55))))
+                yy=y0+h*(.43+.09*math.sin(xx*.2))
+                md.line(self.coords([(xx,yy),(min(x1-8,xx+11),yy-2)]),fill=cool,width=SS)
+                if h>60:md.line(self.coords([(xx+4,y1-h*.17),(xx+9,y1-h*.17-8)]),fill=cool,width=SS)
+            marks.putalpha(ImageChops.multiply(marks.getchannel('A'),mask));self.im.alpha_composite(marks)
+            self.d=ImageDraw.Draw(self.im)
+        if outline:
+            self.d.line(p+[p[0]],fill=PALETTE.get(outline,outline),width=width*SS,joint='curve')
+            # Weight lies on the underside/right: ink is a drawn silhouette,
+            # not a mathematically uniform vector stroke.
+            for i,(a,b) in enumerate(zip(points,points[1:]+points[:1])):
+                if b[0]<a[0] or b[1]>a[1]:
+                    seg=self.coords(self.contour([a,b]));self.d.line(seg,fill=PALETTE.get(outline,outline),width=(width+1+(i%2))*SS,joint='curve')
+            if fill in ('ochre','high','steel') and min(w,h)>30:
+                # Three deliberate edge nicks, with a pale exposed lip and a
+                # short dark return. They belong to the upper lit edge only.
+                nicks=Image.new('RGBA',self.im.size);nd=ImageDraw.Draw(nicks)
+                mask=Image.new('L',self.im.size);ImageDraw.Draw(mask).polygon(p,fill=255)
+                for fraction in (.22,.73):
+                    xx=min(xs)+w*fraction;yy=min(ys)+4
+                    nd.line(self.coords([(xx-3,yy),(xx+3,yy+2),(xx+7,yy)]),fill=PALETTE['sand'] if fill=='ochre' else PALETTE['edge'],width=2*SS)
+                nicks.putalpha(ImageChops.multiply(nicks.getchannel('A'),mask));self.im.alpha_composite(nicks);self.d=ImageDraw.Draw(self.im)
     def line(self,points,fill='ink',width=6):
-        self.d.line(self.coords(points),fill=PALETTE.get(fill,fill),width=width*SS,joint='curve')
+        self.d.line(self.coords(self.contour(list(points))),fill=PALETTE.get(fill,fill),width=width*SS,joint='curve')
     def ellipse(self,box,fill,outline='ink',width=6):
-        self.d.ellipse(tuple(round(v*SS) for v in box),fill=PALETTE.get(fill,fill),outline=PALETTE.get(outline,outline) if outline else None,width=width*SS)
+        x0,y0,x1,y1=box;cx=(x0+x1)/2;cy=(y0+y1)/2;rx=(x1-x0)/2;ry=(y1-y0)/2
+        if min(rx,ry)<7:
+            self.d.ellipse(tuple(round(v*SS) for v in box),fill=PALETTE.get(fill,fill),outline=PALETTE.get(outline,outline) if outline else None,width=width*SS);return
+        points=[(cx+rx*math.cos(i*math.pi/16)*(1+.015*math.sin(i*2.1)),cy+ry*math.sin(i*math.pi/16)*(1+.023*math.cos(i*1.7))) for i in range(32)]
+        self.poly(points,fill,outline,width)
     def rect(self,box,fill,outline='ink',width=6,radius=0):
-        b=tuple(round(v*SS) for v in box)
-        self.d.rounded_rectangle(b,radius=radius*SS,fill=PALETTE.get(fill,fill),outline=PALETTE.get(outline,outline) if outline else None,width=width*SS)
+        x0,y0,x1,y1=box;w=x1-x0;h=y1-y0
+        if min(w,h)<12:
+            self.d.rectangle(tuple(round(v*SS) for v in box),fill=PALETTE.get(fill,fill),outline=PALETTE.get(outline,outline) if outline else None,width=width*SS);return
+        r=min(radius,w*.2,h*.2);k=min(2.5,min(w,h)*.055)
+        self.poly([(x0+r,y0+k),(x1-r,y0),(x1,y0+r),(x1-k,y1-r),(x1-r,y1),(x0+r,y1-k),(x0,y1-r),(x0+k,y0+r)],fill,outline,width)
     def text(self,xy,text,size=25,fill='sand',anchor=None):
         self.d.text((xy[0]*SS,xy[1]*SS),text,font=font(size*SS),fill=PALETTE.get(fill,fill),anchor=anchor,stroke_width=0)
     def bolt(self,x,y,r=8):
@@ -47,6 +101,13 @@ class Paint:
     def plate(self,points,fill='graphite'):
         self.poly(points,fill)
         self.line([(points[0][0]+5,points[0][1]+7),(points[1][0]-5,points[1][1]+7)],'sand' if fill=='ochre' else 'edge',3)
+    def gauge(self,x,y,r=24):
+        self.ellipse((x-r-4,y-r-3,x+r+4,y+r+5),'graphite','ink',5)
+        self.ellipse((x-r,y-r,x+r,y+r),'sand','ink',3)
+        self.poly([(x-r+5,y+7),(x+r-5,y+3),(x+r-7,y+r-4),(x-r+6,y+r-4)],'ochre',None)
+        for deg in (205,250,295,340):
+            t=math.radians(deg);self.line([(x+math.cos(t)*(r-4),y+math.sin(t)*(r-4)),(x+math.cos(t)*(r-9),y+math.sin(t)*(r-9))],'ink',2)
+        self.line([(x-3,y+5),(x+8,y-12)],'high_shadow',3);self.ellipse((x-3,y-3,x+3,y+3),'ink',None)
     def wedge(self,x,y,w=48,h=80,fill='ochre'):
         self.poly([(x+8,y),(x+w,y+6),(x+w-8,y+h),(x,y+h-5)],fill)
         self.poly([(x+w-13,y+9),(x+w,y+6),(x+w-8,y+h),(x+w-20,y+h-4)],'ochre_shadow' if fill=='ochre' else 'shadow',None)
@@ -265,6 +326,12 @@ def pump(medium):
         for x in (81,113,145,177):p.line([(x,414),(x-7,441)],'steel',7)
         p.line([(53,414),(65,399),(181,397)],'sand',4)
     glyph(p,125,95,gas,11)
+    # A crooked capillary and oversized dial break the old flat box face.
+    p.line([(59,270),(43,263),(35,245),(38,181),(47,167)],'ink',12)
+    p.line([(59,270),(43,263),(35,245),(38,181),(47,167)],'ochre_shadow',6)
+    p.gauge(132,132,22)
+    p.poly([(178,345),(190,350),(186,402),(174,401)],'high','ink',4)
+    for y in (361,374,387):p.line([(178,y),(185,y-1)],'sand',2)
     a.layer('body',p.finish())
     p=Paint(*a.size)
     if gas:
@@ -358,6 +425,11 @@ def controls(medium,kind):
     p.bolt(208,146,7);p.bolt(302,139,7);p.bolt(205,199,6);p.bolt(300,194,6)
     p.rect((224,166,281,193),'dark','ink',4,radius=3)
     glyph(p,254,178,gas,9)
+    p.line([(180,161),(166,148),(164,105),(180,98)],'ink',10)
+    p.line([(180,161),(166,148),(164,105),(180,98)],'ochre_shadow',5)
+    p.gauge(331,94,24)
+    p.poly([(226,216),(279,215),(285,231),(224,234)],'graphite','ink',4)
+    p.line([(235,224),(272,222)],'sand',3)
     a.layer('body',p.finish())
     p=Paint(*a.size)
     if kind=='valve':
@@ -498,25 +570,105 @@ def vent(medium):
     a.clip('leak',parts,emission)
     return a
 
-def contact_sheet(assets):
-    # User-facing inventory shows only the fourteen buildable items.
-    out=Image.new('RGB',(2080,1460),'#24282F');d=ImageDraw.Draw(out)
-    d.text((40,18),'高压输运 · 压力工坊',font=font(40,zh=True),fill=PALETTE['sand'])
-    d.text((40,74),'原创美术预览 · 非游戏截图 · 液体与气体各 7 个建筑',font=font(22,False,zh=True),fill=PALETTE['low'])
-    labels={'pump':'两格可调泵','pipe':'高压管道','bridge':'高压管桥','vent':'高压排口','valve':'调节阀','shutoff':'自动化开关阀','adapter':'高低压转接头'}
-    for row,medium in enumerate(('liquid','gas')):
-        y=145+row*655
-        d.text((40,y-32),'液体输运 · 细圆管与环形接箍' if medium=='liquid' else '气体输运 · 宽风道与折板接缝',font=font(23,zh=True),fill=PALETTE['high'])
-        for kind,x,dy in [('pump',55,15),('pipe',370,35),('bridge',750,35),('vent',1670,35),('valve',365,310),('shutoff',955,310),('adapter',1515,310)]:
-            a=next(a for a in assets if a.medium==medium and a.kind==kind)
-            im=a.render(a.clips['place'][0][0]);out.paste(im,(x,y+dy),im)
-            d.text((x,y+dy+im.height+7),labels[kind]+f'  {SIZES[kind][0]}×{SIZES[kind][1]}',font=font(20,zh=True),fill=PALETTE['sand'])
-    d.text((40,1420),'HP 高压端 / LP 普通端 · 连接状态另见单独预览；三通、四通不属于额外建筑',font=font(21,False,zh=True),fill=PALETTE['low'])
-    out.save(ROOT/'docs/art-preview.png')
+def thermostat(medium):
+    a=Asset(medium,'thermostat');gas=medium=='gas';p=Paint(*a.size)
+    # Surface-mounted cast frame, recessed coil and exaggerated instrument.
+    # Asymmetric screw ears show how the unit embeds into a wall.
+    for x,y in ((160,45),(338,51),(168,200),(341,194)):
+        p.plate([(x-19,y-11),(x+17,y-14),(x+22,y+15),(x-17,y+18)],'graphite');p.bolt(x,y,7)
+    tube(p,84,428,128,42 if gas else 25,gas)
+    p.plate([(174,61),(308,49),(348,76),(342,181),(321,203),(176,207),(155,182),(158,84)],'graphite')
+    p.poly([(168,94),(182,79),(320,72),(332,93),(327,175),(313,191),(179,192),(168,175)],'dark','ink',5)
+    # Hand-wound copper serpentine, contrasted with offset cold-side fins.
+    for x in (190,213,237):
+        p.line([(x,90),(x-5,101),(x+2,160),(x+11,172),(x+17,163),(x+11,101)],'ink',13)
+        p.line([(x,90),(x-5,101),(x+2,160),(x+11,172),(x+17,163),(x+11,101)],'high_shadow',8)
+        p.line([(x-1,96),(x,146)],'high',3)
+    for y in (110,128,146,164):
+        p.poly([(272,y-3),(320,y-7),(326,y+4),(276,y+10)],'steel','ink',4)
+        p.line([(278,y),(317,y-4)],'edge',2)
+    p.plate([(168,55),(230,44),(259,57),(252,86),(173,92)],'ochre')
+    p.plate([(267,185),(329,177),(341,193),(330,212),(271,216)],'ochre')
+    p.gauge(290,70,29)
+    glyph(p,298,197,gas,9)
+    # An off-centre copper tube protrudes above the cast casing.
+    p.line([(216,56),(215,32),(230,23),(251,27),(258,40)],'ink',11)
+    p.line([(216,56),(215,32),(230,23),(251,27),(258,40)],'ochre',6)
+    a.layer('body',p.finish())
+    for side,x in (('input',128),('output',384)):
+        p=Paint(*a.size)
+        if gas:
+            p.plate([(x-37,80),(x+30,76),(x+39,93),(x+34,177),(x-34,180)],'steel')
+            p.rect((x-23,93,x+23,164),'graphite','ink',4)
+            p.bolt(x-26,90,5);p.bolt(x+26,166,5)
+        else:
+            p.ellipse((x-33,83,x+34,177),'ochre','ink',6)
+            p.ellipse((x-18,94,x+20,166),'shadow','ink',4)
+            p.line([(x-24,103),(x-25,148)],'sand',4)
+        p.rect((x-29,111,x+29,145),'sand','ink',3)
+        p.text((x,128),'IN' if side=='input' else 'OUT',21 if side=='input' else 18,'dark','mm')
+        a.layer('port_'+side,p.finish())
+    p=Paint(*a.size)
+    # Permanent local left-to-right arrows survive every state and rotation.
+    for x in (128,384):
+        p.poly([(x-23,193),(x+5,193),(x+5,185),(x+26,201),(x+5,216),(x+5,208),(x-23,208)],'sand','ink',3)
+    a.layer('direction',p.finish())
+    status_colors=('shadow','high','low','sand','ochre_shadow')
+    status_names=('off','heating','cooling','passthrough','blocked')
+    for index,(color,status) in enumerate(zip(status_colors,status_names)):
+        p=Paint(*a.size);p.rect((239,183,265,216),'dark','ink',3,radius=3)
+        if status=='heating':
+            p.poly([(246,207),(246,195),(241,195),(252,187),(262,195),(257,195),(257,207)],color,None)
+        elif status=='cooling':
+            p.poly([(246,189),(257,189),(257,201),(262,201),(252,211),(241,201),(246,201)],color,None)
+        elif status=='passthrough':
+            p.poly([(243,196),(253,196),(253,191),(261,201),(253,209),(253,204),(243,204)],color,None)
+        elif status=='blocked':
+            p.line([(245,192),(259,207)],'high',5);p.line([(259,192),(245,207)],'high',5)
+        else:p.rect((246,195,258,204),color,None)
+        im=p.finish();bounds=im.getchannel('A').getbbox();a.sprites['state_'+str(index)]=im.crop(bounds)
+        a.layout['state']={'x':((bounds[0]+bounds[2])/2-256)*SCALE,'y':(256-(bounds[1]+bounds[3])/2)*SCALE,'scale_x':SCALE,'scale_y':SCALE}
+    base=a.parts('body','port_input','port_output','direction')
+    for clip,index in (('place',0),('off',0),('on',0),('idle',0),('heating',1),('cooling',2),('passthrough',3),('blocked',4)):
+        a.clip(clip,base+[('state','state_'+str(index),dict(a.layout['state']))])
+    a.icon(a.clips['place'][0][0]);return a
 
-    detail=Image.new('RGB',(1440,800),'#24282F');d=ImageDraw.Draw(detail)
+def style_prototype(assets):
+    out=Image.new('RGB',(1536,1050),'#282C35');d=ImageDraw.Draw(out)
+    d.text((30,16),'手绘压力工坊 · 风格样张',font=font(32,zh=True),fill=PALETTE['sand'])
+    d.text((30,62),'离线美术预览，非游戏截图 · 每格256像素原图及32像素缩略',font=font(21,False,zh=True),fill=PALETTE['low'])
+    selection=[('liquid','pump',30,120),('liquid','valve',340,120),('liquid','thermostat',925,120),('gas','valve',340,580),('gas','thermostat',925,580)]
+    for medium,kind,x,y in selection:
+        a=next(a for a in assets if a.medium==medium and a.kind==kind);im=a.render(a.clips['place'][0][0]);out.paste(im,(x,y),im)
+        small=im.resize((SIZES[kind][0]*32,SIZES[kind][1]*32),Image.Resampling.LANCZOS);out.paste(small,(x+20,y+im.height+24),small)
+        title=('液体' if medium=='liquid' else '气体')+{'pump':'两格泵','valve':'调节阀','thermostat':'恒温器'}[kind]
+        d.text((x,y+im.height+108),title,font=font(21,zh=True),fill=PALETTE['sand'])
+    folder=ROOT/'art/prototypes';folder.mkdir(parents=True,exist_ok=True);out.save(folder/'handpainted-style.png')
+
+def contact_sheet(assets):
+    out=Image.new('RGB',(2080,2200),'#282C35');d=ImageDraw.Draw(out)
+    d.text((40,18),'高压输运 · 手绘压力工坊',font=font(40,zh=True),fill=PALETTE['sand'])
+    d.text((40,74),'离线美术预览 · 非游戏截图 · 液体与气体各8个建筑',font=font(22,False,zh=True),fill=PALETTE['low'])
+    labels={'pump':'两格可调泵','pipe':'高压管道','bridge':'高压管桥','vent':'高压排口','valve':'调节阀','shutoff':'自动化开关阀','adapter':'高低压转接头','thermostat':'恒温器'}
+    for row,medium in enumerate(('liquid','gas')):
+        y=145+row*1000
+        d.text((40,y-32),'液体输运 · 细圆管与环形接箍' if medium=='liquid' else '气体输运 · 宽风道与折板接缝',font=font(23,zh=True),fill=PALETTE['high'])
+        layout=[('pump',55,15),('pipe',370,35),('bridge',750,35),('vent',1670,35),('valve',365,330),('shutoff',955,330),('adapter',1515,330),('thermostat',365,650)]
+        for kind,x,dy in layout:
+            a=next(a for a in assets if a.medium==medium and a.kind==kind);im=a.render(a.clips['place'][0][0]);out.paste(im,(x,y+dy),im)
+            d.text((x,y+dy+im.height+7),labels[kind]+f'  {SIZES[kind][0]}×{SIZES[kind][1]}',font=font(20,zh=True),fill=PALETTE['sand'])
+        tx=960;ty=y+698
+        for line in ('恒温器：左端IN入口 → 右端OUT出口','四向旋转时，永久端口与箭头整体旋转','蛇管与散热鳍表示冷热机构，无环境热效应','HP / LP仅用于高低压转接头；未知方向为中性标记'):
+            d.text((tx,ty),line,font=font(22,False,zh=True),fill=PALETTE['low']);ty+=40
+        # Whole catalogue read at a literal32pixels per cell.
+        xx=tx
+        for kind in SIZES:
+            a=next(a for a in assets if a.medium==medium and a.kind==kind);im=a.render(a.clips['place'][0][0]);im=im.resize((SIZES[kind][0]*32,SIZES[kind][1]*32),Image.Resampling.LANCZOS);out.paste(im,(xx,y+930-im.height),im);xx+=im.width+22
+    d.text((40,2150),'连接形态另图展示；三通、四通均为同一管道建筑的自动状态。',font=font(21,False,zh=True),fill=PALETTE['low'])
+    out.save(ROOT/'docs/art-preview.png')
+    detail=Image.new('RGB',(1440,800),'#282C35');d=ImageDraw.Draw(detail)
     d.text((35,22),'管道连接状态 · 同一个建筑自动显示不同接法',font=font(31,zh=True),fill=PALETTE['sand'])
-    d.text((35,72),'下列不是新增建筑。管格连接哪些邻格，就显示对应形态；小图为 32 像素尺寸。',font=font(20,False,zh=True),fill=PALETTE['low'])
+    d.text((35,72),'下列不是新增建筑。管格连接哪些邻格，就显示对应形态；小图为32像素尺寸。',font=font(20,False,zh=True),fill=PALETTE['low'])
     for row,medium in enumerate(('liquid','gas')):
         a=next(a for a in assets if a.medium==medium and a.kind=='pipe');y=135+row*300
         d.text((35,y+62),'液体管' if medium=='liquid' else '气体管',font=font(25,zh=True),fill=PALETTE['high'])
@@ -526,6 +678,7 @@ def contact_sheet(assets):
             d.text((x+38,y+233),label,font=font(21,zh=True),fill=PALETTE['sand'])
     d.text((35,760),'离线资源预览；最终材质、缩放与拼接仍需游戏内检查。',font=font(19,False,zh=True),fill=PALETTE['low'])
     detail.save(ROOT/'docs/pipe-connections-preview.png')
+    style_prototype(assets)
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--kanimal',default='D:/缺氧mod开发/ForbiddenTechnologyPack/tools/kanimal-cli.exe');args=parser.parse_args()
@@ -533,9 +686,9 @@ def main():
     (ROOT/'art/palette.json').write_text(json.dumps({'authorship':'Original BaiyePressureFlow mechanical illustrations; reproducible geometry in tools/build-assets.py','pixels_per_cell':256,'scml_units_per_cell':100,'colors':PALETTE},indent=2)+'\n',encoding='utf-8')
     assets=[]
     for medium in ('liquid','gas'):
-        assets += [pump(medium),pipe(medium),bridge(medium),controls(medium,'valve'),controls(medium,'shutoff'),adapter(medium),vent(medium)]
+        assets += [pump(medium),pipe(medium),bridge(medium),controls(medium,'valve'),controls(medium,'shutoff'),adapter(medium),vent(medium),thermostat(medium)]
     for asset in assets:asset.compile(args.kanimal)
     contact_sheet(assets)
-    print('Built 14 original layered assets, shared atlases and native-scale standalone preview.')
+    print('Built 16 original layered assets, shared atlases and native-scale standalone preview.')
 
 if __name__=='__main__':main()

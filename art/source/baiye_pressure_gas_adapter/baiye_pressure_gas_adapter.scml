@@ -1,9 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
 <spriter_data scml_version="1.0" generator="BaiyePressureFlow Original Art" generator_version="0.1.0">
   <folder id="0">
-    <file id="0" name="body_0.png" width="343" height="117" pivot_x="0.5" pivot_y="0.5" />
-    <file id="1" name="port_high_0.png" width="93" height="163" pivot_x="0.5" pivot_y="0.5" />
-    <file id="2" name="port_low_0.png" width="70" height="132" pivot_x="0.5" pivot_y="0.5" />
+    <file id="0" name="body_0.png" width="352" height="121" pivot_x="0.5" pivot_y="0.5" />
+    <file id="1" name="port_high_0.png" width="100" height="166" pivot_x="0.5" pivot_y="0.5" />
+    <file id="2" name="port_low_0.png" width="76" height="136" pivot_x="0.5" pivot_y="0.5" />
     <file id="3" name="arrow_0.png" width="72" height="34" pivot_x="0.5" pivot_y="0.5" />
     <file id="4" name="arrow_1.png" width="72" height="34" pivot_x="0.5" pivot_y="0.5" />
     <file id="5" name="arrow_2.png" width="72" height="34" pivot_x="0.5" pivot_y="0.5" />
@@ -21,17 +21,17 @@
       </mainline>
       <timeline id="0" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.585938" y="45.898438" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="0.78125" y="45.898438" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="port_high">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="-52.929688" y="54.882812" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="-52.734375" y="54.296875" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="2" name="port_low">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="52.734375" y="53.515625" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="52.734375" y="53.125" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="3" name="arrow">
@@ -51,17 +51,17 @@
       </mainline>
       <timeline id="0" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.585938" y="45.898438" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="0.78125" y="45.898438" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="port_high">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="-52.929688" y="54.882812" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="-52.734375" y="54.296875" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="2" name="port_low">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="52.734375" y="53.515625" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="52.734375" y="53.125" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="3" name="arrow">
@@ -81,17 +81,17 @@
       </mainline>
       <timeline id="0" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.585938" y="45.898438" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="0.78125" y="45.898438" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="port_high">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="-52.929688" y="54.882812" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="-52.734375" y="54.296875" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="2" name="port_low">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="52.734375" y="53.515625" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="52.734375" y="53.125" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="3" name="arrow">
@@ -111,17 +111,17 @@
       </mainline>
       <timeline id="0" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.585938" y="45.898438" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="0.78125" y="45.898438" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="port_high">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="-52.929688" y="54.882812" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="-52.734375" y="54.296875" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="2" name="port_low">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="52.734375" y="53.515625" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="52.734375" y="53.125" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="3" name="arrow">
@@ -141,17 +141,17 @@
       </mainline>
       <timeline id="0" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.585938" y="45.898438" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="0.78125" y="45.898438" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="port_high">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="-52.929688" y="54.882812" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="-52.734375" y="54.296875" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="2" name="port_low">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="52.734375" y="53.515625" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="52.734375" y="53.125" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="3" name="arrow">
@@ -171,17 +171,17 @@
       </mainline>
       <timeline id="0" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.585938" y="45.898438" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="0.78125" y="45.898438" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="port_high">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="-52.929688" y="54.882812" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="-52.734375" y="54.296875" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="2" name="port_low">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="52.734375" y="53.515625" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="52.734375" y="53.125" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="3" name="arrow">
@@ -201,17 +201,17 @@
       </mainline>
       <timeline id="0" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.585938" y="45.898438" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="0.78125" y="45.898438" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="port_high">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="-52.929688" y="54.882812" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="-52.734375" y="54.296875" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="2" name="port_low">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="52.734375" y="53.515625" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="52.734375" y="53.125" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="3" name="arrow">

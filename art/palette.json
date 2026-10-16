@@ -3,17 +3,17 @@
   "pixels_per_cell": 256,
   "scml_units_per_cell": 100,
   "colors": {
-    "ink": "#282D35",
-    "shadow": "#34353D",
-    "graphite": "#454953",
-    "steel": "#666C73",
-    "edge": "#8B9294",
-    "ochre": "#C69A49",
-    "ochre_shadow": "#8C6538",
-    "sand": "#E5CE99",
-    "high": "#E47B65",
-    "high_shadow": "#A95248",
-    "low": "#91A7A7",
-    "dark": "#1D232A"
+    "ink": "#242634",
+    "shadow": "#303343",
+    "graphite": "#545560",
+    "steel": "#7B7A7C",
+    "edge": "#B1A99B",
+    "ochre": "#CDA45C",
+    "ochre_shadow": "#8C654C",
+    "sand": "#F1D8A0",
+    "high": "#D77562",
+    "high_shadow": "#8C4D4E",
+    "low": "#92A5A0",
+    "dark": "#20242E"
   }
 }

@@ -2,9 +2,21 @@
 
 本目录的预览是离线原图排版，不是游戏截图。所有设备轮廓、图层、接箍、标记与机械件由 `tools/build-assets.py` 的原创几何绘制；未读取或分发游戏、参考 Mod、相邻项目的图片。石墨铸件、错位承压筋、赭黄楔夹和珊瑚红高压端构成整套辨识。液体为水滴，气体为三条短气纹；泵的液体叉形吸入口与气体风栅另有结构区别。
 
+## 0.2.0 手绘修订与恒温器
+
+全部14个原有建筑重新绘制，并新增液体、气体恒温器，共16项、48个原生资源文件。源绘制直接修改每个零件的轮廓、装配角度、柱面或折板的明暗面：不均粗的深墨边、弯曲/错位夹具、暖色受光面与冷紫灰硬阴影，加上少量顺着材质的刷痕和限制在零件内部的边缘露底。泵加入毛细管、偏置表盘及刻度件，维持壳体静止、机构单独运动；原有圆管、风道、锥体、格栅各自的体积关系保留。没有整图脏点覆盖层、动态噪声、实时灯光或第三方纹理。
+
+恒温器资源名为 `baiye_pressure_{liquid,gas}_thermostat`，格数2×1，原图10层/帧，图集512×512，9个静态动画：`ui/place/off/on/idle/heating/cooling/passthrough/blocked`。壁挂螺栓耳、铜蛇管、冷侧折鳍与温度表形成独立轮廓。`port_input`、`port_output`和`direction`在所有状态下保持同一位置与图像；米色IN/OUT文字加两个同向箭头随建筑整体四向旋转，不画HP/LP标记，不用冷热颜色冒充压力规格。仅底部`state`帧表达停止、加热、冷却、直通或阻塞；没有环境排热动画。
+
+当前预算为16个图集、92张源PNG，合计4,325,376图集像素（按RGBA32换算16.5MiB），最大图集1024×512，原生48文件合计1,061,867字节。相对旧14项增加655,360像素，其中524,288来自两个恒温器，131,072来自手绘气体转接头图集重新打包。无新增运行时更新回调或效果；该面积换算不是Unity实际显存测量。
+
+先制作并查看 `art/prototypes/handpainted-style.png` 的原尺寸与32像素/格样张，再扩展全套。中文总览为 `docs/art-preview.png`；管道状态为 `docs/pipe-connections-preview.png`；实际编译字节解码总览为 `art/native-decoded/contact-sheet.png`，恒温器的`*-states.png`同时展示五状态与四向旋转。全部为离线预览，未启动游戏，不能替代Unity材质、墙层遮挡、缩放和运行状态验收。
+
+本轮校验检查真实ANIM/BILD的UV、alpha、矩阵、源图像一致性、格数边界、全部管道连接/拼缝/64像素连通性及32像素介质轮廓区分、泵静态待机与独立运动、排口脉冲、转接头固定HP/LP与箭头。新增检查恒温器9状态均为单帧，IN/OUT与箭头不随状态变化，五个状态帧互异，原生资源严格只有16组三件套，总图集面积不超过4,500,000像素。证据在 `.superpowers/thermostat-handpainted/art-red.log`、`art-build.log`、`art-green.log`、`art-budget.json`和`art-reproducible.log`。
+
 ## 输出与尺寸
 
-资源名均为 `baiye_pressure_{liquid,gas}_{pump,pipe,bridge,valve,shutoff,adapter,vent}`。每项有独立的透明 PNG 图集、`_anim.bytes` 与 `_build.bytes`，位于 `anim/assets/<资源名>/`。运行时不依赖 Python、Pillow 或 Kanimal。
+资源名均为 `baiye_pressure_{liquid,gas}_{pump,pipe,bridge,valve,shutoff,adapter,vent,thermostat}`。每项有独立的透明 PNG 图集、`_anim.bytes` 与 `_build.bytes`，位于 `anim/assets/<资源名>/`。运行时不依赖 Python、Pillow 或 Kanimal。
 
 | 建筑 | 格数 | 每种介质图集 | 独立原图层数（含 ui） | 动画数 |
 |---|---|---|---|---|
@@ -13,8 +25,9 @@
 | bridge | 3×1 | 1024×512 | 2 | 8 |
 | valve | 2×1 | 512×512 | 3 | 17 |
 | shutoff | 2×1 | 512×512 | 3 | 17 |
-| adapter | 2×1 | 液 512×512 / 气 512×256 | 7 | 8 |
+| adapter | 2×1 | 512×512 | 7 | 8 |
 | vent | 1×1 | 512×256 | 7 | 16 |
+| thermostat | 2×1 | 512×512 | 10 | 9 |
 
 源绘制为每格 256 像素，SCML 为每格 100 单位；原图层裁掉透明边，SCML 保留各自正确的坐标。所有建筑以完整宽度中心为 x=0、底边为 y=0；2 格建筑的两个端口中心 x=-50/+50，y=50。与原生偶数宽度建筑相同，最终格定位由 BuildingDef/KBatchedAnimController 的标准偏移管理。ui 图为 128×128。`art/source/<资源名>/` 保存分层 PNG 与 SCML；`art/native-decoded/` 是实际编译字节解码的预览。`art/asset-manifest.json` 由校验器生成，列出尺寸、全部动画名和动画 SHA256。
 
@@ -53,7 +66,7 @@
 
 ## 构建与验证
 
-`tools/build-assets.ps1` 接受 `-Python`（Python+Pillow）和 `-Kanimal`（已有编译器）参数，先生成源图及 SCML，再编译 14 项，最后运行校验器；不会下载依赖或修改相邻仓库。脚本里的本机默认工具路径只作开发便利，不打入发行包。
+`tools/build-assets.ps1` 接受 `-Python`（Python+Pillow）和 `-Kanimal`（已有编译器）参数，先生成源图及 SCML，再编译16项，最后运行校验器；不会下载依赖或修改相邻仓库。脚本里的本机默认工具路径只作开发便利，不打入发行包。
 
 2026-10-16 最终离线校验为 **7087 项断言通过**，覆盖实际 ANIM v5/BILD v10 的帧、符号、矩阵、边界、UV、透明度、全部连接组合、原生动画别名、管端拼缝、泵运动与固定 HP/LP 标记。逐图比较源 PNG 与实际图集：尺寸、alpha 精确相同；比较预乘 RGB 的可见误差不超过 1 个 8 位级别，完全不透明像素仍最多差 1 级。低 alpha 边缘在编译器预乘/还原时会有 RGB 量化差，因此不使用透明边缘的原始 RGB 作为失真依据。解码预览从实际编译 UV 与仿射矩阵重新栅格化。已人工查看独立总览和编译泵预览，并修正总览的行间距和文字重叠。
 
