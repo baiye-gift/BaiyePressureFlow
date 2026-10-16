@@ -17,7 +17,7 @@ static partial class Program
         Test("all catalog entries have a concrete native config and unique identity", () => {
             var baseType = Production("PressureBuildingConfig");
             var configTypes = baseType.Assembly.GetTypes().Where(t => baseType.IsAssignableFrom(t) && !t.IsAbstract).ToArray();
-            Check(configTypes.Length == 14, "expected14 registered building configs");
+            Check(configTypes.Length == 16, "expected16 registered building configs");
             var ids = new HashSet<string>();
             foreach (var type in configTypes) { var config = Activator.CreateInstance(type); var spec = (PressureSpec)baseType.GetProperty("Spec").GetValue(config); Check(ids.Add(spec.Id), "duplicate building identity"); }
         });
@@ -62,6 +62,28 @@ static partial class Program
             Check(def.InputConduitType == ConduitType.None && def.OutputConduitType == ConduitType.None,"adapter created artificial input/output endpoints");
             Check(def.PermittedRotations == PermittedRotations.R360,"adapter cannot rotate fourways");
             Check(!def.RequiresPowerInput,"passive adapter gained power requirement");
+        });
+        Test("thermostats use rotatable wall conduit layer and emit no environment heat",()=>{
+            var configure=Production("PressureBuildingConfig").GetMethod("ConfigureDefinition");
+            foreach(bool gas in new[]{false,true}){
+                var spec=PressureCatalog.Get(gas,(PressureKind)7);Check(spec.Kind==(PressureKind)7,"thermostat missing from catalog");
+                var def=(BuildingDef)RuntimeHelpers.GetUninitializedObject(typeof(BuildingDef));configure.Invoke(null,new object[]{def,spec});
+                Check(def.WidthInCells==2&&def.HeightInCells==1&&def.PermittedRotations==PermittedRotations.R360,"thermostat footprint/rotation");
+                Check(def.BuildLocationRule==BuildLocationRule.Conduit&&def.ObjectLayer==(gas?ObjectLayer.GasConduitConnection:ObjectLayer.LiquidConduitConnection),"wall embedding layer");
+                Check(!def.Entombable&&!def.Overheatable&&!def.Floodable&&def.ThermalConductivity==0&&def.SelfHeatKilowattsWhenActive==0&&def.ExhaustKilowattsWhenActive==0,"thermostat heats environment or entombs");
+                Check(def.EnergyConsumptionWhenActive==(gas?240:480),"thermostat default fixed power");
+            }
+        });
+        Test("thermostats expose serialized native target controls with finite repair",()=>{
+            var type=Production("PressureThermostat");Check(typeof(ISingleSliderControl).IsAssignableFrom(type),"thermostat native slider missing");
+            var target=type.GetField("targetKelvin",BindingFlags.NonPublic|BindingFlags.Instance);Check(target!=null&&target.CustomAttributes.Any(a=>a.AttributeType.FullName=="KSerialization.Serialize"),"thermostat target not saved");
+            var value=RuntimeHelpers.GetUninitializedObject(type);target.SetValue(value,float.NaN);Check((float)type.GetProperty("TargetKelvin").GetValue(value)==298.15f,"saved target finite repair");
+            Check(type.GetMethod("ConduitUpdate",BindingFlags.NonPublic|BindingFlags.Instance)!=null,"native updater missing");
+        });
+        Test("thermostat controls convert current game temperature units while storing Kelvin",()=>{
+            var unit=HarmonyLib.AccessTools.Field(typeof(GameUtil),"temperatureUnit");var original=unit.GetValue(null);
+            var control=(ISingleSliderControl)RuntimeHelpers.GetUninitializedObject(Production("PressureThermostat"));
+            try {foreach(int selected in new[]{0,1,2}){unit.SetValue(null,Enum.ToObject(unit.FieldType,selected));float displayed=GameUtil.GetConvertedTemperature(298.15f);control.SetSliderValue(displayed,0);float kelvin=(float)control.GetType().GetProperty("TargetKelvin").GetValue(control);Check(Math.Abs(kelvin-298.15f)<.01f,"temperature units changed saved target");Check(Math.Abs(control.GetSliderValue(0)-displayed)<.01f,"temperature units display");}}finally{unit.SetValue(null,original);}
         });
         Test("both pumps expose native integer flow controls and serialized setpoints", () => {
             var type = typeof(PressurePump); Check(typeof(ISingleSliderControl).IsAssignableFrom(type),"native slider interface absent");

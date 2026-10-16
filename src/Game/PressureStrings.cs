@@ -8,9 +8,9 @@ namespace Baiye.PressureFlow
             foreach (var spec in PressureCatalog.All)
             {
                 string medium = T(spec.Gas ? "气体" : "液体", spec.Gas ? "Gas " : "Liquid ");
-                string[] zh = { "两格泵", "管道", "管桥", "调节阀", "开关阀", "转接头", "排口" };
-                string[] en = { "Pump", "Pipe", "Bridge", "Valve", "Shutoff", "Adapter", "Vent" };
-                string name = T("高压" + medium + zh[(int)spec.Kind], "Pressure " + medium + en[(int)spec.Kind]);
+                string[] zh = { "两格泵", "管道", "管桥", "调节阀", "开关阀", "转接头", "排口", "恒温器" };
+                string[] en = { "Pump", "Pipe", "Bridge", "Valve", "Shutoff", "Adapter", "Vent", "Thermostat" };
+                string name = spec.Kind==PressureKind.Thermostat?T("绝热"+medium+"恒温器","Adiabatic "+medium+"Thermostat"):T("高压" + medium + zh[(int)spec.Kind], "Pressure " + medium + en[(int)spec.Kind]);
                 string key = "STRINGS.BUILDINGS.PREFABS." + spec.Id.ToUpperInvariant();
                 Strings.Add(key + ".NAME", name);
                 Strings.Add(key + ".DESC", T("精密压紧件组成的紧凑输运设备。", "Compact transport hardware with precision pressure clamps."));
@@ -20,11 +20,17 @@ namespace Baiye.PressureFlow
                     case PressureKind.Pump: effect = T("占地1×2。流量为原版大泵的1～20倍，工作耗电按设定倍率计算。仅连接高压管道，支持自动化。", "1x2 footprint. Adjustable 1–20x standard pump flow. Working power follows the configured setpoint. High-pressure output only; supports automation."); break;
                     case PressureKind.Pipe: effect = T("容量为原版管道20倍，换热由建造材料属性决定。只能接同介质高压管件；连接普通管必须使用转接头，交叉必须使用管桥。", "20x standard capacity. Heat exchange follows construction material. Connects matching pressure fittings only; use an adapter for standard pipes and a bridge for crossings."); break;
                     case PressureKind.Adapter: effect = T("高压端接高压管，普通端接原版管，支持旋转。流向由管道网络决定，无需设置方向。按接收端容量分包，堵塞时停止，不额外储存流体。", "Rotatable high/standard adapter. Network topology determines direction. Transfers only what the receiving pipe can hold, stops when blocked, and adds no storage."); break;
+                    case PressureKind.Thermostat: effect=T("可嵌墙的两格定向恒温器。支持对应介质的普通或高压管，入口出口需同规格。通电后在原物态内加热或制冷，不向环境转移热量。目标越界、断电或禁用时停止输送。", "Rotatable wall-embedded thermostat. Both ports require matching standard or pressure pipes. Powered heating/cooling preserves the original phase without exchanging heat with the environment. Stops for unsafe targets, power loss or disable."); break;
                     case PressureKind.Vent: effect = T("直接排放高压管道内的流体，保留原版普通排口的环境超压停止规则。", "Emits directly from pressure pipes. Retains the standard vent's ambient overpressure limit."); break;
                     default: effect = T("仅连接同介质的高压管道。额定流量为原版管道的20倍。", "Connects matching pressure pipes only. Rated for 20x standard pipe throughput."); break;
                 }
                 Strings.Add(key + ".EFFECT", effect);
             }
+            Strings.Add("STRINGS.BAIYEPRESSURE.TEMPERATURE.NAME",T("目标出口温度","Target outlet temperature"));
+            Strings.Add("STRINGS.BAIYEPRESSURE.TEMPERATURE.TOOLTIP",T("只在当前物质原有状态内调温。","Adjusts temperature within the current material's original phase."));
+            Strings.Add("STRINGS.BAIYEPRESSURE.OPTIONS.LIQUIDTHERM.NAME",T("液体恒温器工作功率","Liquid thermostat working power"));
+            Strings.Add("STRINGS.BAIYEPRESSURE.OPTIONS.GASTHERM.NAME",T("气体恒温器工作功率","Gas thermostat working power"));
+            Strings.Add("STRINGS.BAIYEPRESSURE.OPTIONS.THERM.TOOLTIP",T("单位W；只在实际调温时消耗。原温直通不激活工作功耗。修改后重启游戏。","Watts consumed only while conditioning accepted fluid. Target-temperature pass-through has no active draw. Restart after changing."));
             Strings.Add("STRINGS.BAIYEPRESSURE.FLOW.NAME", T("目标流量倍率", "Target flow multiplier"));
             Strings.Add("STRINGS.BAIYEPRESSURE.FLOW.TOOLTIP", T("调整目标流量，工作功率按设定值计算。", "Adjust target flow. Working power follows this setpoint."));
             foreach (string medium in new[] { "LIQUID", "GAS" })

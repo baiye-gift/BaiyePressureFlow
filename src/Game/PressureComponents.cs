@@ -9,7 +9,7 @@ namespace Baiye.PressureFlow
         public PressureKind Kind;
         ConduitType Type => Gas ? ConduitType.Gas : ConduitType.Liquid;
         int cell = -1, high = -1, low = -1;
-        bool registered;
+        bool registered,barrierRegistered;
         Operational operational;
         Building building;
         ConduitFlow flow;
@@ -34,6 +34,7 @@ namespace Baiye.PressureFlow
             }
             else
             {
+                if(Kind==PressureKind.Valve||Kind==PressureKind.Shutoff){high=building.GetUtilityInputCell();low=building.GetUtilityOutputCell();PressureRegistry.RegisterBarrier(Type,high,low);barrierRegistered=true;}
                 PressureDevices.Register(gameObject);
             }
             if (Kind != PressureKind.Pipe) { flow.onConduitsRebuilt += RefreshPorts; RefreshPorts(); }
@@ -75,6 +76,7 @@ namespace Baiye.PressureFlow
         protected override void OnCleanUp()
         {
             if (flow != null) flow.onConduitsRebuilt -= RefreshPorts;
+            if(barrierRegistered)PressureRegistry.UnregisterBarrier(Type,high,low);
             if (registered)
             {
                 if (Kind == PressureKind.Pipe) PressureRegistry.UnregisterPipe(Type,cell);

@@ -31,18 +31,18 @@
 ## Task2: Thermostat lifecycle and native building/UI/power
 **Files:** src/Game/PressureThermostat.cs; PressureBuildings.cs; PressureComponents.cs; PressureDevices.cs; PressureOptions.cs; PressureStrings.cs; src/Core/PressureCatalog.cs; tests/Native/BuildingContracts.cs.
 **Consumes:** Task1 rules/registry plus native API research.
-- [ ] RED16uniqueconfigs, thermostat size/rotations/embeddinglayer/noheat/thermal0, serialized target, native unit control, power defaults, ordinary/high ownership gate.
-- [ ] Implement component lifecycle, cached updater/endpoint objects, native Operational/EnergyConsumer and state-change status; copy/save/disable cleanup. Preserve phase by current element boundaries; only same-class endpoints work.
-- [ ] Integrate source/sink rebuild changes and graph barriers for directional two-cell devices; no per-tick topology rebuild/reflection/settings reads.
-- [ ] GREEN build and all core/native suites; commit.
+- [x] RED16uniqueconfigs, thermostat size/rotations/embeddinglayer/noheat/thermal0, serialized target, native unit control, power defaults, ordinary/high ownership gate.
+- [x] Implement component lifecycle, cached updater/endpoint objects, native Operational/EnergyConsumer and state-change status; copy/save/disable cleanup. Preserve phase by current element boundaries; only same-class endpoints work.
+- [x] Integrate source/sink rebuild changes and graph barriers for directional two-cell devices; no per-tick topology rebuild/reflection/settings reads.
+- [x] GREEN build and all core/native suites; commit.
 
 ## Task3: Hand-painted art direction and16compiled assets
 **Files:** tools/build-assets.py; verify-assets.py; art/**; anim/**; docs/art-preview.png; pipe-connections-preview.png; docs/art-assets.md; DESIGN.md.
 **Consumes:** fixed names/footprints/clips from spec; independent of C# implementation.
-- [ ] Author concrete style prototype and inspect it at full and game-size scale. Change outlines/material/volume/assembly; medium silhouettes and HP/LP labels remain clear. Concept images explicitly labeled if used.
-- [ ] Generate two embedded thermostat assets and revise all14 existing recipes. Preserve separate moving pump part and native aliases; no whole-body fidgeting.
-- [ ] Compile16assets; verify real ANIM/BILD,UV/alpha/frames/bounds,medium silhouette,seams,all16connected states,thermostat direction/status clips; inspect actual decoded frames.
-- [ ] Record source/atlas footprint budgets and commit.
+- [x] Author concrete style prototype and inspect it at full and game-size scale. Change outlines/material/volume/assembly; medium silhouettes and HP/LP labels remain clear. Concept images explicitly labeled if used.
+- [x] Generate two embedded thermostat assets and revise all14 existing recipes. Preserve separate moving pump part and native aliases; no whole-body fidgeting.
+- [x] Compile16assets; verify real ANIM/BILD,UV/alpha/frames/bounds,medium silhouette,seams,all16connected states,thermostat direction/status clips; inspect actual decoded frames.
+- [x] Record source/atlas footprint budgets and commit.
 
 ## Task4: Integration, review and0.2.0candidate
 **Files:** README.md; CHANGELOG.md; docs/verification.md; docs/playtest.md; docs/review.md; tools/package.ps1; mod_info.yaml.

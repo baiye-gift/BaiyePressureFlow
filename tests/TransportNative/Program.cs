@@ -166,6 +166,20 @@ static class Program
   Test("conditioned transfer waits for old-temperature output and rejects mixed pipe classes",()=>{
    var transfer=AccessTools.Method(Registry,"TransferConditioned");Assert(transfer!=null,"conditioned transfer missing");var f=Flow(42,43);f.SetContents(42,new ConduitFlow.ConduitContents(SimHashes.Water,10,330,255,0));f.SetContents(43,new ConduitFlow.ConduitContents(SimHashes.Water,1,310,255,0));Eq(0,(float)transfer.Invoke(null,new object[]{f,42,43,10f,298.15f}),"old output changed");Eq(310,f.GetContents(43).temperature,"old output temperature touched");f.SetContents(43,ConduitFlow.ConduitContents.Empty);PressureRegistry.RegisterPipe(ConduitType.Liquid,42);Eq(0,(float)transfer.Invoke(null,new object[]{f,42,43,10f,298.15f}),"cross class thermostat adapter");
   });
+  Test("thermostat operating step honors power phase blockage and free target pass-through",()=>{
+   var type=typeof(PressureRules).Assembly.GetType("Baiye.PressureFlow.PressureThermostatTransport");Assert(type!=null,"thermostat operating step missing");var step=type.GetMethod("Step");
+   var f=Flow(42,43);f.SetContents(42,new ConduitFlow.ConduitContents(SimHashes.Water,10,330,255,0));
+   object RunStep(float target,bool powered,bool medium=true)=>step.Invoke(null,new object[]{f,42,43,target,powered,medium,273.15f,373.15f,1f});
+   string State(object result)=>result.GetType().GetProperty("State").GetValue(result).ToString();
+   Assert(State(RunStep(298.15f,false))=="Off","unpowered transfer");Eq(10,f.GetContents(42).mass,"unpowered inlet changed");
+   Assert(State(RunStep(380,true))=="PhaseRange","phase conversion target");Assert(State(RunStep(298.15f,true,false))=="WrongMedium","wrong material medium");
+   f.SetContents(43,new ConduitFlow.ConduitContents(SimHashes.Water,10,298.15f,255,0));Assert(State(RunStep(298.15f,true))=="Blocked","full outlet accepted");
+   f.SetContents(43,ConduitFlow.ConduitContents.Empty);f.SetContents(42,new ConduitFlow.ConduitContents(SimHashes.Water,10,298.15f,255,0));var pass=RunStep(298.15f,true);Assert(State(pass)=="Passthrough"&&!(bool)pass.GetType().GetProperty("Active").GetValue(pass),"target packet consumes working power");
+  });
+  Test("thermostat native gas packets heat and cool at standard and pressure capacity",()=>{
+   var type=typeof(PressureRules).Assembly.GetType("Baiye.PressureFlow.PressureThermostatTransport");var step=type.GetMethod("Step");
+   foreach(bool high in new[]{false,true})foreach(float original in new[]{280f,330f}){PressureRegistry.Clear();var f=Flow(42,43);Set(f,"conduitType",ConduitType.Gas);Set(f,"MaxMass",1f);if(high){PressureRegistry.RegisterPipe(ConduitType.Gas,42);PressureRegistry.RegisterPipe(ConduitType.Gas,43);}float mass=high?20:1;f.SetContents(42,new ConduitFlow.ConduitContents(SimHashes.Oxygen,mass,original,0,101));var result=step.Invoke(null,new object[]{f,42,43,298.15f,true,true,50f,10000f,1f});Assert((bool)result.GetType().GetProperty("Active").GetValue(result),"real conditioning did not activate demand");Assert(result.GetType().GetProperty("State").GetValue(result).ToString()==(original<298.15f?"Heating":"Cooling"),"conditioning direction");Eq(mass,f.GetContents(43).mass,"gas conditioning capacity");Eq(298.15f,f.GetContents(43).temperature,"gas target");Eq(101,f.GetContents(43).diseaseCount,"gas germs");}
+  });
   Console.WriteLine($"RESULT {pass} passed; {fail} failed; real managed game assembly, no Unity/SimDLL execution"); if(fail>0)Environment.ExitCode=1;else if(benchmark)Benchmark();
  }
  static void Connect(ConduitFlow f,int a,int b) {

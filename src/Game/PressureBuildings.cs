@@ -67,6 +67,17 @@ namespace Baiye.PressureFlow
                     def.LogicInputPorts = LogicOperationalController.CreateSingleInputPortList(new CellOffset(0,0));
                 }
             }
+            if (spec.Kind == PressureKind.Thermostat)
+            {
+                def.ObjectLayer=gas?ObjectLayer.GasConduitConnection:ObjectLayer.LiquidConduitConnection;
+                def.BuildLocationRule=BuildLocationRule.Conduit;def.SceneLayer=Grid.SceneLayer.Front;
+                def.UtilityInputOffset=new CellOffset(0,0);def.UtilityOutputOffset=new CellOffset(1,0);
+                def.InputConduitType=type;def.OutputConduitType=type;def.PermittedRotations=PermittedRotations.R360;
+                def.Floodable=false;def.Entombable=false;def.Overheatable=false;def.RequiresPowerInput=true;
+                def.PowerInputOffset=new CellOffset(0,0);def.EnergyConsumptionWhenActive=gas?PressureOptions.GasThermostatPower:PressureOptions.LiquidThermostatPower;
+                def.SelfHeatKilowattsWhenActive=0;def.ExhaustKilowattsWhenActive=0;def.ThermalConductivity=0;
+                def.LogicInputPorts=LogicOperationalController.CreateSingleInputPortList(new CellOffset(0,0));
+            }
             if (spec.Kind == PressureKind.Adapter)
             {
                 def.ObjectLayer = gas ? ObjectLayer.GasConduitConnection : ObjectLayer.LiquidConduitConnection;
@@ -80,7 +91,7 @@ namespace Baiye.PressureFlow
         public override void ConfigureBuildingTemplate(GameObject go, Tag prefab_tag)
         {
             NativeConfig()?.ConfigureBuildingTemplate(go,prefab_tag);
-            if (Kind == PressureKind.Adapter) BuildingConfigManager.Instance.IgnoreDefaultKComponent(typeof(RequiresFoundation),prefab_tag);
+            if (Kind == PressureKind.Adapter || Kind == PressureKind.Thermostat) BuildingConfigManager.Instance.IgnoreDefaultKComponent(typeof(RequiresFoundation),prefab_tag);
         }
         public override void DoPostConfigurePreview(BuildingDef def, GameObject go)
         {
@@ -91,6 +102,12 @@ namespace Baiye.PressureFlow
         public override void DoPostConfigureComplete(GameObject go)
         {
             NativeConfig()?.DoPostConfigureComplete(go);
+            if (Kind==PressureKind.Thermostat)
+            {
+                Remove<BuildingConduitEndpoints>(go);Remove<ConduitConsumer>(go);Remove<ConduitDispenser>(go);Remove<RequireOutputs>(go);
+                go.GetComponent<RequireInputs>()?.SetRequirements(true,false);
+                var thermostat=go.AddOrGet<PressureThermostat>();thermostat.Gas=Gas;return;
+            }
             var marker = go.AddOrGet<PressureBuilding>(); marker.Gas = Gas; marker.Kind = Kind;
             if (Kind == PressureKind.Pump) { var control = go.AddOrGet<PressurePump>(); control.Gas = Gas; }
             if (Kind == PressureKind.Valve || Kind == PressureKind.Shutoff)
@@ -100,7 +117,10 @@ namespace Baiye.PressureFlow
             }
             if (Kind == PressureKind.Adapter) go.AddOrGet<PressureAdapterVisual>();
         }
+        static void Remove<T>(GameObject go) where T:UnityEngine.Component {var component=go.GetComponent<T>();if(!ReferenceEquals(component,null))Object.DestroyImmediate(component);}
     }
+    public sealed class PressureLiquidThermostatConfig:PressureBuildingConfig {protected override bool Gas=>false;protected override PressureKind Kind=>PressureKind.Thermostat;}
+    public sealed class PressureGasThermostatConfig:PressureBuildingConfig {protected override bool Gas=>true;protected override PressureKind Kind=>PressureKind.Thermostat;}
     public sealed class PressureLiquidPumpConfig : PressureBuildingConfig { protected override bool Gas=>false; protected override PressureKind Kind=>PressureKind.Pump; }
     public sealed class PressureGasPumpConfig : PressureBuildingConfig { protected override bool Gas=>true; protected override PressureKind Kind=>PressureKind.Pump; }
     public sealed class PressureLiquidPipeConfig : PressureBuildingConfig { protected override bool Gas=>false; protected override PressureKind Kind=>PressureKind.Pipe; }
