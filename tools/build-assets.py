@@ -5,7 +5,7 @@ third-party textures are read. PNG layers/SCML remain editable; compiler is an
 existing external build dependency, never shipped inside the mod.
 """
 from pathlib import Path
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageChops
 import argparse, copy, json, math, os, subprocess, xml.etree.ElementTree as ET
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -18,7 +18,8 @@ SIZES={'pump':(1,2),'pipe':(1,1),'bridge':(3,1),'valve':(2,1),
        'shutoff':(2,1),'adapter':(2,1),'vent':(1,1)}
 SS=2
 
-def font(size,bold=True):
+def font(size,bold=True,zh=False):
+    if zh:return ImageFont.truetype('C:/Windows/Fonts/msyhbd.ttc' if bold else 'C:/Windows/Fonts/msyh.ttc',size)
     path=Path('C:/Windows/Fonts/arialbd.ttf' if bold else 'C:/Windows/Fonts/arial.ttf')
     return ImageFont.truetype(str(path),size)
 
@@ -130,40 +131,94 @@ def glyph(p,x,y,gas,size=14):
 
 def pipe(medium):
     a=Asset(medium,'pipe');gas=medium=='gas'
-    # Each arm goes exactly to the grid seam; one shared atlas holds five
-    # components and one UI image, rather than sixteen entire tile textures.
-    for side in ('west','east','south','north'):
+    width=104 if gas else 52
+    radius=72 if gas else 56
+    old=a.source/'core_0.png'
+    if old.is_file():old.unlink()
+
+    def body(paths):
         p=Paint(256,256)
-        if side in ('west','east'):
-            left,right=(0,134) if side=='west' else (122,256)
-            p.rect((left,93,right,164),'graphite',width=7)
-            p.rect((left,105,right,117),'steel',None)
-            p.rect((left,147,right,158),'shadow',None)
-            x=35 if side=='west' else 190
-            p.wedge(x,79,34,98)
-            p.rect((x+8,119,x+24,135),'high',None)
+        # Draw unions in two passes; branches have no false internal outlines.
+        for color,w in (('ink',width+12),('graphite',width)):
+            for path in paths:
+                p.line(path,color,w)
+                for x,y in (path[0],path[-1]):p.ellipse((x-w/2,y-w/2,x+w/2,y+w/2),color,None)
+        im=p.finish();q=Paint(256,256)
+        for path in paths:
+            q.line([(x,y+width*.2) for x,y in path],'shadow',int(width*.4))
+            q.line([(x,y-width*.28) for x,y in path],'steel',int(width*(.12 if gas else .22)))
+            q.line([(x,y-width*.36) for x,y in path],'edge',3)
+        shade=q.finish();shade.putalpha(ImageChops.multiply(shade.getchannel('A'),im.getchannel('A')));im.alpha_composite(shade)
+        return im
+
+    # Four cropped arms plus six canonical center shapes; rotations reuse them.
+    # Gas: broad sheet-metal trunk/seams. Liquid: narrow cylindrical pipe/rings.
+    west=body([[(-16,128),(128,128)]])
+    q=Paint(256,256)
+    if gas:
+        q.rect((27,65,47,191),'steel','ink',4)
+        q.line([(33,72),(33,184)],'edge',3)
+        q.bolt(38,83,5);q.bolt(38,174,5)
+        q.rect((29,119,45,136),'high',None)
+    else:
+        q.rect((24,90,45,166),'ochre','ink',4,radius=8)
+        q.ellipse((32,91,47,165),'ochre_shadow','ink',3)
+        q.line([(29,100),(29,155)],'sand',3)
+        q.rect((29,120,39,132),'high',None)
+    west.alpha_composite(q.finish())
+    band=Image.new('L',(256,256));ImageDraw.Draw(band).rectangle((0,0,128-radius+7,255),fill=255)
+    west.putalpha(ImageChops.multiply(west.getchannel('A'),band))
+    for side,angle in (('west',0),('south',90),('east',180),('north',270)):
+        a.layer('arm_'+side,west.rotate(angle))
+
+    extent=Image.new('L',(256,256));ImageDraw.Draw(extent).rectangle((128-radius,128-radius,128+radius,128+radius),fill=255)
+    for name,mask in (('cap',0),('end',1),('straight',3),('elbow',9),('tee',11),('cross',15)):
+        if mask==9:
+            r=54 if gas else 34;c=128-r
+            arc=[(c+r*math.cos(math.radians(t)),c+r*math.sin(math.radians(t))) for t in range(90,-1,-5)]
+            paths=[[(0,128)]+arc+[(128,0)]]
+        elif mask==3:paths=[[(0,128),(256,128)]]
         else:
-            top,bottom=(0,134) if side=='north' else (122,256)
-            p.rect((93,top,164,bottom),'graphite',width=7)
-            p.rect((105,top,117,bottom),'steel',None)
-            p.rect((147,top,158,bottom),'shadow',None)
-            y=35 if side=='north' else 190
-            p.poly([(80,y+6),(176,y),(170,y+36),(80,y+30)],'ochre')
-            p.line([(87,y+10),(167,y+5)],'sand',3)
-            p.bolt(96,y+19,5);p.bolt(155,y+17,5)
-            p.rect((121,y+8,137,y+26),'high',None)
-        a.layer('arm_'+side,p.finish())
-    p=Paint(256,256)
-    p.plate([(86,76),(160,78),(181,101),(177,153),(153,180),(98,175),(76,149),(78,100)],'graphite')
-    p.poly([(88,87),(149,87),(165,104),(162,148),(144,166),(99,161),(88,145)],'shadow','ink',4)
-    p.poly([(82,96),(98,81),(121,84),(110,113),(84,120)],'ochre','ink',4)
-    p.poly([(144,145),(173,132),(171,154),(152,174),(130,168)],'ochre_shadow','ink',4)
-    p.bolt(104,144,7);p.bolt(151,110,7)
-    glyph(p,130,127,gas,11)
-    a.layer('core',p.finish())
+            ends=[point for bit,point in ((1,(0,128)),(2,(256,128)),(4,(128,256)),(8,(128,0))) if mask&bit]
+            paths=[[point,(128,128)] for point in ends]
+        if mask:
+            im=body(paths)
+            if gas:
+                q=Paint(256,256)
+                if mask==3:
+                    q.line([(103,68),(110,188)],'ink',5)
+                    q.line([(113,72),(119,181)],'edge',3)
+                elif mask==9:
+                    for angle in (25,55):
+                        t=math.radians(angle)
+                        q.line([(c+(r-width*.4)*math.cos(t),c+(r-width*.4)*math.sin(t)),(c+(r+width*.4)*math.cos(t),c+(r+width*.4)*math.sin(t))],'steel',4)
+                else:
+                    q.rect((115,114,141,139),'steel','ink',3,radius=4)
+                detail=q.finish();detail.putalpha(ImageChops.multiply(detail.getchannel('A'),im.getchannel('A')));im.alpha_composite(detail)
+        else:
+            q=Paint(256,256)
+            if gas:
+                q.rect((76,76,180,180),'graphite','ink',7,radius=20)
+                q.rect((88,88,168,168),'shadow','steel',5,radius=13)
+                for x,y in ((91,91),(165,165)):q.bolt(x,y,6)
+            else:
+                q.ellipse((92,92,164,164),'ochre','ink',6)
+                q.ellipse((102,102,154,154),'shadow','steel',4)
+            glyph(q,128,127,gas,10);im=q.finish()
+        im.putalpha(ImageChops.multiply(im.getchannel('A'),extent));a.layer('core_'+name,im)
+
+    orientations={0:('cap',0),15:('cross',0)}
+    for name,base in (('end',1),('straight',3),('elbow',9),('tee',11)):
+        mask=base
+        for angle in (0,90,180,270):
+            if mask not in orientations:orientations[mask]=(name,angle)
+            mask=sum(dest for bit,dest in ((1,4),(4,2),(2,8),(8,1)) if mask&bit)
     def parts(mask):
-        names=['arm_'+side for bit,side in ((1,'west'),(2,'east'),(4,'south'),(8,'north')) if mask&bit]+['core']
-        return a.parts(*names)
+        arms=['arm_'+side for bit,side in ((1,'west'),(2,'east'),(4,'south'),(8,'north')) if mask&bit]
+        name,angle=orientations[mask];center=a.parts('core_'+name)[0];attr=center[2]
+        r=math.radians(angle);x,y=attr['x'],attr['y']-50
+        attr['x']=x*math.cos(r)-y*math.sin(r);attr['y']=50+x*math.sin(r)+y*math.cos(r);attr['angle']=angle
+        return a.parts(*arms)+[center]
     for mask in range(16):
         name=''.join(c for bit,c in ((1,'L'),(2,'R'),(8,'U'),(4,'D')) if mask&bit) or 'None'
         for clip in (f'mask_{mask}',name,name+'_place'):a.clip(clip,parts(mask))
@@ -241,37 +296,61 @@ def pump(medium):
     for name in ('working','on_loop'):a.clip(name,parts,frames,True)
     return a
 
-def tube(p,x0,x1,y,r=27):
-    p.rect((x0,y-r,x1,y+r),'graphite',width=7,radius=10)
+def tube(p,x0,x1,y,r=27,gas=False):
+    p.rect((x0,y-r,x1,y+r),'graphite',width=7,radius=4 if gas else 12)
     p.rect((x0+7,y-r+8,x1-7,y-r+17),'steel',None)
     p.rect((x0+8,y+r-14,x1-8,y+r-5),'shadow',None)
+    if gas:
+        for x in range(round(x0)+36,round(x1)-20,86):p.line([(x,y-r+5),(x+5,y+r-4)],'steel',4)
 
 def bridge(medium):
     a=Asset(medium,'bridge');gas=medium=='gas';p=Paint(*a.size)
-    # A raised, stepped forged arch reads as a bridge even without overlay text.
-    p.poly([(72,173),(75,128),(153,56),(607,49),(691,120),(699,174),(644,182),(636,148),(589,108),(174,111),(129,151),(128,182)],'graphite')
-    p.line([(83,151),(160,72),(600,65),(678,134)],'edge',9)
-    p.line([(135,146),(179,103),(588,100),(639,145)],'shadow',12)
-    for x in (214,313,430,540):
-        p.poly([(x,53),(x+26,53),(x+35,108),(x+4,111)],'steel','ink',5)
-        p.line([(x+7,61),(x+22,61)],'edge',3)
-    for x in (69,641):
-        p.wedge(x,126,64,82);p.bolt(x+27,144,7)
-        p.rect((x+14,174,x+43,188),'high',None)
-    p.poly([(362,44),(397,44),(413,112),(350,113)],'ochre')
-    p.line([(370,52),(391,52)],'sand',3);p.bolt(379,67,6)
-    glyph(p,380,94,gas,9)
+    if gas:
+        # Broad folded trunk with chamfered sheet-metal elbows, like a gas duct.
+        p.poly([(91,162),(91,110),(163,34),(603,34),(677,110),(677,162),(607,162),(607,141),(575,108),(191,108),(163,139),(163,162)],'graphite')
+        p.line([(104,137),(108,119),(176,49),(592,49),(663,120),(663,141)],'edge',8)
+        p.line([(170,99),(193,94),(577,94),(616,136)],'shadow',10)
+        for x in (239,333,443,543):
+            p.poly([(x,36),(x+12,36),(x+17,107),(x+5,107)],'steel','ink',3)
+            p.bolt(x+7,49,4)
+        for x in (94,606):
+            p.rect((x,105,x+69,165),'steel','ink',5,radius=5)
+            p.rect((x+8,115,x+61,155),'graphite','ink',3,radius=3)
+            p.rect((x+27,119,x+43,139),'high',None)
+        p.rect((357,35,410,108),'ochre','ink',5,radius=4)
+        glyph(p,384,77,True,9)
+    else:
+        # Narrow round pipe rises on two curved shoulders, with ring couplings.
+        path=[(128,140),(128,120),(137,99),(164,75),(188,65),(580,65),(606,77),(630,102),(640,121),(640,140)]
+        for color,width in (('ink',61),('graphite',48)):
+            p.line(path,color,width)
+            for x,y in path:p.ellipse((x-width/2,y-width/2,x+width/2,y+width/2),color,None)
+        p.line([(145,100),(170,79),(190,75),(577,75),(601,88)],'shadow',15)
+        p.line([(140,111),(147,96),(176,70),(193,56),(578,56),(600,67)],'edge',6)
+        for x in (250,502):
+            p.rect((x,34,x+24,96),'ochre','ink',4,radius=8)
+            p.ellipse((x+13,35,x+29,95),'ochre_shadow','ink',3)
+            p.line([(x+5,42),(x+5,86)],'sand',3)
+        for x in (128,640):
+            p.rect((x-27,113,x+27,147),'ochre','ink',4,radius=8)
+            p.rect((x-9,117,x+9,137),'high',None)
+        p.rect((365,43,402,86),'steel','ink',4,radius=8);glyph(p,384,64,False,9)
     a.layer('body',p.finish());parts=a.parts('body');standard(a,parts)
-    for clip in ('working_pre','working_loop','working_pst'):
-        a.clip(clip,parts,loop=clip=='working_loop')
+    for clip in ('working_pre','working_loop','working_pst'):a.clip(clip,parts,loop=clip=='working_loop')
     return a
 
 def controls(medium,kind):
     a=Asset(medium,kind);gas=medium=='gas';p=Paint(*a.size)
-    tube(p,54,459,167,30)
+    tube(p,54,459,167,40 if gas else 24,gas=gas)
     for x in (91,361):
-        p.wedge(x,118,56,101)
-        p.rect((x+14,157,x+41,174),'high',None)
+        if gas:
+            p.rect((x,119,x+56,215),'steel','ink',5,radius=5)
+            p.line([(x+10,125),(x+10,207)],'edge',3);p.bolt(x+43,133,5);p.bolt(x+43,200,5)
+        else:
+            p.rect((x+7,128,x+49,205),'ochre','ink',5,radius=13)
+            p.ellipse((x+29,130,x+50,203),'ochre_shadow','ink',3)
+            p.line([(x+14,139),(x+14,193)],'sand',3)
+        p.rect((x+15,158,x+38,174),'high',None)
     p.poly([(187,125),(207,110),(297,110),(326,133),(317,198),(294,220),(208,221),(183,195)],'ochre')
     p.poly([(202,184),(316,177),(317,198),(294,220),(208,221)],'ochre_shadow',None)
     p.line([(200,135),(211,122),(292,122)],'sand',4)
@@ -308,29 +387,46 @@ def controls(medium,kind):
 
 def adapter(medium):
     a=Asset(medium,'adapter');gas=medium=='gas';p=Paint(*a.size)
-    tube(p,89,426,137,33)
-    p.poly([(116,78),(176,68),(350,91),(386,114),(382,161),(345,184),(173,201),(110,183),(94,149),(96,110)],'graphite')
-    p.poly([(119,156),(174,172),(348,158),(381,143),(382,161),(345,184),(173,201),(110,183)],'shadow',None)
-    p.line([(113,102),(126,91),(173,82),(347,104)],'edge',5)
-    # Three offset wedge ribs taper toward the ordinary port.
-    for x,y,w,h in ((166,66,42,135),(229,82,39,107),(291,91,35,88)):
-        p.wedge(x,y,w,h)
-    p.rect((219,125,283,165),'dark','ink',4,radius=3)
-    glyph(p,250,140,gas,11)
+    tube(p,89,426,137,40 if gas else 27,gas=gas)
+    if not gas:
+        p.poly([(116,78),(176,68),(350,91),(386,114),(382,161),(345,184),(173,201),(110,183),(94,149),(96,110)],'graphite')
+        p.poly([(119,156),(174,172),(348,158),(381,143),(382,161),(345,184),(173,201),(110,183)],'shadow',None)
+        p.line([(113,102),(126,91),(173,82),(347,104)],'edge',5)
+        # Three offset wedge ribs taper toward the ordinary port.
+        for x,y,w,h in ((166,66,42,135),(229,82,39,107),(291,91,35,88)):
+            p.wedge(x,y,w,h)
+    if gas:
+        p.rect((151,84,363,192),'graphite','ink',6,radius=9)
+        p.rect((157,90,357,107),'steel',None)
+        p.rect((158,171,356,186),'shadow',None)
+        for x in (177,314):
+            p.rect((x,83,x+21,194),'ochre','ink',4,radius=3)
+            p.bolt(x+11,97,5);p.bolt(x+11,180,5)
+        p.line([(231,90),(238,186)],'steel',4)
+    p.rect((242 if gas else 219,125,292 if gas else 283,165),'dark','ink',4,radius=3)
+    glyph(p,266 if gas else 250,140,gas,11)
     a.layer('body',p.finish())
     p=Paint(*a.size)
-    p.poly([(79,93),(103,74),(145,74),(162,94),(158,184),(144,202),(100,202),(79,183)],'high')
-    p.poly([(145,84),(158,94),(155,184),(143,198),(132,198),(137,91)],'high_shadow',None)
-    p.rect((94,112,145,169),'dark','ink',5,radius=4)
+    if gas:
+        p.rect((77,86,164,194),'high','ink',5,radius=6)
+        p.rect((145,92,158,188),'high_shadow',None)
+    else:
+        p.poly([(79,93),(103,74),(145,74),(162,94),(158,184),(144,202),(100,202),(79,183)],'high')
+        p.poly([(145,84),(158,94),(155,184),(143,198),(132,198),(137,91)],'high_shadow',None)
+    p.rect((94,104 if gas else 112,145,178 if gas else 169),'dark','ink',5,radius=3 if gas else 4)
     p.line([(102,120),(136,120)],'steel',4)
     p.poly([(82,54),(103,38),(143,38),(157,53),(153,78),(85,78)],'high','ink',4)
     p.text((122,58),'HP',24,'dark','mm')
     p.bolt(89,177,6);p.bolt(148,181,6)
     a.layer('port_high',p.finish())
     p=Paint(*a.size)
-    p.poly([(361,99),(375,88),(406,89),(420,103),(420,174),(406,187),(375,187),(361,174)],'low')
-    p.poly([(404,96),(417,106),(417,174),(405,184),(397,184),(399,100)],'steel',None)
-    p.rect((372,113,408,166),'dark','ink',4,radius=8)
+    if gas:
+        p.rect((359,98,422,182),'low','ink',5,radius=5)
+        p.rect((405,104,416,175),'steel',None)
+    else:
+        p.poly([(361,99),(375,88),(406,89),(420,103),(420,174),(406,187),(375,187),(361,174)],'low')
+        p.poly([(404,96),(417,106),(417,174),(405,184),(397,184),(399,100)],'steel',None)
+    p.rect((372,108 if gas else 113,408,174 if gas else 166),'dark','ink',4,radius=3 if gas else 8)
     p.line([(379,122),(403,122)],'edge',3)
     p.rect((363,56,423,85),'low','ink',4,radius=12)
     p.text((393,71),'LP',22,'dark','mm')
@@ -403,29 +499,33 @@ def vent(medium):
     return a
 
 def contact_sheet(assets):
-    # Source-native 256px/cell; dark warm stage is preview only, not game art.
-    # Two rows per medium maintain real relative cell dimensions; bridge3 cells.
-    out=Image.new('RGB',(2080,1740),'#24282F');d=ImageDraw.Draw(out)
-    d.text((40,22),'PRESSURE WORKSHOP',font=font(35),fill=PALETTE['sand'])
-    d.text((40,69),'Original source-art preview / 256 px per cell / no game rendering',font=font(19,False),fill=PALETTE['low'])
+    # User-facing inventory shows only the fourteen buildable items.
+    out=Image.new('RGB',(2080,1460),'#24282F');d=ImageDraw.Draw(out)
+    d.text((40,18),'高压输运 · 压力工坊',font=font(40,zh=True),fill=PALETTE['sand'])
+    d.text((40,74),'原创美术预览 · 非游戏截图 · 液体与气体各 7 个建筑',font=font(22,False,zh=True),fill=PALETTE['low'])
+    labels={'pump':'两格可调泵','pipe':'高压管道','bridge':'高压管桥','vent':'高压排口','valve':'调节阀','shutoff':'自动化开关阀','adapter':'高低压转接头'}
     for row,medium in enumerate(('liquid','gas')):
         y=145+row*655
-        d.text((40,y-30),medium.upper()+' / COMPACT PRESSURE EQUIPMENT',font=font(21),fill=PALETTE['high'])
-        for kind,x,dy in [('pump',55,15),('pipe',370,35),('bridge',750,35),('vent',1670,35),
-                          ('valve',365,310),('shutoff',955,310),('adapter',1515,310)]:
+        d.text((40,y-32),'液体输运 · 细圆管与环形接箍' if medium=='liquid' else '气体输运 · 宽风道与折板接缝',font=font(23,zh=True),fill=PALETTE['high'])
+        for kind,x,dy in [('pump',55,15),('pipe',370,35),('bridge',750,35),('vent',1670,35),('valve',365,310),('shutoff',955,310),('adapter',1515,310)]:
             a=next(a for a in assets if a.medium==medium and a.kind==kind)
-            parts=a.clips['place'][0][0];im=a.render(parts)
-            out.paste(im,(x,y+dy),im)
-            d.text((x,y+dy+im.height+7),kind.upper()+f'  {SIZES[kind][0]}x{SIZES[kind][1]}',font=font(17),fill=PALETTE['sand'])
-    d.line((40,1470,2040,1470),fill='#4D5158',width=2)
-    d.text((40,1485),'PIPE MASKS  /  W=1 E=2 S=4 N=8',font=font(18),fill=PALETTE['sand'])
-    a=next(a for a in assets if a.medium=='liquid' and a.kind=='pipe')
-    for mask in range(16):
-        im=a.render(a.clips[f'mask_{mask}'][0][0]).resize((106,106),Image.Resampling.LANCZOS)
-        x=44+mask*125;out.paste(im,(x,1530),im)
-        d.text((x+48,1640),str(mask),font=font(16),fill=PALETTE['low'])
-    d.text((40,1692),'HP / pentagonal coral clamp     LP / rounded grey collar     Arrows follow native graph direction only',font=font(18,False),fill=PALETTE['low'])
+            im=a.render(a.clips['place'][0][0]);out.paste(im,(x,y+dy),im)
+            d.text((x,y+dy+im.height+7),labels[kind]+f'  {SIZES[kind][0]}×{SIZES[kind][1]}',font=font(20,zh=True),fill=PALETTE['sand'])
+    d.text((40,1420),'HP 高压端 / LP 普通端 · 连接状态另见单独预览；三通、四通不属于额外建筑',font=font(21,False,zh=True),fill=PALETTE['low'])
     out.save(ROOT/'docs/art-preview.png')
+
+    detail=Image.new('RGB',(1440,800),'#24282F');d=ImageDraw.Draw(detail)
+    d.text((35,22),'管道连接状态 · 同一个建筑自动显示不同接法',font=font(31,zh=True),fill=PALETTE['sand'])
+    d.text((35,72),'下列不是新增建筑。管格连接哪些邻格，就显示对应形态；小图为 32 像素尺寸。',font=font(20,False,zh=True),fill=PALETTE['low'])
+    for row,medium in enumerate(('liquid','gas')):
+        a=next(a for a in assets if a.medium==medium and a.kind=='pipe');y=135+row*300
+        d.text((35,y+62),'液体管' if medium=='liquid' else '气体管',font=font(25,zh=True),fill=PALETTE['high'])
+        for col,(mask,label) in enumerate(((0,'独立管格'),(3,'直管'),(9,'转角'),(11,'三向连接'),(15,'四向连接'))):
+            x=220+col*240;full=a.render(a.clips[f'mask_{mask}'][0][0]);im=full.resize((180,180),Image.Resampling.LANCZOS);detail.paste(im,(x,y),im)
+            small=full.resize((32,32),Image.Resampling.LANCZOS);detail.paste(small,(x+73,y+190),small)
+            d.text((x+38,y+233),label,font=font(21,zh=True),fill=PALETTE['sand'])
+    d.text((35,760),'离线资源预览；最终材质、缩放与拼接仍需游戏内检查。',font=font(19,False,zh=True),fill=PALETTE['low'])
+    detail.save(ROOT/'docs/pipe-connections-preview.png')
 
 def main():
     parser=argparse.ArgumentParser();parser.add_argument('--kanimal',default='D:/缺氧mod开发/ForbiddenTechnologyPack/tools/kanimal-cli.exe');args=parser.parse_args()

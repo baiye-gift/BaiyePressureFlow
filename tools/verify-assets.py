@@ -131,11 +131,13 @@ def verify(name,kind):
         uv=tuple(round(v*n) for v,n in zip(b[-4:],(atlas.width,atlas.height,atlas.width,atlas.height)))
         crop=atlas.crop(uv)
         check(crop.size==im.size,'compiled atlas changed original sprite size: '+file['name'])
-        # Existing compiler's color serialization can round one RGB level;
-        # alpha must remain exact and no channel may differ by more than one.
-        difference=ImageChops.difference(crop,im).getextrema()
-        check(all(high<=1 for low,high in difference[:3]) and difference[3]==(0,0),
-              'compiled atlas changed original sprite pixels: '+file['name'])
+        # The compiler can round premultiplied RGB at translucent edge pixels.
+        # Compare visible premultiplied error, preserving alpha exactly; opaque
+        # source colors still allow at most one 8-bit level of difference.
+        difference=ImageChops.difference(crop,im)
+        alpha=im.getchannel('A')
+        check(all(ImageChops.multiply(difference.getchannel(channel),alpha).getextrema()[1]<=1 for channel in 'RGB') and difference.getchannel('A').getextrema()==(0,0),
+              'compiled atlas changed visible source pixels/alpha: '+file['name'])
     check(Image.open(source/'ui_0.png').size==(128,128),'UI icon dimensions')
     w,h=SIZES[kind]
     for clip,(_,frames) in native.items():
@@ -187,7 +189,7 @@ def verify(name,kind):
                     edge={'west':b[0],'east':b[2],'south':b[1],'north':b[3]}[side]
                     check(abs(edge-{'west':-.5,'east':.5,'south':0,'north':1}[side])<.0001,'pipe arm seam')
             check(parts==native[native_name(mask)][1][0],'native clip mapping mismatch')
-        check(len(files)<=8,'pipe must reuse arms/core in one atlas')
+        check(len(files)<=12,'pipe must share arms and canonical junction cores in one atlas')
     if kind=='adapter':
         check({'arrow_ltr','arrow_rtl','arrow_neutral'}<=clips.keys(),'adapter arrow clips')
         for clip in ('arrow_ltr','arrow_rtl','arrow_neutral'):
@@ -213,9 +215,37 @@ def verify(name,kind):
     return {'asset':name,'footprint':[w,h],'atlas':list(atlas.size),
             'sprites':len(files),'clips':list(clips),'sha256':hashlib.sha256((dest/(name+'_anim.bytes')).read_bytes()).hexdigest()}
 
+def verify_medium_shapes():
+    decoded={}
+    for medium in ('liquid','gas'):
+        name=f'baiye_pressure_{medium}_pipe';dest=ROOT/'anim/assets'/name
+        clips,_=read_anim(dest/(name+'_anim.bytes'))
+        tree=ET.parse(ROOT/'art/source'/name/(name+'.scml')).getroot()
+        build=read_build(dest/(name+'_build.bytes'),len(tree.findall('folder/file')))
+        atlas=Image.open(dest/(name+'.png'))
+        decoded[medium]={clip:decode_frame(clips[clip][1][0],build,atlas,(256,256)).resize((32,32),Image.Resampling.LANCZOS) for clip in ('LR','UD','LU','LRU')}
+        # Every rotated native center must meet its arms as one connected shape.
+        for mask in range(16):
+            im=decode_frame(clips[native_name(mask)][1][0],build,atlas,(256,256)).resize((64,64),Image.Resampling.LANCZOS)
+            occupied={(i%64,i//64) for i,a in enumerate(im.getchannel('A').get_flattened_data()) if a>=96}
+            visited=set();queue=[next(iter(occupied))]
+            while queue:
+                point=queue.pop()
+                if point in visited:continue
+                visited.add(point);x,y=point
+                queue.extend(q for q in ((x-1,y),(x+1,y),(x,y-1),(x,y+1)) if q in occupied and q not in visited)
+            check(visited==occupied,'native rotated junction disconnected from arm: '+medium+'/'+native_name(mask))
+    for clip in decoded['liquid']:
+        a=[v>=96 for v in decoded['liquid'][clip].getchannel('A').get_flattened_data()]
+        b=[v>=96 for v in decoded['gas'][clip].getchannel('A').get_flattened_data()]
+        intersection=sum(x and y for x,y in zip(a,b));union=sum(x or y for x,y in zip(a,b))
+        check(intersection/union<.8,'gas/liquid must differ in silhouette at32px, not only in glyph/color: '+clip)
+
+
 def main():
     check((ROOT/'art/palette.json').is_file(),'missing art/palette.json')
     report=[verify(f'baiye_pressure_{medium}_{kind}',kind) for medium in ('liquid','gas') for kind in SIZES]
+    verify_medium_shapes()
     (ROOT/'art/asset-manifest.json').write_text(json.dumps(report,indent=2)+'\n',encoding='utf-8')
     print(f'PASS {CHECKS} asset assertions; 14 original KAnim packages; ANIM/BILD decode, UV/symbol/frame references, source alpha, footprint bounds, 16 pipe masks and seams, native aliases, pump mechanics, fixed adapter ports and arrows. No Unity rendering.')
     for item in report:

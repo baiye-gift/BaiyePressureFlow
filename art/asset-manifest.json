@@ -34,7 +34,7 @@
       512,
       256
     ],
-    "sprites": 6,
+    "sprites": 11,
     "clips": [
       "mask_0",
       "None",
@@ -90,7 +90,7 @@
       "idle",
       "ui"
     ],
-    "sha256": "66add6e6f589123b4cc253a6c7342b07cc9ba762f3d410832b76efed15123656"
+    "sha256": "977c491a4678d24df746ce90ebc30cd19a85ed5dbbe821455cf2b24b02bfb714"
   },
   {
     "asset": "baiye_pressure_liquid_bridge",
@@ -113,7 +113,7 @@
       "working_loop",
       "working_pst"
     ],
-    "sha256": "169b680b3ff8f831f1f22ceab2c22cbef4fc525c115524e54cdca5276ee49a5a"
+    "sha256": "d33d3260746e63fcca13db0c68a963aef7a8d84e3b7d78558eddc80bb10c5f5f"
   },
   {
     "asset": "baiye_pressure_liquid_valve",
@@ -266,9 +266,9 @@
     ],
     "atlas": [
       512,
-      256
+      512
     ],
-    "sprites": 6,
+    "sprites": 11,
     "clips": [
       "mask_0",
       "None",
@@ -324,7 +324,7 @@
       "idle",
       "ui"
     ],
-    "sha256": "66add6e6f589123b4cc253a6c7342b07cc9ba762f3d410832b76efed15123656"
+    "sha256": "b1e9b913e5e83154ce4c57e02735101c8eb51bf6032e28ad71317de5fe2b19cc"
   },
   {
     "asset": "baiye_pressure_gas_bridge",
@@ -347,7 +347,7 @@
       "working_loop",
       "working_pst"
     ],
-    "sha256": "169b680b3ff8f831f1f22ceab2c22cbef4fc525c115524e54cdca5276ee49a5a"
+    "sha256": "0344d7fb0e51feee15c8dcd432c0752f8687114400e2c18d7da4e9bb85d75e2c"
   },
   {
     "asset": "baiye_pressure_gas_valve",
@@ -421,7 +421,7 @@
     ],
     "atlas": [
       512,
-      512
+      256
     ],
     "sprites": 7,
     "clips": [
@@ -434,7 +434,7 @@
       "idle",
       "ui"
     ],
-    "sha256": "f16c1883249bf1a913c7aa592141b30a0df773a5a8fac4d910bc443fb60c2d6c"
+    "sha256": "ff3f6fbe4d91c1607d70c4815145bff0e5d2a096c77ada8c722eaee03f812bb5"
   },
   {
     "asset": "baiye_pressure_gas_vent",
