@@ -1,4 +1,4 @@
-param([string]$Version = '0.1.1')
+param([string]$Version = '0.2.0')
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 if ($Version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid version.' }
@@ -14,9 +14,9 @@ foreach ($name in @('PLib.dll','PLib-LICENSE.txt')) { Copy-Item -LiteralPath (Jo
 New-Item -ItemType Directory -Path (Join-Path $payload 'docs') | Out-Null
 Copy-Item -LiteralPath (Join-Path $root 'docs/playtest.md') -Destination (Join-Path $payload 'docs')
 $assets = Get-ChildItem -LiteralPath (Join-Path $root 'anim/assets') -File -Recurse
-if ($assets.Count -ne 42) { throw 'Expected exactly 42 compiled animation files.' }
+if ($assets.Count -ne 48) { throw 'Expected exactly 48 compiled animation files.' }
 foreach ($asset in $assets) {
-    if ($asset.Name -notmatch '^baiye_pressure_(liquid|gas)_(pump|pipe|bridge|valve|shutoff|adapter|vent)(_anim\.bytes|_build\.bytes|\.png)$') { throw "Unexpected asset $($asset.Name)" }
+    if ($asset.Name -notmatch '^baiye_pressure_(liquid|gas)_(pump|pipe|bridge|valve|shutoff|adapter|vent|thermostat)(_anim\.bytes|_build\.bytes|\.png)$') { throw "Unexpected asset $($asset.Name)" }
     $relative = [IO.Path]::GetRelativePath($root,$asset.FullName)
     $dest = Join-Path $payload $relative
     New-Item -ItemType Directory -Path (Split-Path -Parent $dest) -Force | Out-Null

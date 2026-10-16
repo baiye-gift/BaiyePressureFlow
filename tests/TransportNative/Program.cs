@@ -180,6 +180,20 @@ static class Program
    var type=typeof(PressureRules).Assembly.GetType("Baiye.PressureFlow.PressureThermostatTransport");var step=type.GetMethod("Step");
    foreach(bool high in new[]{false,true})foreach(float original in new[]{280f,330f}){PressureRegistry.Clear();var f=Flow(42,43);Set(f,"conduitType",ConduitType.Gas);Set(f,"MaxMass",1f);if(high){PressureRegistry.RegisterPipe(ConduitType.Gas,42);PressureRegistry.RegisterPipe(ConduitType.Gas,43);}float mass=high?20:1;f.SetContents(42,new ConduitFlow.ConduitContents(SimHashes.Oxygen,mass,original,0,101));var result=step.Invoke(null,new object[]{f,42,43,298.15f,true,true,50f,10000f,1f});Assert((bool)result.GetType().GetProperty("Active").GetValue(result),"real conditioning did not activate demand");Assert(result.GetType().GetProperty("State").GetValue(result).ToString()==(original<298.15f?"Heating":"Cooling"),"conditioning direction");Eq(mass,f.GetContents(43).mass,"gas conditioning capacity");Eq(298.15f,f.GetContents(43).temperature,"gas target");Eq(101,f.GetContents(43).diseaseCount,"gas germs");}
   });
+  Test("native visualizer refresh preserves barrier intent across edits and both load orders",()=>{
+   var read=AccessTools.Method(typeof(PressurePatches),"StoredConnections");Assert(read!=null,"visualizer save boundary missing");
+   var refresh=PatchProcessor.GetCurrentInstructions(AccessTools.Method(typeof(KAnimGraphTileVisualizer),"Refresh"));Assert(refresh.Count(c=>Equals(c.operand,read))==1,"native Refresh not wired to stored intent");
+   foreach(bool disconnect in new[]{false,true})foreach(bool deviceFirst in new[]{false,true}){
+    PressureRegistry.Clear();var m=ManagerFixture(42,43,62);m.SetConnections(UtilityConnections.Right,42,true);m.SetConnections(UtilityConnections.Left,43,true);PressureRegistry.RegisterBarrier(ConduitType.Liquid,42,43);
+    UtilityConnections Read(int cell)=>(UtilityConnections)read.Invoke(null,new object[]{m,cell,true});
+    Assert(m.GetConnections(42,true)==0,"physical bypass visible");Assert(Read(42)==UtilityConnections.Right,"Refresh erased raw intent");
+    m.SetConnections(Read(42)|UtilityConnections.Up,42,true);Assert((Read(42)&UtilityConnections.Right)!=0,"unrelated edit lost intent");
+    if(disconnect){m.SetConnections(UtilityConnections.Up,42,true);m.SetConnections(0,43,true);}
+    var savedA=Read(42);var savedB=Read(43);Assert(((savedA&UtilityConnections.Right)!=0)==!disconnect,"saved requested bit incorrect");Assert((UtilityConnections)read.Invoke(null,new object[]{m,42,false})==m.GetConnections(42,false),"preview gained physical intent");
+    PressureRegistry.Clear();m=ManagerFixture(42,43,62);if(deviceFirst)PressureRegistry.RegisterBarrier(ConduitType.Liquid,42,43);m.SetConnections(savedA,42,true);m.SetConnections(savedB,43,true);if(!deviceFirst)PressureRegistry.RegisterBarrier(ConduitType.Liquid,42,43);
+    Assert(m.GetConnections(42,true)==UtilityConnections.Up,"load reopened bypass");PressureRegistry.UnregisterBarrier(ConduitType.Liquid,42,43);Assert(((m.GetConnections(42,true)&UtilityConnections.Right)!=0)==!disconnect,"load lost intended removal behavior");
+   }
+  });
   Console.WriteLine($"RESULT {pass} passed; {fail} failed; real managed game assembly, no Unity/SimDLL execution"); if(fail>0)Environment.ExitCode=1;else if(benchmark)Benchmark();
  }
  static void Connect(ConduitFlow f,int a,int b) {
@@ -200,14 +214,15 @@ static class Program
  static void Benchmark() {
   Console.WriteLine("BENCHMARK .NET8 Release; managed native UpdateConduit and cached masks only; no Unity render, job scheduler, thermal SimDLL or game FPS");
   var harmony=new Harmony("Baiye.PressureFlow.TransportTests");
-  foreach(int count in new[]{1000,10000})foreach(string scenario in new[]{"original-normal","patched-normal","original-full","patched-full","high-full","mixed-full"}) {
+  foreach(int count in new[]{1000,10000})foreach(string scenario in new[]{"original-normal","patched-normal","original-full","patched-full","high-full","mixed-full","barrier-full"}) {
    PressureRegistry.Clear();Grid.WidthInCells=128;Grid.HeightInCells=(count+127)/128+2;Grid.CellCount=Grid.WidthInCells*Grid.HeightInCells;
    harmony.UnpatchAll(harmony.Id);bool patched=!scenario.StartsWith("original");if(patched)PressurePatches.Apply(harmony);
    var cells=Enumerable.Range(128,count).ToArray();var f=Flow(cells);var m=ManagerFixture(cells);var grid=(ConduitFlow.GridNode[])Get(f,"grid");
    bool mixed=scenario=="mixed-full",high=scenario=="high-full",full=scenario.EndsWith("full");
    foreach(int c in cells)if(high||(mixed&&c%2==0))PressureRegistry.RegisterPipe(ConduitType.Liquid,c);
    if(mixed)foreach(int c in cells)if(c%2==0&&c+1<128+count)PressureRegistry.RegisterAdapter(ConduitType.Liquid,c,c+1);
-   foreach(int c in cells){grid[c].contents=new ConduitFlow.ConduitContents(SimHashes.Water,full?(PressureRegistry.IsHigh(ConduitType.Liquid,c)?200:10):5,300,255,0);if(c+1<128+count&&(c+1)%128!=0)Connect(f,c,c+1);}
+   if(scenario=="barrier-full")foreach(int c in cells)if(c%2==0&&c+1<128+count&&(c+1)%128!=0)PressureRegistry.RegisterBarrier(ConduitType.Liquid,c,c+1);
+   foreach(int c in cells){grid[c].contents=new ConduitFlow.ConduitContents(SimHashes.Water,full?(PressureRegistry.IsHigh(ConduitType.Liquid,c)?200:10):5,300,255,0);if(c+1<128+count&&(c+1)%128!=0&&(scenario!="barrier-full"||PressureRegistry.CanConnect(ConduitType.Liquid,c,c+1)))Connect(f,c,c+1);}
    var tick=(Func<ConduitFlow,ConduitFlow.Conduit,bool>)Delegate.CreateDelegate(typeof(Func<ConduitFlow,ConduitFlow.Conduit,bool>),AccessTools.Method(typeof(ConduitFlow),"UpdateConduit"));
    System.Action batch=()=>{foreach(int c in cells)grid[c].contents.ConsolidateMass();foreach(int c in cells)tick(f,new ConduitFlow.Conduit(grid[c].conduitIdx));};
    for(int i=0;i<25;i++)batch();var timer=new System.Diagnostics.Stopwatch();long allocated=GC.GetAllocatedBytesForCurrentThread();timer.Start();for(int i=0;i<100;i++)batch();timer.Stop();allocated=GC.GetAllocatedBytesForCurrentThread()-allocated;

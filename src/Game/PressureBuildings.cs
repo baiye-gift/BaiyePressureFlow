@@ -106,6 +106,7 @@ namespace Baiye.PressureFlow
             {
                 Remove<BuildingConduitEndpoints>(go);Remove<ConduitConsumer>(go);Remove<ConduitDispenser>(go);Remove<RequireOutputs>(go);
                 go.GetComponent<RequireInputs>()?.SetRequirements(true,false);
+                go.AddOrGet<CopyBuildingSettings>();
                 var thermostat=go.AddOrGet<PressureThermostat>();thermostat.Gas=Gas;return;
             }
             var marker = go.AddOrGet<PressureBuilding>(); marker.Gas = Gas; marker.Kind = Kind;

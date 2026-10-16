@@ -106,6 +106,15 @@ namespace Baiye.PressureFlow
             if(!TryType(manager,out var t))return;var l=Get(t);if((uint)cell>=(uint)l.Blocked.Length||l.Blocked[cell]==0)return;
             for(int d=1;d<=8;d<<=1)if((l.Blocked[cell]&d)!=0&&(!additive||((int)mask&d)!=0))l.Barriers[BarrierKey(cell,Neighbor(cell,d))].Requested=((int)mask&d)!=0;
         }
+        // The native visualizer serializes this design mask and reuses it for edits.
+        // Keep hidden requested edges here; physical/display graph queries stay filtered.
+        public static UtilityConnections RestoreRequestedMask(Manager manager,int cell,UtilityConnections mask)
+        {
+            if(!TryType(manager,out var t))return mask;var l=Get(t);if((uint)cell>=(uint)l.Blocked.Length||l.Blocked[cell]==0)return mask;
+            int result=(int)mask;
+            for(int d=1;d<=8;d<<=1)if((l.Blocked[cell]&d)!=0){if(l.Barriers[BarrierKey(cell,Neighbor(cell,d))].Requested)result|=d;else result&=~d;}
+            return (UtilityConnections)result;
+        }
         public static bool CanConnect(ConduitType t,int a,int b) {
             int d=Direction(a,b);if(d==0)return false;var l=Get(t);if(l==null)return true;
             if(IsBlocked(l,a,d))return false;bool ah=IsHigh(t,a),bh=IsHigh(t,b);if(ah==bh)return true;

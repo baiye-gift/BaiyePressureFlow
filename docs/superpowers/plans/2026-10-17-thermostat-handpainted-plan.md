@@ -46,6 +46,6 @@
 
 ## Task4: Integration, review and0.2.0candidate
 **Files:** README.md; CHANGELOG.md; docs/verification.md; docs/playtest.md; docs/review.md; tools/package.ps1; mod_info.yaml.
-- [ ] Final all-suite and compiled-art checks; benchmark barrier hot path if changed, allocations separated from real FPS.
-- [ ] Fresh independent whole-branch review, address material findings failure-first, document game-only limits.
-- [ ] Package16assettriplets plus allowlist user docs/DLLs/metadata/PLib license, verify hashes and finalDLL equality, retain0.1.1ZIP. Commit and show real preview+candidate links.
+- [x] Final all-suite and compiled-art checks; benchmark barrier hot path if changed, allocations separated from real FPS.
+- [x] Fresh independent whole-branch review, address material findings failure-first, document game-only limits.
+- [x] Package16assettriplets plus allowlist user docs/DLLs/metadata/PLib license, verify hashes and finalDLL equality, retain0.1.1ZIP. Commit and show real preview+candidate links.

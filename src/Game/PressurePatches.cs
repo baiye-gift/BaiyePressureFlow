@@ -26,9 +26,22 @@ namespace Baiye.PressureFlow
                 harmony.Patch(Require(typeof(Manager),"RebuildNetworks"),prefix:Hook(nameof(RebuildPrefix)));
                 harmony.Patch(Require(typeof(Manager),"GetConnections"),postfix:Hook(nameof(MaskPostfix)));
                 harmony.Patch(Require(typeof(Manager),"GetDisplayConnections"),postfix:Hook(nameof(DisplayPostfix)));
+                harmony.Patch(Require(typeof(KAnimGraphTileVisualizer),"Refresh"),transpiler:Hook(nameof(VisualizerStoragePatch)));
             } catch(Exception e) {harmony.UnpatchAll(harmony.Id);throw new InvalidOperationException("Pressure Flow: unsupported conduit IL; all patches for this owner removed.",e);}
         }
         static MethodInfo Require(Type t,string n)=>AccessTools.Method(t,n)??throw new MissingMethodException(t.FullName,n);
+        public static UtilityConnections StoredConnections(IUtilityNetworkMgr manager,int cell,bool physical)
+        {
+            var mask=manager.GetConnections(cell,physical);
+            return physical&&manager is Manager conduit?PressureRegistry.RestoreRequestedMask(conduit,cell,mask):mask;
+        }
+        public static IEnumerable<CodeInstruction> VisualizerStoragePatch(IEnumerable<CodeInstruction> instructions)
+        {
+            var codes=new List<CodeInstruction>(instructions);var read=Require(typeof(IUtilityNetworkMgr),"GetConnections");
+            var matches=codes.Where(c=>Equals(c.operand,read)).ToArray();
+            if(matches.Length!=1)throw new InvalidOperationException("Unexpected visualizer connection storage boundary");
+            matches[0].opcode=OpCodes.Call;matches[0].operand=Require(typeof(PressurePatches),nameof(StoredConnections));return codes;
+        }
         static bool Local(CodeInstruction c,OpCode op,int index)=>c.opcode==op && (c.operand is LocalBuilder l?l.LocalIndex:Convert.ToInt32(c.operand))==index;
         public static IEnumerable<CodeInstruction> CapacityPatch(IEnumerable<CodeInstruction> instructions,MethodBase __originalMethod)
         {

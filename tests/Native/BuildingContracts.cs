@@ -80,6 +80,11 @@ static partial class Program
             var value=RuntimeHelpers.GetUninitializedObject(type);target.SetValue(value,float.NaN);Check((float)type.GetProperty("TargetKelvin").GetValue(value)==298.15f,"saved target finite repair");
             Check(type.GetMethod("ConduitUpdate",BindingFlags.NonPublic|BindingFlags.Instance)!=null,"native updater missing");
         });
+        Test("thermostat complete prefab adds native copy settings component",()=>{
+            var method=Production("PressureBuildingConfig").GetMethod("DoPostConfigureComplete");
+            var instructions=HarmonyLib.PatchProcessor.GetOriginalInstructions(method);
+            Check(instructions.Any(c=>c.operand is MethodInfo m&&m.IsGenericMethod&&m.GetGenericArguments().Contains(typeof(CopyBuildingSettings))),"native copy settings component missing");
+        });
         Test("thermostat controls convert current game temperature units while storing Kelvin",()=>{
             var unit=HarmonyLib.AccessTools.Field(typeof(GameUtil),"temperatureUnit");var original=unit.GetValue(null);
             var control=(ISingleSliderControl)RuntimeHelpers.GetUninitializedObject(Production("PressureThermostat"));
