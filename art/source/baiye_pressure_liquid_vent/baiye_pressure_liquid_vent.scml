@@ -1,0 +1,308 @@
+<?xml version='1.0' encoding='utf-8'?>
+<spriter_data scml_version="1.0" generator="BaiyePressureFlow Original Art" generator_version="0.1.0">
+  <folder id="0">
+    <file id="0" name="body_0.png" width="204" height="194" pivot_x="0.5" pivot_y="0.5" />
+    <file id="1" name="meter_target_0.png" width="8" height="8" pivot_x="0.5" pivot_y="0.5" />
+    <file id="2" name="ui_0.png" width="128" height="128" pivot_x="0.5" pivot_y="0.5" />
+    <file id="3" name="leak_ceiling_0.png" width="42" height="26" pivot_x="0.5" pivot_y="0.5" />
+    <file id="4" name="leak_ceiling_1.png" width="42" height="26" pivot_x="0.5" pivot_y="0.5" />
+    <file id="5" name="leak_ceiling_2.png" width="42" height="24" pivot_x="0.5" pivot_y="0.5" />
+    <file id="6" name="leak_ceiling_3.png" width="2" height="2" pivot_x="0.5" pivot_y="0.5" />
+  </folder>
+  <entity id="0" name="baiye_pressure_liquid_vent">
+    <animation id="0" name="place" length="80" interval="80" looping="false">
+      <mainline>
+        <key id="0" time="0">
+          <object_ref id="0" timeline="0" key="0" z_index="0" />
+          <object_ref id="1" timeline="1" key="0" z_index="1" />
+        </key>
+      </mainline>
+      <timeline id="0" name="body">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="0" x="-0.390625" y="49.21875" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="1" name="meter_target">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+    </animation>
+    <animation id="1" name="off" length="80" interval="80" looping="false">
+      <mainline>
+        <key id="0" time="0">
+          <object_ref id="0" timeline="0" key="0" z_index="0" />
+          <object_ref id="1" timeline="1" key="0" z_index="1" />
+        </key>
+      </mainline>
+      <timeline id="0" name="body">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="0" x="-0.390625" y="49.21875" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="1" name="meter_target">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+    </animation>
+    <animation id="2" name="on" length="80" interval="80" looping="false">
+      <mainline>
+        <key id="0" time="0">
+          <object_ref id="0" timeline="0" key="0" z_index="0" />
+          <object_ref id="1" timeline="1" key="0" z_index="1" />
+        </key>
+      </mainline>
+      <timeline id="0" name="body">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="0" x="-0.390625" y="49.21875" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="1" name="meter_target">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+    </animation>
+    <animation id="3" name="idle" length="80" interval="80" looping="false">
+      <mainline>
+        <key id="0" time="0">
+          <object_ref id="0" timeline="0" key="0" z_index="0" />
+          <object_ref id="1" timeline="1" key="0" z_index="1" />
+        </key>
+      </mainline>
+      <timeline id="0" name="body">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="0" x="-0.390625" y="49.21875" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="1" name="meter_target">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+    </animation>
+    <animation id="4" name="ui" length="80" interval="80" looping="false">
+      <mainline>
+        <key id="0" time="0">
+          <object_ref id="0" timeline="0" key="0" z_index="0" />
+        </key>
+      </mainline>
+      <timeline id="0" name="ui">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="2" x="0" y="50" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+    </animation>
+    <animation id="5" name="lo" length="80" interval="80" looping="false">
+      <mainline>
+        <key id="0" time="0">
+          <object_ref id="0" timeline="0" key="0" z_index="0" />
+          <object_ref id="1" timeline="1" key="0" z_index="1" />
+        </key>
+      </mainline>
+      <timeline id="0" name="body">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="0" x="-0.390625" y="49.21875" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="1" name="meter_target">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+    </animation>
+    <animation id="6" name="med" length="80" interval="80" looping="false">
+      <mainline>
+        <key id="0" time="0">
+          <object_ref id="0" timeline="0" key="0" z_index="0" />
+          <object_ref id="1" timeline="1" key="0" z_index="1" />
+        </key>
+      </mainline>
+      <timeline id="0" name="body">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="0" x="-0.390625" y="49.21875" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="1" name="meter_target">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+    </animation>
+    <animation id="7" name="hi" length="80" interval="80" looping="false">
+      <mainline>
+        <key id="0" time="0">
+          <object_ref id="0" timeline="0" key="0" z_index="0" />
+          <object_ref id="1" timeline="1" key="0" z_index="1" />
+        </key>
+      </mainline>
+      <timeline id="0" name="body">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="0" x="-0.390625" y="49.21875" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="1" name="meter_target">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+    </animation>
+    <animation id="8" name="closed" length="80" interval="80" looping="false">
+      <mainline>
+        <key id="0" time="0">
+          <object_ref id="0" timeline="0" key="0" z_index="0" />
+          <object_ref id="1" timeline="1" key="0" z_index="1" />
+        </key>
+      </mainline>
+      <timeline id="0" name="body">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="0" x="-0.390625" y="49.21875" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="1" name="meter_target">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+    </animation>
+    <animation id="9" name="open" length="80" interval="80" looping="false">
+      <mainline>
+        <key id="0" time="0">
+          <object_ref id="0" timeline="0" key="0" z_index="0" />
+          <object_ref id="1" timeline="1" key="0" z_index="1" />
+        </key>
+      </mainline>
+      <timeline id="0" name="body">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="0" x="-0.390625" y="49.21875" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="1" name="meter_target">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+    </animation>
+    <animation id="10" name="opening" length="80" interval="80" looping="false">
+      <mainline>
+        <key id="0" time="0">
+          <object_ref id="0" timeline="0" key="0" z_index="0" />
+          <object_ref id="1" timeline="1" key="0" z_index="1" />
+        </key>
+      </mainline>
+      <timeline id="0" name="body">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="0" x="-0.390625" y="49.21875" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="1" name="meter_target">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+    </animation>
+    <animation id="11" name="closing" length="80" interval="80" looping="false">
+      <mainline>
+        <key id="0" time="0">
+          <object_ref id="0" timeline="0" key="0" z_index="0" />
+          <object_ref id="1" timeline="1" key="0" z_index="1" />
+        </key>
+      </mainline>
+      <timeline id="0" name="body">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="0" x="-0.390625" y="49.21875" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="1" name="meter_target">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+    </animation>
+    <animation id="12" name="working_pre" length="80" interval="80" looping="false">
+      <mainline>
+        <key id="0" time="0">
+          <object_ref id="0" timeline="0" key="0" z_index="0" />
+          <object_ref id="1" timeline="1" key="0" z_index="1" />
+        </key>
+      </mainline>
+      <timeline id="0" name="body">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="0" x="-0.390625" y="49.21875" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="1" name="meter_target">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+    </animation>
+    <animation id="13" name="working_loop" length="80" interval="80" looping="false">
+      <mainline>
+        <key id="0" time="0">
+          <object_ref id="0" timeline="0" key="0" z_index="0" />
+          <object_ref id="1" timeline="1" key="0" z_index="1" />
+        </key>
+      </mainline>
+      <timeline id="0" name="body">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="0" x="-0.390625" y="49.21875" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="1" name="meter_target">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+    </animation>
+    <animation id="14" name="working_pst" length="80" interval="80" looping="false">
+      <mainline>
+        <key id="0" time="0">
+          <object_ref id="0" timeline="0" key="0" z_index="0" />
+          <object_ref id="1" timeline="1" key="0" z_index="1" />
+        </key>
+      </mainline>
+      <timeline id="0" name="body">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="0" x="-0.390625" y="49.21875" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="1" name="meter_target">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+    </animation>
+    <animation id="15" name="leak" length="320" interval="80" looping="false">
+      <mainline>
+        <key id="0" time="0">
+          <object_ref id="0" timeline="0" key="0" z_index="0" />
+        </key>
+        <key id="1" time="80">
+          <object_ref id="0" timeline="0" key="1" z_index="0" />
+        </key>
+        <key id="2" time="160">
+          <object_ref id="0" timeline="0" key="2" z_index="0" />
+        </key>
+        <key id="3" time="240">
+          <object_ref id="0" timeline="0" key="3" z_index="0" />
+        </key>
+      </mainline>
+      <timeline id="0" name="leak_ceiling">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="3" x="0.78125" y="10.546875" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="1" time="80" curve_type="instant">
+          <object folder="0" file="4" x="0.78125" y="7.421875" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="2" time="160" curve_type="instant">
+          <object folder="0" file="5" x="0.78125" y="4.6875" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="3" time="240" curve_type="instant">
+          <object folder="0" file="6" x="0" y="0" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+    </animation>
+  </entity>
+</spriter_data>

@@ -1,0 +1,76 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using System.Runtime.CompilerServices;
+using Baiye.PressureFlow;
+
+static partial class Program
+{
+    static Type Production(string name)
+    {
+        var type = typeof(PressureRules).Assembly.GetType("Baiye.PressureFlow." + name);
+        Check(type != null, name + " is not implemented"); return type;
+    }
+    static void BuildingContracts()
+    {
+        Test("all catalog entries have a concrete native config and unique identity", () => {
+            var baseType = Production("PressureBuildingConfig");
+            var configTypes = baseType.Assembly.GetTypes().Where(t => baseType.IsAssignableFrom(t) && !t.IsAbstract).ToArray();
+            Check(configTypes.Length == 14, "expected14 registered building configs");
+            var ids = new HashSet<string>();
+            foreach (var type in configTypes) { var config = Activator.CreateInstance(type); var spec = (PressureSpec)baseType.GetProperty("Spec").GetValue(config); Check(ids.Add(spec.Id), "duplicate building identity"); }
+        });
+        Test("new definition uses same native pipe layers without mutating vanilla definitions", () => {
+            var configure = Production("PressureBuildingConfig").GetMethod("ConfigureDefinition");
+            foreach (bool gas in new[] { false,true }) {
+                var spec = PressureCatalog.Get(gas,PressureKind.Pipe);
+                var def = (BuildingDef)RuntimeHelpers.GetUninitializedObject(typeof(BuildingDef));
+                configure.Invoke(null,new object[]{def,spec});
+                Check(def.WidthInCells == 1 && def.HeightInCells == 1,"pipe footprint changed");
+                Check(def.ObjectLayer == (gas ? ObjectLayer.GasConduit : ObjectLayer.LiquidConduit), "separate overlap layer introduced");
+                Check(def.ThermalConductivity == 1f,"material heat transfer gained special pipe modifier");
+                Check(def.MassForTemperatureModification == 100f,"thermal capacity does not follow construction mass");
+            }
+        });
+        Test("device hooks bind to the installed native component methods", () => {
+            var harmony=new HarmonyLib.Harmony("BaiyePressure.Native.BuildingContracts");
+            try { Production("PressureDeviceGuards").GetMethod("Apply").Invoke(null,new object[]{harmony}); harmony.PatchAll(typeof(PressureMod).Assembly); Check(harmony.GetPatchedMethods().Count()>=8,"device hooks missing"); }
+            finally { harmony.UnpatchAll(harmony.Id); }
+        });
+        Test("native graph excludes a vanilla endpoint placed on a high pipe", () => {
+            var allow=Production("PressureDeviceGuards").GetMethod("AllowEndpoint"); Check(allow!=null,"endpoint graph boundary not implemented");
+            HarmonyLib.AccessTools.Field(typeof(Grid),"CellCount").SetValue(null,400);
+            HarmonyLib.AccessTools.Field(typeof(Grid),"WidthInCells").SetValue(null,20);
+            var manager=(UtilityNetworkManager<FlowUtilityNetwork,Vent>)RuntimeHelpers.GetUninitializedObject(typeof(UtilityNetworkManager<FlowUtilityNetwork,Vent>));
+            PressureRegistry.Clear(); PressureRegistry.Bind(ConduitType.Liquid,manager); PressureRegistry.RegisterPipe(ConduitType.Liquid,142);
+            var owner=(UnityEngine.GameObject)RuntimeHelpers.GetUninitializedObject(typeof(UnityEngine.GameObject));
+            var endpoint=(FlowUtilityNetwork.NetworkItem)RuntimeHelpers.GetUninitializedObject(typeof(FlowUtilityNetwork.NetworkItem));
+            HarmonyLib.AccessTools.Field(typeof(FlowUtilityNetwork.NetworkItem),"cell").SetValue(endpoint,142);
+            HarmonyLib.AccessTools.Field(typeof(FlowUtilityNetwork.NetworkItem),"conduitType").SetValue(endpoint,ConduitType.Liquid);
+            HarmonyLib.AccessTools.Field(typeof(FlowUtilityNetwork.NetworkItem),"endpointType").SetValue(endpoint,Endpoint.Source);
+            HarmonyLib.AccessTools.Field(typeof(FlowUtilityNetwork.NetworkItem),"parent").SetValue(endpoint,owner);
+            Check(!(bool)allow.Invoke(null,new object[]{endpoint}),"ordinary endpoint entered pressure graph");
+            PressureDevices.RegisterDevice(owner); Check((bool)allow.Invoke(null,new object[]{endpoint}),"own pressure endpoint rejected");
+            PressureDevices.Clear(); PressureRegistry.Clear();
+        });
+        Test("adapter has neutral ports and rotates without forcing a flow direction", () => {
+            var configure = Production("PressureBuildingConfig").GetMethod("ConfigureDefinition");
+            var def = (BuildingDef)RuntimeHelpers.GetUninitializedObject(typeof(BuildingDef));
+            configure.Invoke(null,new object[]{def,PressureCatalog.Get(false,PressureKind.Adapter)});
+            Check(def.WidthInCells == 2 && def.HeightInCells == 1,"adapter not2cells");
+            Check(def.InputConduitType == ConduitType.None && def.OutputConduitType == ConduitType.None,"adapter created artificial input/output endpoints");
+            Check(def.PermittedRotations == PermittedRotations.R360,"adapter cannot rotate fourways");
+            Check(!def.RequiresPowerInput,"passive adapter gained power requirement");
+        });
+        Test("both pumps expose native integer flow controls and serialized setpoints", () => {
+            var type = typeof(PressurePump); Check(typeof(ISingleSliderControl).IsAssignableFrom(type),"native slider interface absent");
+            var pump=(ISingleSliderControl)RuntimeHelpers.GetUninitializedObject(type);
+            Check(pump.GetSliderMin(0)==1 && pump.GetSliderMax(0)==20 && pump.SliderDecimalPlaces(0)==0,"flow limits invalid");
+            pump.SetSliderValue(19.7f,0); Check(pump.GetSliderValue(0)==20,"setpoint not integer");
+            pump.SetSliderValue(float.NaN,0); Check(pump.GetSliderValue(0)==1,"nonfinite target not repaired");
+            var field=type.GetField("flowMultiplier",BindingFlags.NonPublic|BindingFlags.Instance);
+            Check(field.CustomAttributes.Any(a=>a.AttributeType.FullName=="KSerialization.Serialize"),"flow lost on save");
+        });
+    }
+}

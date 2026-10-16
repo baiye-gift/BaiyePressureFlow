@@ -1,0 +1,142 @@
+using System;
+using System.Collections.Generic;
+using HarmonyLib;
+using Manager = UtilityNetworkManager<FlowUtilityNetwork, Vent>;
+
+namespace Baiye.PressureFlow
+{
+    // Mutated only by main-thread building/network lifecycle, before native jobs.
+    public static class PressureRegistry
+    {
+        // Packed adjacent cells have nearly identical high/low halves. Int64's
+        // default XOR hash collapses (2n,2n+1) edges into one bucket.
+        sealed class EdgeKeys : IEqualityComparer<long>
+        {
+            public bool Equals(long a,long b) => a==b;
+            public int GetHashCode(long value)
+            {
+                unchecked { ulong key=(ulong)value; key^=key>>33; key*=0xff51afd7ed558ccdUL; key^=key>>33; return (int)(key^(key>>32)); }
+            }
+        }
+        sealed class Layer
+        {
+            internal bool[] High = Array.Empty<bool>();
+            internal byte[] Edges = Array.Empty<byte>();
+            internal readonly Dictionary<int,int> Previews = new Dictionary<int,int>();
+            internal readonly HashSet<int> Cells = new HashSet<int>();
+            internal readonly Dictionary<long,int> Adapters = new Dictionary<long,int>(new EdgeKeys());
+            internal Manager Manager;
+        }
+        static readonly Layer Gas = new Layer(), Liquid = new Layer();
+        static readonly AccessTools.FieldRef<ConduitFlow, ConduitType> FlowType = AccessTools.FieldRefAccess<ConduitFlow, ConduitType>("conduitType");
+        static readonly AccessTools.FieldRef<ConduitFlow, float> MaxMass = AccessTools.FieldRefAccess<ConduitFlow, float>("MaxMass");
+        static readonly AccessTools.FieldRef<ConduitFlow, ConduitFlow.SOAInfo> Soa = AccessTools.FieldRefAccess<ConduitFlow, ConduitFlow.SOAInfo>("soaInfo");
+        static readonly AccessTools.FieldRef<Manager,UtilityNetworkGridNode[]> Physical = AccessTools.FieldRefAccess<Manager,UtilityNetworkGridNode[]>("physicalGrid");
+        static readonly AccessTools.FieldRef<Manager,UtilityNetworkGridNode[]> Visual = AccessTools.FieldRefAccess<Manager,UtilityNetworkGridNode[]>("visualGrid");
+        static readonly AccessTools.FieldRef<Manager,HashSet<int>> PhysicalNodes = AccessTools.FieldRefAccess<Manager,HashSet<int>>("physicalNodes");
+        public static event System.Action<ConduitType,int> TopologyChanged;
+        static Layer Get(ConduitType t) => t == ConduitType.Gas ? Gas : t == ConduitType.Liquid ? Liquid : null;
+        static bool Valid(int c) => c >= 0 && c < Grid.CellCount;
+        static void Ensure(Layer l) { if(l.High.Length != Grid.CellCount) { l.High=new bool[Grid.CellCount];l.Edges=new byte[Grid.CellCount];l.Cells.Clear();l.Adapters.Clear();l.Previews.Clear();} }
+        public static void Bind(ConduitType type, Manager manager) { var l=Get(type);if(l==null)return;if(ReferenceEquals(l.Manager,manager)&&l.High.Length==Grid.CellCount)return;l.Manager=manager;Ensure(l);NormalizeAll(manager); }
+        static void ResolveManager(ConduitType t,Layer l) { if(l.Manager==null && !ReferenceEquals(Game.Instance,null)) l.Manager=t==ConduitType.Gas?Game.Instance.gasConduitSystem:Game.Instance.liquidConduitSystem; }
+        public static bool IsHigh(ConduitType t,int cell) { var l=Get(t);return l!=null && (uint)cell < (uint)l.High.Length && l.High[cell]; }
+        public static ConduitType TypeOf(ConduitFlow flow) => FlowType(flow);
+        public static float Capacity(ConduitFlow flow,int cell) => IsHigh(FlowType(flow),cell) ? PressureRules.Capacity(FlowType(flow)==ConduitType.Gas,true) : MaxMass(flow);
+        public static float CapacityAtIndex(ConduitFlow flow,int index) => Capacity(flow,Soa(flow).GetCell(index));
+        public static void RegisterPipe(ConduitType t,int cell) {var l=Get(t);if(l==null||!Valid(cell))return;Ensure(l);if(l.High[cell])return;l.High[cell]=true;l.Cells.Add(cell);Changed(t,l,cell);}
+        public static void UnregisterPipe(ConduitType t,int cell) {var l=Get(t);if(l==null||(uint)cell>=(uint)l.High.Length)return;l.High[cell]=false;Changed(t,l,cell);if(l.Edges[cell]==0)l.Cells.Remove(cell);}
+        // Ghosts affect display reads only. They never enter capacity or physical graph identity.
+        public static void RegisterPreview(ConduitType t,int cell) {var l=Get(t);if(l==null||!Valid(cell))return;Ensure(l);l.Previews.TryGetValue(cell,out int count);l.Previews[cell]=count+1;}
+        public static void UnregisterPreview(ConduitType t,int cell) {var l=Get(t);if(l==null||!l.Previews.TryGetValue(cell,out int count))return;if(count>1)l.Previews[cell]=count-1;else l.Previews.Remove(cell);}
+        static bool VisualHigh(ConduitType t,int cell) => IsHigh(t,cell)||(Get(t)?.Previews.ContainsKey(cell)??false);
+        static int Direction(int a,int b) {
+            if(!Valid(a)||!Valid(b)||Grid.WidthInCells<=0)return 0;
+            if(b==a-1 && a%Grid.WidthInCells!=0)return 1;
+            if(b==a+1 && b%Grid.WidthInCells!=0)return 2;
+            if(b==a+Grid.WidthInCells)return 4;
+            if(b==a-Grid.WidthInCells)return 8;
+            return 0;
+        }
+        static int Opposite(int d) => d==1?2:d==2?1:d==4?8:4;
+        static int Neighbor(int c,int d) => d==1?c-1:d==2?c+1:d==4?c+Grid.WidthInCells:c-Grid.WidthInCells;
+        static long Key(int high,int low) => ((long)high<<32)|(uint)low;
+        public static void RegisterAdapter(ConduitType t,int highCell,int lowCell) {
+            var l=Get(t);int d=Direction(highCell,lowCell);if(l==null||d==0)throw new ArgumentException("Pressure adapter ports must be adjacent valid cells.");Ensure(l);
+            long k=Key(highCell,lowCell);l.Adapters.TryGetValue(k,out int count);l.Adapters[k]=count+1;
+            l.Edges[highCell]|=(byte)d;l.Edges[lowCell]|=(byte)Opposite(d);l.Cells.Add(highCell);l.Cells.Add(lowCell);
+            Changed(t,l,highCell);Changed(t,l,lowCell);RestoreAdapter(l,highCell,lowCell);
+        }
+        public static void UnregisterAdapter(ConduitType t,int highCell,int lowCell) {
+            var l=Get(t);if(l==null||!l.Adapters.TryGetValue(Key(highCell,lowCell),out int count))return;
+            if(count>1){l.Adapters[Key(highCell,lowCell)]=count-1;return;}l.Adapters.Remove(Key(highCell,lowCell));
+            int d=Direction(highCell,lowCell);if(d==0)return;
+            if(!l.Adapters.ContainsKey(Key(lowCell,highCell))){l.Edges[highCell]&=(byte)~d;l.Edges[lowCell]&=(byte)~Opposite(d);}
+            Changed(t,l,highCell);Changed(t,l,lowCell);
+            if(!l.High[highCell]&&l.Edges[highCell]==0)l.Cells.Remove(highCell);if(!l.High[lowCell]&&l.Edges[lowCell]==0)l.Cells.Remove(lowCell);
+        }
+        public static bool CanConnect(ConduitType t,int a,int b) {
+            int d=Direction(a,b);if(d==0)return false;var l=Get(t);if(l==null)return true;
+            bool ah=IsHigh(t,a),bh=IsHigh(t,b);if(ah==bh)return true;
+            // Ordered class identity prevents a reversed/replaced adapter from granting a wrong edge.
+            return (uint)a<(uint)l.Edges.Length && (l.Edges[a]&d)!=0 && l.Adapters.ContainsKey(ah?Key(a,b):Key(b,a));
+        }
+        static bool TryType(Manager m,out ConduitType t) {if(ReferenceEquals(m,Gas.Manager)){t=ConduitType.Gas;return true;}if(ReferenceEquals(m,Liquid.Manager)){t=ConduitType.Liquid;return true;}t=ConduitType.None;return false;}
+        public static UtilityConnections Filter(Manager m,int cell,UtilityConnections mask) => FilterMask(m,cell,mask,false);
+        public static UtilityConnections FilterVisual(Manager m,int cell,UtilityConnections mask) => FilterMask(m,cell,mask,true);
+        static UtilityConnections FilterMask(Manager m,int cell,UtilityConnections mask,bool visual) {
+            if(!TryType(m,out var t))return mask;int result=(int)mask;
+            for(int d=1;d<=8;d<<=1)if((result&d)!=0&&!(visual?CanConnectVisual(t,cell,Neighbor(cell,d)):CanConnect(t,cell,Neighbor(cell,d))))result&=~d;
+            return (UtilityConnections)result;
+        }
+        static bool CanConnectVisual(ConduitType t,int a,int b) {
+            int d=Direction(a,b);if(d==0)return false;bool ah=VisualHigh(t,a),bh=VisualHigh(t,b);if(ah==bh)return true;
+            var l=Get(t);return l!=null&&(uint)a<(uint)l.Edges.Length&&(l.Edges[a]&d)!=0&&l.Adapters.ContainsKey(ah?Key(a,b):Key(b,a));
+        }
+        // Native visual masks are raw intent. Filtering writes would permanently lose ghost edges.
+        static void Normalize(Manager m,int c) {var p=Physical(m);if(p!=null&&(uint)c<(uint)p.Length)p[c].connections=Filter(m,c,p[c].connections);}
+        public static void NormalizeLocal(Manager m,int cell) {
+            if(!TryType(m,out var t))return;Normalize(m,cell);
+            for(int d=1;d<=8;d<<=1){int n=Neighbor(cell,d);if(Direction(cell,n)!=0)Normalize(m,n);}
+            TopologyChanged?.Invoke(t,cell);
+        }
+        public static void NormalizeAll(Manager m) {if(!TryType(m,out var t))return;foreach(int c in Get(t).Cells)NormalizeLocal(m,c);}
+        static void Changed(ConduitType t,Layer l,int cell) {
+            ResolveManager(t,l);if(l.Manager==null)return;NormalizeLocal(l.Manager,cell);
+            // A pipe may register after its adapter; re-authorize only adjacent adapter pairs.
+            for(int d=1;d<=8;d<<=1)if((l.Edges[cell]&d)!=0)RestoreAdapter(l,cell,Neighbor(cell,d));
+            l.Manager.ForceRebuildNetworks();
+        }
+        static void RestoreAdapter(Layer l,int a,int b) {
+            if(l.Manager==null)return;var t=ReferenceEquals(l,Gas)?ConduitType.Gas:ConduitType.Liquid;
+            if(IsHigh(t,a)==IsHigh(t,b)||!CanConnect(t,a,b))return;
+            int d=Direction(a,b);var p=Physical(l.Manager);var v=Visual(l.Manager);
+            // Only actual pipe nodes may acquire a physical edge.
+            var nodes=PhysicalNodes(l.Manager);
+            if(nodes.Contains(a)&&nodes.Contains(b)){p[a].connections|=(UtilityConnections)d;p[b].connections|=(UtilityConnections)Opposite(d);}
+            if(v!=null){v[a].connections|=(UtilityConnections)d;v[b].connections|=(UtilityConnections)Opposite(d);}
+            l.Manager.ForceRebuildNetworks();TopologyChanged?.Invoke(t,a);TopologyChanged?.Invoke(t,b);
+        }
+        public static int RemainingGerms(int nativeRemaining,ConduitFlow flow,int source,int destination,int original,int moved) => IsHigh(FlowType(flow),source)||IsHigh(FlowType(flow),destination) ? Math.Max(0,original-moved) : nativeRemaining;
+        // Directed high-pressure devices call this once; passive adapters never do.
+        // Native injection owns element compatibility, temperature mixing and strain merging.
+        public static float Transfer(ConduitFlow flow,int source,int destination,float requestedMass)
+        {
+            if(source==destination||!IsHigh(FlowType(flow),source)||!IsHigh(FlowType(flow),destination)||!flow.HasConduit(source)||!flow.HasConduit(destination)||float.IsNaN(requestedMass)||requestedMass<=0)return 0;
+            var from=flow.GetContents(source);var to=flow.GetContents(destination);
+            float amount=Math.Min(requestedMass,Math.Min(from.mass,Math.Max(0,Capacity(flow,destination)-to.mass)));
+            if(amount<=0)return 0;
+            int submitted=(int)(amount/from.mass*from.diseaseCount);
+            float accepted=flow.AddElement(destination,from.element,amount,from.temperature,from.diseaseIdx,submitted);
+            if(accepted<=0)return 0;
+            int transferred=(int)(accepted/amount*submitted);
+            flow.RemoveElement(source,accepted);
+            var remainder=flow.GetContents(source);
+            if(remainder.mass>0){remainder.diseaseCount=Math.Max(0,from.diseaseCount-transferred);remainder.diseaseIdx=remainder.diseaseCount>0?from.diseaseIdx:byte.MaxValue;flow.SetContents(source,remainder);}
+            return accepted;
+        }
+        public static void Clear() { foreach(var l in new[]{Gas,Liquid}) {l.High=Array.Empty<bool>();l.Edges=Array.Empty<byte>();l.Cells.Clear();l.Adapters.Clear();l.Previews.Clear();l.Manager=null;} }
+    }
+}
+
+

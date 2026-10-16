@@ -1,0 +1,315 @@
+{
+  "date": "2026-10-16",
+  "host": "Windows .NET 8.0.425 SDK / net8 Release test host",
+  "scope": "Installed native managed UpdateConduit; no Unity rendering, native game job scheduler, thermal SimDLL, whole game FPS or total memory measurement",
+  "method": {
+    "cells": [
+      1000,
+      10000
+    ],
+    "warmup_batches": 25,
+    "measured_batches": 100,
+    "allocation": "GC.GetAllocatedBytesForCurrentThread",
+    "scenarios": [
+      "original-normal",
+      "patched-normal",
+      "original-full",
+      "patched-full",
+      "high-full",
+      "mixed-full"
+    ]
+  },
+  "final_default_tiering": [
+    {
+      "path": "native",
+      "cells": 1000,
+      "scenario": "original-normal",
+      "ns_per_cell": 176.41,
+      "allocated_bytes": 0
+    },
+    {
+      "path": "native",
+      "cells": 1000,
+      "scenario": "patched-normal",
+      "ns_per_cell": 183.06,
+      "allocated_bytes": 0
+    },
+    {
+      "path": "policy",
+      "cells": 1000,
+      "scenario": "patched-normal",
+      "ns_per_cell": 106.15,
+      "allocated_bytes": 0
+    },
+    {
+      "path": "native",
+      "cells": 1000,
+      "scenario": "original-full",
+      "ns_per_cell": 177.58,
+      "allocated_bytes": 0
+    },
+    {
+      "path": "native",
+      "cells": 1000,
+      "scenario": "patched-full",
+      "ns_per_cell": 175.58,
+      "allocated_bytes": 0
+    },
+    {
+      "path": "policy",
+      "cells": 1000,
+      "scenario": "patched-full",
+      "ns_per_cell": 87.06,
+      "allocated_bytes": 0
+    },
+    {
+      "path": "native",
+      "cells": 1000,
+      "scenario": "high-full",
+      "ns_per_cell": 187.67,
+      "allocated_bytes": 0
+    },
+    {
+      "path": "policy",
+      "cells": 1000,
+      "scenario": "high-full",
+      "ns_per_cell": 112.23,
+      "allocated_bytes": 0
+    },
+    {
+      "path": "native",
+      "cells": 1000,
+      "scenario": "mixed-full",
+      "ns_per_cell": 192.81,
+      "allocated_bytes": 0
+    },
+    {
+      "path": "policy",
+      "cells": 1000,
+      "scenario": "mixed-full",
+      "ns_per_cell": 102.31,
+      "allocated_bytes": 0
+    },
+    {
+      "path": "native",
+      "cells": 10000,
+      "scenario": "original-normal",
+      "ns_per_cell": 169.41,
+      "allocated_bytes": 0
+    },
+    {
+      "path": "native",
+      "cells": 10000,
+      "scenario": "patched-normal",
+      "ns_per_cell": 258.6,
+      "allocated_bytes": 0
+    },
+    {
+      "path": "policy",
+      "cells": 10000,
+      "scenario": "patched-normal",
+      "ns_per_cell": 37.54,
+      "allocated_bytes": 0
+    },
+    {
+      "path": "native",
+      "cells": 10000,
+      "scenario": "original-full",
+      "ns_per_cell": 247.45,
+      "allocated_bytes": 96
+    },
+    {
+      "path": "native",
+      "cells": 10000,
+      "scenario": "patched-full",
+      "ns_per_cell": 146.67,
+      "allocated_bytes": 0
+    },
+    {
+      "path": "policy",
+      "cells": 10000,
+      "scenario": "patched-full",
+      "ns_per_cell": 39.44,
+      "allocated_bytes": 448
+    },
+    {
+      "path": "native",
+      "cells": 10000,
+      "scenario": "high-full",
+      "ns_per_cell": 164.7,
+      "allocated_bytes": 0
+    },
+    {
+      "path": "policy",
+      "cells": 10000,
+      "scenario": "high-full",
+      "ns_per_cell": 45.56,
+      "allocated_bytes": 0
+    },
+    {
+      "path": "native",
+      "cells": 10000,
+      "scenario": "mixed-full",
+      "ns_per_cell": 153.26,
+      "allocated_bytes": 0
+    },
+    {
+      "path": "policy",
+      "cells": 10000,
+      "scenario": "mixed-full",
+      "ns_per_cell": 51.34,
+      "allocated_bytes": 0
+    }
+  ],
+  "final_fixed_jit": {
+    "DOTNET_TieredCompilation": 0,
+    "measurements": [
+      {
+        "path": "native",
+        "cells": 1000,
+        "scenario": "original-normal",
+        "ns_per_cell": 66.11,
+        "allocated_bytes": 0
+      },
+      {
+        "path": "native",
+        "cells": 1000,
+        "scenario": "patched-normal",
+        "ns_per_cell": 70.16,
+        "allocated_bytes": 0
+      },
+      {
+        "path": "policy",
+        "cells": 1000,
+        "scenario": "patched-normal",
+        "ns_per_cell": 47.41,
+        "allocated_bytes": 0
+      },
+      {
+        "path": "native",
+        "cells": 1000,
+        "scenario": "original-full",
+        "ns_per_cell": 74.14,
+        "allocated_bytes": 0
+      },
+      {
+        "path": "native",
+        "cells": 1000,
+        "scenario": "patched-full",
+        "ns_per_cell": 75.75,
+        "allocated_bytes": 0
+      },
+      {
+        "path": "policy",
+        "cells": 1000,
+        "scenario": "patched-full",
+        "ns_per_cell": 46.09,
+        "allocated_bytes": 0
+      },
+      {
+        "path": "native",
+        "cells": 1000,
+        "scenario": "high-full",
+        "ns_per_cell": 80.19,
+        "allocated_bytes": 0
+      },
+      {
+        "path": "policy",
+        "cells": 1000,
+        "scenario": "high-full",
+        "ns_per_cell": 46.92,
+        "allocated_bytes": 0
+      },
+      {
+        "path": "native",
+        "cells": 1000,
+        "scenario": "mixed-full",
+        "ns_per_cell": 83.42,
+        "allocated_bytes": 0
+      },
+      {
+        "path": "policy",
+        "cells": 1000,
+        "scenario": "mixed-full",
+        "ns_per_cell": 54.42,
+        "allocated_bytes": 0
+      },
+      {
+        "path": "native",
+        "cells": 10000,
+        "scenario": "original-normal",
+        "ns_per_cell": 71.37,
+        "allocated_bytes": 0
+      },
+      {
+        "path": "native",
+        "cells": 10000,
+        "scenario": "patched-normal",
+        "ns_per_cell": 68.5,
+        "allocated_bytes": 0
+      },
+      {
+        "path": "policy",
+        "cells": 10000,
+        "scenario": "patched-normal",
+        "ns_per_cell": 47.82,
+        "allocated_bytes": 0
+      },
+      {
+        "path": "native",
+        "cells": 10000,
+        "scenario": "original-full",
+        "ns_per_cell": 66.39,
+        "allocated_bytes": 0
+      },
+      {
+        "path": "native",
+        "cells": 10000,
+        "scenario": "patched-full",
+        "ns_per_cell": 73.88,
+        "allocated_bytes": 0
+      },
+      {
+        "path": "policy",
+        "cells": 10000,
+        "scenario": "patched-full",
+        "ns_per_cell": 48.72,
+        "allocated_bytes": 0
+      },
+      {
+        "path": "native",
+        "cells": 10000,
+        "scenario": "high-full",
+        "ns_per_cell": 75.12,
+        "allocated_bytes": 0
+      },
+      {
+        "path": "policy",
+        "cells": 10000,
+        "scenario": "high-full",
+        "ns_per_cell": 50.2,
+        "allocated_bytes": 0
+      },
+      {
+        "path": "native",
+        "cells": 10000,
+        "scenario": "mixed-full",
+        "ns_per_cell": 73.59,
+        "allocated_bytes": 0
+      },
+      {
+        "path": "policy",
+        "cells": 10000,
+        "scenario": "mixed-full",
+        "ns_per_cell": 57.17,
+        "allocated_bytes": 0
+      }
+    ]
+  },
+  "observations": [
+    "All final fixed-JIT measured batches reported zero thread allocation. This is not a whole-game allocation claim.",
+    "Default-tiering run reported 448 bytes for one 10000-cell policy batch and 96 bytes for one original native batch. Their origin is not proven; tiering/timing effects are a hypothesis.",
+    "Packed adjacent Int64 edge keys previously collided under default XOR hash. Custom hash eliminated observed growth from 700.59 to 6549.59 ns/cell between 1000 and 10000 mixed policy fixtures.",
+    "Final mixed policy fixed-JIT results 54.42 / 57.17 ns/cell show no analogous growth in these two fixtures. Timings are not a controlled whole-game benchmark and do not imply an FPS improvement."
+  ]
+}

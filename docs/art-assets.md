@@ -1,0 +1,60 @@
+# 原创压力工坊资源
+
+本目录的预览是离线原图排版，不是游戏截图。所有设备轮廓、图层、接箍、标记与机械件由 `tools/build-assets.py` 的原创几何绘制；未读取或分发游戏、参考 Mod、相邻项目的图片。石墨铸件、错位承压筋、赭黄楔夹和珊瑚红高压端构成整套辨识。液体为水滴，气体为三条短气纹；泵的液体叉形吸入口与气体风栅另有结构区别。
+
+## 输出与尺寸
+
+资源名均为 `baiye_pressure_{liquid,gas}_{pump,pipe,bridge,valve,shutoff,adapter,vent}`。每项有独立的透明 PNG 图集、`_anim.bytes` 与 `_build.bytes`，位于 `anim/assets/<资源名>/`。运行时不依赖 Python、Pillow 或 Kanimal。
+
+| 建筑 | 格数 | 每种介质图集 | 独立原图层数（含 ui） | 动画数 |
+|---|---|---|---|---|
+| pump | 1×2 | 512×512 | 3 | 10 |
+| pipe | 1×1 | 512×256 | 6 | 53 |
+| bridge | 3×1 | 1024×512 | 2 | 8 |
+| valve | 2×1 | 512×512 | 3 | 17 |
+| shutoff | 2×1 | 512×512 | 3 | 17 |
+| adapter | 2×1 | 512×512 | 7 | 8 |
+| vent | 1×1 | 512×256 | 7 | 16 |
+
+源绘制为每格 256 像素，SCML 为每格 100 单位；原图层裁掉透明边，SCML 保留各自正确的坐标。所有建筑以完整宽度中心为 x=0、底边为 y=0；2 格建筑的两个端口中心 x=-50/+50，y=50。与原生偶数宽度建筑相同，最终格定位由 BuildingDef/KBatchedAnimController 的标准偏移管理。ui 图为 128×128。`art/source/<资源名>/` 保存分层 PNG 与 SCML；`art/native-decoded/` 是实际编译字节解码的预览。`art/asset-manifest.json` 由校验器生成，列出尺寸、全部动画名和动画 SHA256。
+
+## 原生组件的动画接口
+
+所有资源有 `ui/place/off/on/idle`。泵的静态壳体与运动机构分层：`working`、`on_loop`、`working_loop` 是相同的 8 帧、12.5 fps 机械循环，`working_pre/working_pst` 是短启停，`off/on/idle` 静止，`on` 表示已供电待机。不要另加逐建筑 Update 驱动它们；交给原生 PoweredActiveController。气泵转子转动，液泵连杆往复，不绘制虚构流体读数。
+
+安装游戏的 IL 已核对：PoweredActiveController 使用 `off/on/working_pre/working_loop/working_pst`；ValveBase 的回退为 `off`，LiquidValveConfig 和 GasValveConfig 设置 `lo/med/hi`；VentController 使用 `off/working_pre/working_loop/working_pst/closed`。阀、开关阀还提供 `open/closed/opening/closing/on_pre/on_pst/off_pre/off_pst/on_flow`。桥提供静态 `working_pre/working_loop/working_pst` 兼容动画。排口提供 `lo/med/hi/open/closed/opening/closing/working_pre/working_loop/working_pst`。
+
+两个排口另外实际包含原生 MeterController 所需的 `meter_target` 符号、`leak` 动画和 `leak_ceiling` 符号。原生控制器隐藏 tracker，仅在真实排放进入 working_loop 时播放独立小滴脉冲，并按实际物质染色；4 帧的末帧完全透明，避免停在残留假流体上。off、closed、place、ui 均无滴流。可保留原生液体排口 `usingDynamicColor=true`、`outputSubstanceAnimName="leak"`、`outputSubstanceTintSymbolName="leak_ceiling"`。这不是粒子系统，没有常驻发光。
+
+## 管道：保留原生连接可视化
+
+原生 `UtilityNetworkManager.GetVisualizerString` 按 **L、R、U、D** 顺序连接字母，无连接为 **None**。`UtilityConnections` 原生数值为 Left=1、Right=2、Up=4、Down=8。每种组合均有同名动画及其 `_place` 预览版，可直接由 `KAnimGraphTileVisualizer` 使用；无需替换原生管道可视化器。
+
+另有可选 `mask_0`…`mask_15`，它们的自定义位定义为 **West=1、East=2、South=4、North=8**，与原生数值的南北位相反。切勿把原生枚举值未经映射直接用作 `mask_` 后缀。
+
+| 自定义 mask | 原生动画 | 自定义 mask | 原生动画 |
+|---|---|---|---|
+| 0 | None | 8 | U |
+| 1 | L | 9 | LU |
+| 2 | R | 10 | RU |
+| 3 | LR | 11 | LRU |
+| 4 | D | 12 | UD |
+| 5 | LD | 13 | LUD |
+| 6 | RD | 14 | RUD |
+| 7 | LRD | 15 | LRUD |
+
+每个管图集只有 core、四向 arm 和 ui 共 6 张原图；16 状态共享它们。编译后的四向 arm 正好触及格边，便于相邻高压管无缝连接。混合管网的连接筛选由实际拓扑负责，美术不自行假装连接。
+
+## 转接头：固定规格，图决定方向
+
+高压端固定在默认左格，普通端固定在默认右格。`port_high` 符号为带 HP 字样的珊瑚红五角标与夹具；`port_low` 是带 LP 字样的圆角灰青标与较细接头。原生四向建筑旋转整体旋转这两个固定端口，不能互换规格。
+
+`arrow_neutral`、`arrow_ltr`、`arrow_rtl` 都是完整已装配动画，只有底部 `arrow` 符号的帧不同；三个箭头帧共用同一图集。左右含义是设备局部坐标：ltr 是默认高压左端→普通右端，rtl 反向；旋转后仍采用设备局部意义。未知、无有效方向时选择 neutral。只在原生允许的方向改变时 `Play` 相应静态动画，缓存上次方向，避免逐帧重播；没有玩家方向切换按钮。
+
+## 构建与验证
+
+`tools/build-assets.ps1` 接受 `-Python`（Python+Pillow）和 `-Kanimal`（已有编译器）参数，先生成源图及 SCML，再编译 14 项，最后运行校验器；不会下载依赖或修改相邻仓库。脚本里的本机默认工具路径只作开发便利，不打入发行包。
+
+2026-10-16 最终离线校验为 **6167 项断言通过**，覆盖实际 ANIM v5/BILD v10 的帧、符号、矩阵、边界、UV、透明度、全部连接组合、原生动画别名、管端拼缝、泵运动与固定 HP/LP 标记。逐图比较源 PNG 与实际图集：尺寸、alpha 精确相同，RGB 仅允许现有编译器色彩序列化的一阶舍入误差（每通道不超过 1）。解码预览从实际编译 UV 与仿射矩阵重新栅格化。已人工查看独立总览和编译泵预览，并修正总览的行间距和文字重叠。
+
+证据：`.superpowers/pressure-flow/art-red.log` 是原图不存在时的预期失败，`art-build.log` 为 14 项编译结果，`art-green.log` 为最终字节解码校验结果，`art-native-clips.log` 为本机 IL 字符串证据。以上不能证明 Unity 的材质、网格对齐、状态切换或实际游戏显示；这些仍需游戏内验收。

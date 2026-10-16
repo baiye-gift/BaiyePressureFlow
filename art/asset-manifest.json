@@ -1,0 +1,470 @@
+[
+  {
+    "asset": "baiye_pressure_liquid_pump",
+    "footprint": [
+      1,
+      2
+    ],
+    "atlas": [
+      512,
+      512
+    ],
+    "sprites": 3,
+    "clips": [
+      "place",
+      "off",
+      "on",
+      "idle",
+      "ui",
+      "working_loop",
+      "working_pre",
+      "working_pst",
+      "working",
+      "on_loop"
+    ],
+    "sha256": "52c47b5ae73700419984e1193b49541155c9d2332376dc9328a2408b15ca1d0f"
+  },
+  {
+    "asset": "baiye_pressure_liquid_pipe",
+    "footprint": [
+      1,
+      1
+    ],
+    "atlas": [
+      512,
+      256
+    ],
+    "sprites": 6,
+    "clips": [
+      "mask_0",
+      "None",
+      "None_place",
+      "mask_1",
+      "L",
+      "L_place",
+      "mask_2",
+      "R",
+      "R_place",
+      "mask_3",
+      "LR",
+      "LR_place",
+      "mask_4",
+      "D",
+      "D_place",
+      "mask_5",
+      "LD",
+      "LD_place",
+      "mask_6",
+      "RD",
+      "RD_place",
+      "mask_7",
+      "LRD",
+      "LRD_place",
+      "mask_8",
+      "U",
+      "U_place",
+      "mask_9",
+      "LU",
+      "LU_place",
+      "mask_10",
+      "RU",
+      "RU_place",
+      "mask_11",
+      "LRU",
+      "LRU_place",
+      "mask_12",
+      "UD",
+      "UD_place",
+      "mask_13",
+      "LUD",
+      "LUD_place",
+      "mask_14",
+      "RUD",
+      "RUD_place",
+      "mask_15",
+      "LRUD",
+      "LRUD_place",
+      "place",
+      "off",
+      "on",
+      "idle",
+      "ui"
+    ],
+    "sha256": "66add6e6f589123b4cc253a6c7342b07cc9ba762f3d410832b76efed15123656"
+  },
+  {
+    "asset": "baiye_pressure_liquid_bridge",
+    "footprint": [
+      3,
+      1
+    ],
+    "atlas": [
+      1024,
+      512
+    ],
+    "sprites": 2,
+    "clips": [
+      "place",
+      "off",
+      "on",
+      "idle",
+      "ui",
+      "working_pre",
+      "working_loop",
+      "working_pst"
+    ],
+    "sha256": "169b680b3ff8f831f1f22ceab2c22cbef4fc525c115524e54cdca5276ee49a5a"
+  },
+  {
+    "asset": "baiye_pressure_liquid_valve",
+    "footprint": [
+      2,
+      1
+    ],
+    "atlas": [
+      512,
+      512
+    ],
+    "sprites": 3,
+    "clips": [
+      "place",
+      "off",
+      "on",
+      "idle",
+      "ui",
+      "lo",
+      "med",
+      "hi",
+      "closed",
+      "open",
+      "opening",
+      "closing",
+      "on_pre",
+      "on_pst",
+      "off_pre",
+      "off_pst",
+      "on_flow"
+    ],
+    "sha256": "cd1e427dc47de92ac7507f82a5b2ebfc88487f22eac826e96ed6493aea80050d"
+  },
+  {
+    "asset": "baiye_pressure_liquid_shutoff",
+    "footprint": [
+      2,
+      1
+    ],
+    "atlas": [
+      512,
+      512
+    ],
+    "sprites": 3,
+    "clips": [
+      "place",
+      "off",
+      "on",
+      "idle",
+      "ui",
+      "lo",
+      "med",
+      "hi",
+      "closed",
+      "open",
+      "opening",
+      "closing",
+      "on_pre",
+      "on_pst",
+      "off_pre",
+      "off_pst",
+      "on_flow"
+    ],
+    "sha256": "22b847a4ef9da0450b3042dbf4a843d2d2420d0889ff27d25172ca8314ad9d29"
+  },
+  {
+    "asset": "baiye_pressure_liquid_adapter",
+    "footprint": [
+      2,
+      1
+    ],
+    "atlas": [
+      512,
+      512
+    ],
+    "sprites": 7,
+    "clips": [
+      "arrow_neutral",
+      "arrow_ltr",
+      "arrow_rtl",
+      "place",
+      "off",
+      "on",
+      "idle",
+      "ui"
+    ],
+    "sha256": "f16c1883249bf1a913c7aa592141b30a0df773a5a8fac4d910bc443fb60c2d6c"
+  },
+  {
+    "asset": "baiye_pressure_liquid_vent",
+    "footprint": [
+      1,
+      1
+    ],
+    "atlas": [
+      512,
+      256
+    ],
+    "sprites": 7,
+    "clips": [
+      "place",
+      "off",
+      "on",
+      "idle",
+      "ui",
+      "lo",
+      "med",
+      "hi",
+      "closed",
+      "open",
+      "opening",
+      "closing",
+      "working_pre",
+      "working_loop",
+      "working_pst",
+      "leak"
+    ],
+    "sha256": "88d1129f7a23249890d303ae177f9777af2da2bdd722812cafa4515787e9a087"
+  },
+  {
+    "asset": "baiye_pressure_gas_pump",
+    "footprint": [
+      1,
+      2
+    ],
+    "atlas": [
+      512,
+      512
+    ],
+    "sprites": 3,
+    "clips": [
+      "place",
+      "off",
+      "on",
+      "idle",
+      "ui",
+      "working_loop",
+      "working_pre",
+      "working_pst",
+      "working",
+      "on_loop"
+    ],
+    "sha256": "74b7123932afa9e9540fd319626af462bac18b3c9ade31e89c315eedeac51512"
+  },
+  {
+    "asset": "baiye_pressure_gas_pipe",
+    "footprint": [
+      1,
+      1
+    ],
+    "atlas": [
+      512,
+      256
+    ],
+    "sprites": 6,
+    "clips": [
+      "mask_0",
+      "None",
+      "None_place",
+      "mask_1",
+      "L",
+      "L_place",
+      "mask_2",
+      "R",
+      "R_place",
+      "mask_3",
+      "LR",
+      "LR_place",
+      "mask_4",
+      "D",
+      "D_place",
+      "mask_5",
+      "LD",
+      "LD_place",
+      "mask_6",
+      "RD",
+      "RD_place",
+      "mask_7",
+      "LRD",
+      "LRD_place",
+      "mask_8",
+      "U",
+      "U_place",
+      "mask_9",
+      "LU",
+      "LU_place",
+      "mask_10",
+      "RU",
+      "RU_place",
+      "mask_11",
+      "LRU",
+      "LRU_place",
+      "mask_12",
+      "UD",
+      "UD_place",
+      "mask_13",
+      "LUD",
+      "LUD_place",
+      "mask_14",
+      "RUD",
+      "RUD_place",
+      "mask_15",
+      "LRUD",
+      "LRUD_place",
+      "place",
+      "off",
+      "on",
+      "idle",
+      "ui"
+    ],
+    "sha256": "66add6e6f589123b4cc253a6c7342b07cc9ba762f3d410832b76efed15123656"
+  },
+  {
+    "asset": "baiye_pressure_gas_bridge",
+    "footprint": [
+      3,
+      1
+    ],
+    "atlas": [
+      1024,
+      512
+    ],
+    "sprites": 2,
+    "clips": [
+      "place",
+      "off",
+      "on",
+      "idle",
+      "ui",
+      "working_pre",
+      "working_loop",
+      "working_pst"
+    ],
+    "sha256": "169b680b3ff8f831f1f22ceab2c22cbef4fc525c115524e54cdca5276ee49a5a"
+  },
+  {
+    "asset": "baiye_pressure_gas_valve",
+    "footprint": [
+      2,
+      1
+    ],
+    "atlas": [
+      512,
+      512
+    ],
+    "sprites": 3,
+    "clips": [
+      "place",
+      "off",
+      "on",
+      "idle",
+      "ui",
+      "lo",
+      "med",
+      "hi",
+      "closed",
+      "open",
+      "opening",
+      "closing",
+      "on_pre",
+      "on_pst",
+      "off_pre",
+      "off_pst",
+      "on_flow"
+    ],
+    "sha256": "cd1e427dc47de92ac7507f82a5b2ebfc88487f22eac826e96ed6493aea80050d"
+  },
+  {
+    "asset": "baiye_pressure_gas_shutoff",
+    "footprint": [
+      2,
+      1
+    ],
+    "atlas": [
+      512,
+      512
+    ],
+    "sprites": 3,
+    "clips": [
+      "place",
+      "off",
+      "on",
+      "idle",
+      "ui",
+      "lo",
+      "med",
+      "hi",
+      "closed",
+      "open",
+      "opening",
+      "closing",
+      "on_pre",
+      "on_pst",
+      "off_pre",
+      "off_pst",
+      "on_flow"
+    ],
+    "sha256": "22b847a4ef9da0450b3042dbf4a843d2d2420d0889ff27d25172ca8314ad9d29"
+  },
+  {
+    "asset": "baiye_pressure_gas_adapter",
+    "footprint": [
+      2,
+      1
+    ],
+    "atlas": [
+      512,
+      512
+    ],
+    "sprites": 7,
+    "clips": [
+      "arrow_neutral",
+      "arrow_ltr",
+      "arrow_rtl",
+      "place",
+      "off",
+      "on",
+      "idle",
+      "ui"
+    ],
+    "sha256": "f16c1883249bf1a913c7aa592141b30a0df773a5a8fac4d910bc443fb60c2d6c"
+  },
+  {
+    "asset": "baiye_pressure_gas_vent",
+    "footprint": [
+      1,
+      1
+    ],
+    "atlas": [
+      512,
+      256
+    ],
+    "sprites": 7,
+    "clips": [
+      "place",
+      "off",
+      "on",
+      "idle",
+      "ui",
+      "lo",
+      "med",
+      "hi",
+      "closed",
+      "open",
+      "opening",
+      "closing",
+      "working_pre",
+      "working_loop",
+      "working_pst",
+      "leak"
+    ],
+    "sha256": "88d1129f7a23249890d303ae177f9777af2da2bdd722812cafa4515787e9a087"
+  }
+]

@@ -1,0 +1,60 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Reflection;
+using System.Reflection.Emit;
+using HarmonyLib;
+using Manager = UtilityNetworkManager<FlowUtilityNetwork, Vent>;
+
+namespace Baiye.PressureFlow
+{
+    public static class PressurePatches
+    {
+        public static event System.Action<ConduitFlow> DirectionsSolved;
+        static void DirectionsPostfix(ConduitFlow __instance) => DirectionsSolved?.Invoke(__instance);
+        static HarmonyMethod Hook(string name)=>new HarmonyMethod(typeof(PressurePatches),name);
+        public static void Apply(Harmony harmony)
+        {
+            try {
+                harmony.Patch(Require(typeof(ConduitFlow),"OnUtilityNetworksRebuilt"),postfix:Hook(nameof(DirectionsPostfix)));
+                foreach(string n in new[]{"AddElement","IsConduitFull","UpdateConduit","OnDeserialized","FreezeConduitContents","MeltConduitContents"})
+                    harmony.Patch(Require(typeof(ConduitFlow),n),transpiler:Hook(nameof(CapacityPatch)));
+
+                harmony.Patch(Require(typeof(Manager),"AddConnection"),prefix:Hook(nameof(AddPrefix)),postfix:Hook(nameof(LocalPostfix)));
+                harmony.Patch(Require(typeof(Manager),"Reconnect"),postfix:Hook(nameof(LocalPostfix)));
+                harmony.Patch(Require(typeof(Manager),"RebuildNetworks"),prefix:Hook(nameof(RebuildPrefix)));
+                harmony.Patch(Require(typeof(Manager),"GetConnections"),postfix:Hook(nameof(MaskPostfix)));
+                harmony.Patch(Require(typeof(Manager),"GetDisplayConnections"),postfix:Hook(nameof(DisplayPostfix)));
+            } catch(Exception e) {harmony.UnpatchAll(harmony.Id);throw new InvalidOperationException("Pressure Flow: unsupported conduit IL; all patches for this owner removed.",e);}
+        }
+        static MethodInfo Require(Type t,string n)=>AccessTools.Method(t,n)??throw new MissingMethodException(t.FullName,n);
+        static bool Local(CodeInstruction c,OpCode op,int index)=>c.opcode==op && (c.operand is LocalBuilder l?l.LocalIndex:Convert.ToInt32(c.operand))==index;
+        public static IEnumerable<CodeInstruction> CapacityPatch(IEnumerable<CodeInstruction> instructions,MethodBase __originalMethod)
+        {
+            var codes=new List<CodeInstruction>(instructions);var max=AccessTools.Field(typeof(ConduitFlow),"MaxMass");
+            int[] matches=codes.Select((c,i)=>new{c,i}).Where(x=>x.c.opcode==OpCodes.Ldfld&&Equals(x.c.operand,max)).Select(x=>x.i).ToArray();
+            if(matches.Length!=1)throw new InvalidOperationException(__originalMethod.Name+": expected exactly one MaxMass load, found "+matches.Length);
+            int at=matches[0];if(codes[at-1].opcode!=OpCodes.Ldarg_0)throw new InvalidOperationException("Unexpected MaxMass receiver");
+            string n=__originalMethod.Name;
+            if(n=="OnDeserialized") { // Preserve saved positive mass until building identities exist. No silent truncation of old/unknown data.
+                codes[at].opcode=OpCodes.Pop;codes[at].operand=null;codes.Insert(at+1,new CodeInstruction(OpCodes.Ldc_R4,float.PositiveInfinity));
+            } else {
+                codes[at].opcode=n=="UpdateConduit"?OpCodes.Ldloc_S:OpCodes.Ldarg_1;codes[at].operand=n=="UpdateConduit"?(object)(byte)13:null;
+                codes.Insert(at+1,new CodeInstruction(OpCodes.Call,AccessTools.Method(typeof(PressureRegistry),n=="FreezeConduitContents"||n=="MeltConduitContents"?"CapacityAtIndex":"Capacity")));
+            }
+            if(n=="UpdateConduit") {
+                var locals=__originalMethod.GetMethodBody().LocalVariables;
+                if(locals.Count<=22||locals[1].LocalType!=typeof(int)||locals[13].LocalType!=typeof(int)||locals[2].LocalType!=typeof(ConduitFlow.GridNode)||locals[18].LocalType!=typeof(int)||locals[21].LocalType!=typeof(int))throw new InvalidOperationException("Unexpected UpdateConduit local layout");
+                int pos=codes.FindIndex(c=>Local(c,OpCodes.Stloc_S,21));
+                if(pos<1||codes[pos-1].opcode!=OpCodes.Conv_I4||codes.Count(c=>Local(c,OpCodes.Stloc_S,21))!=1)throw new InvalidOperationException("Unexpected germ remainder pattern");
+                codes.InsertRange(pos,new[]{new CodeInstruction(OpCodes.Ldarg_0),new CodeInstruction(OpCodes.Ldloc_1),new CodeInstruction(OpCodes.Ldloc_S,(byte)13),new CodeInstruction(OpCodes.Ldloc_2),new CodeInstruction(OpCodes.Ldfld,AccessTools.Field(typeof(ConduitFlow.GridNode),"contents")),new CodeInstruction(OpCodes.Ldfld,AccessTools.Field(typeof(ConduitFlow.ConduitContents),"diseaseCount")),new CodeInstruction(OpCodes.Ldloc_S,(byte)18),new CodeInstruction(OpCodes.Call,AccessTools.Method(typeof(PressureRegistry),"RemainingGerms"))});
+            }
+            return codes;
+        }
+        static void AddPrefix(Manager __instance,int cell,bool is_physical_building,ref UtilityConnections new_connection) {if(is_physical_building)new_connection=PressureRegistry.Filter(__instance,cell,new_connection); }
+        static void LocalPostfix(Manager __instance,int cell)=>PressureRegistry.NormalizeLocal(__instance,cell);
+        static void RebuildPrefix(Manager __instance)=>PressureRegistry.NormalizeAll(__instance);
+        static void MaskPostfix(Manager __instance,int cell,bool is_physical_building,ref UtilityConnections __result)=>__result=is_physical_building?PressureRegistry.Filter(__instance,cell,__result):PressureRegistry.FilterVisual(__instance,cell,__result);
+        static void DisplayPostfix(Manager __instance,int cell,ref UtilityConnections __result)=>__result=PressureRegistry.FilterVisual(__instance,cell,__result);
+    }
+}

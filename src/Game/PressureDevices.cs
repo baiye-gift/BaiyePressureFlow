@@ -1,0 +1,139 @@
+using System;
+using System.Collections.Generic;
+using System.Runtime.CompilerServices;
+using HarmonyLib;
+using UnityEngine;
+
+namespace Baiye.PressureFlow
+{
+    /// <summary>Reference-keyed device ownership is registered once, never looked up through Unity in a conduit tick.</summary>
+    public static class PressureDevices
+    {
+        sealed class References : IEqualityComparer<object>
+        {
+            public new bool Equals(object x,object y) => ReferenceEquals(x,y);
+            public int GetHashCode(object value) => RuntimeHelpers.GetHashCode(value);
+        }
+        static readonly HashSet<object> High = new HashSet<object>(new References());
+        static readonly Dictionary<Vent,ConduitConsumer> Exhausts = new Dictionary<Vent,ConduitConsumer>();
+        static readonly AccessTools.FieldRef<Vent,Vent.StatesInstance> VentState = AccessTools.FieldRefAccess<Vent,Vent.StatesInstance>("smi");
+        static readonly AccessTools.FieldRef<Vent.StatesInstance,Exhaust> VentExhaust = AccessTools.FieldRefAccess<Vent.StatesInstance,Exhaust>("exhaust");
+        static readonly AccessTools.FieldRef<Exhaust,ConduitConsumer> ExhaustConsumer = AccessTools.FieldRefAccess<Exhaust,ConduitConsumer>("consumer");
+        static readonly AccessTools.FieldRef<Exhaust,Storage> ExhaustStorage = AccessTools.FieldRefAccess<Exhaust,Storage>("storage");
+        public static void RegisterDevice(object device) { if (!ReferenceEquals(device,null)) High.Add(device); }
+        public static void UnregisterDevice(object device) { if (!ReferenceEquals(device,null)) High.Remove(device); }
+        public static bool IsHighDevice(object device) => !ReferenceEquals(device,null) && High.Contains(device);
+        public static bool CanUse(object device, ConduitType type, int cell) => PressureRegistry.IsHigh(type,cell) == IsHighDevice(device);
+        public static void Register(GameObject go)
+        {
+            RegisterDevice(go);
+            RegisterDevice(go.GetComponent<ConduitBridge>()); RegisterDevice(go.GetComponent<ValveBase>());
+            RegisterDevice(go.GetComponent<ConduitConsumer>()); RegisterDevice(go.GetComponent<ConduitDispenser>()); RegisterDevice(go.GetComponent<Vent>());
+            var vent=go.GetComponent<Vent>();
+            if (!ReferenceEquals(vent,null))
+            {
+                var state=VentState(vent);
+                if (!ReferenceEquals(state,null)) { var exhaust=VentExhaust(state); if (!ReferenceEquals(exhaust,null)) RegisterExhaust(vent,ExhaustConsumer(exhaust),ExhaustStorage(exhaust)); }
+            }
+        }
+        public static void Unregister(GameObject go)
+        {
+            UnregisterDevice(go);
+            UnregisterDevice(go.GetComponent<ConduitBridge>()); UnregisterDevice(go.GetComponent<ValveBase>());
+            UnregisterDevice(go.GetComponent<ConduitConsumer>()); UnregisterDevice(go.GetComponent<ConduitDispenser>());
+            var vent=go.GetComponent<Vent>(); UnregisterDevice(vent);
+            if (!ReferenceEquals(vent,null) && Exhausts.TryGetValue(vent,out var consumer)) { UnregisterDevice(consumer); UnregisterDevice(consumer.gameObject); Exhausts.Remove(vent); }
+        }
+        internal static void RegisterExhaust(Vent vent, ConduitConsumer consumer, Storage storage)
+        {
+            if (!IsHighDevice(vent) || ReferenceEquals(consumer,null) || ReferenceEquals(storage,null)) return;
+            RegisterDevice(consumer); RegisterDevice(consumer.gameObject); Exhausts[vent]=consumer;
+            float capacity=PressureRules.Capacity(vent.conduitType==ConduitType.Gas,true);
+            consumer.consumptionRate=capacity; consumer.capacityKG=storage.capacityKg=2f*capacity;
+        }
+        public static void Clear() { High.Clear(); Exhausts.Clear(); }
+    }
+    public static class PressureDeviceGuards
+    {
+        static readonly System.Action<ValveBase> ValveAnim = AccessTools.MethodDelegate<System.Action<ValveBase>>(AccessTools.Method(typeof(ValveBase),"UpdateAnim"));
+        static readonly System.Action<ValveBase,float> ValveMass = AccessTools.MethodDelegate<System.Action<ValveBase,float>>(AccessTools.Method(typeof(ValveBase),"OnMassTransfer"));
+        static readonly System.Action<ConduitBridgeBase> BridgeEmpty = AccessTools.MethodDelegate<System.Action<ConduitBridgeBase>>(AccessTools.Method(typeof(ConduitBridgeBase),"SendEmptyOnMassTransfer"));
+        static readonly AccessTools.FieldRef<ConduitConsumer,int> ConsumerCell = AccessTools.FieldRefAccess<ConduitConsumer,int>("utilityCell");
+        public static void Apply(Harmony harmony)
+        {
+            Patch(harmony,typeof(ConduitBridge),"ConduitUpdate",nameof(Bridge));
+            Patch(harmony,typeof(ValveBase),"ConduitUpdate",nameof(Valve));
+            Patch(harmony,typeof(ConduitConsumer),"Consume",nameof(Consumer));
+            Patch(harmony,typeof(ConduitDispenser),"Dispense",nameof(Dispenser));
+            Patch(harmony,typeof(Vent),"IsConnected",nameof(VentConnected));
+            Patch(harmony,typeof(FlowUtilityNetwork),"AddItem",nameof(AllowEndpoint));
+            Patch(harmony,typeof(ElementFilter),"OnConduitTick",nameof(Filter));
+            Patch(harmony,typeof(AirConditioner),"UpdateStateCb",nameof(Conditioner));
+            harmony.Patch(AccessTools.Method(typeof(Exhaust),"OnSpawn"),postfix:new HarmonyMethod(typeof(PressureDeviceGuards),nameof(ExhaustSpawn)));
+        }
+        static void Patch(Harmony h,Type type,string method,string prefix)
+        {
+            var target=AccessTools.Method(type,method) ?? throw new InvalidOperationException("Pressure device hook missing: "+type.Name+"."+method);
+            h.Patch(target,prefix:new HarmonyMethod(typeof(PressureDeviceGuards),prefix));
+        }
+        static bool Consumer(ConduitConsumer __instance, ConduitType ___conduitType, int ___utilityCell,ref bool ___consumedLastTick)
+        {
+            if (PressureDevices.CanUse(__instance,___conduitType,___utilityCell)) return true;
+            ___consumedLastTick=false; __instance.IsSatisfied=false; return false;
+        }
+        static bool Filter(ElementFilter __instance,ConduitPortInfo ___portInfo,int ___inputCell,int ___outputCell,int ___filteredCell)
+            => PressureDevices.CanUse(__instance,___portInfo.conduitType,___inputCell) && PressureDevices.CanUse(__instance,___portInfo.conduitType,___outputCell) && PressureDevices.CanUse(__instance,___portInfo.conduitType,___filteredCell);
+        static bool Conditioner(bool ___isLiquidConditioner,int ___cooledAirOutputCell,ConduitConsumer ___consumer,ref bool __result)
+        {
+            var type=___isLiquidConditioner?ConduitType.Liquid:ConduitType.Gas;
+            if (!ReferenceEquals(___consumer,null) && !PressureRegistry.IsHigh(type,___cooledAirOutputCell) && !PressureRegistry.IsHigh(type,ConsumerCell(___consumer))) return true;
+            __result=false; return false;
+        }
+        public static bool AllowEndpoint(object generic_item)
+        {
+            if (!(generic_item is FlowUtilityNetwork.IItem item) || item.EndpointType == Endpoint.Conduit) return true;
+            if (item.ConduitType != ConduitType.Gas && item.ConduitType != ConduitType.Liquid) return true;
+            return PressureDevices.CanUse(item.GameObject,item.ConduitType,item.Cell);
+        }
+        static bool Dispenser(ConduitDispenser __instance, ConduitType ___conduitType, int ___utilityCell, ref bool ___blocked)
+        {
+            if (PressureDevices.CanUse(__instance,___conduitType,___utilityCell)) return true;
+            ___blocked=true; return false;
+        }
+        static bool VentConnected(Vent __instance,int ___cell,ref bool __result)
+        {
+            if (PressureDevices.CanUse(__instance,__instance.conduitType,___cell)) return true;
+            __result=false; return false;
+        }
+        static void ExhaustSpawn(Vent ___vent,ConduitConsumer ___consumer,Storage ___storage) => PressureDevices.RegisterExhaust(___vent,___consumer,___storage);
+        static bool Bridge(ConduitBridge __instance,float dt,int ___inputCell,int ___outputCell,ConduitType ___type,HandleVector<int>.Handle ___accumulator)
+        {
+            if (!PressureDevices.CanUse(__instance,___type,___inputCell) || !PressureDevices.CanUse(__instance,___type,___outputCell)) { BridgeEmpty(__instance); return false; }
+            if (!PressureDevices.IsHighDevice(__instance)) return true;
+            var flow=Conduit.GetFlowManager(___type);
+            if (!flow.HasConduit(___inputCell)||!flow.HasConduit(___outputCell)) {BridgeEmpty(__instance);return false;}
+            var contents=flow.GetContents(___inputCell);
+            float request=contents.mass;
+            if (__instance.desiredMassTransfer!=null) request=Math.Min(request,__instance.desiredMassTransfer(dt,contents.element,contents.mass,contents.temperature,contents.diseaseIdx,contents.diseaseCount,null));
+            int oldGerms=contents.diseaseCount;
+            float moved=PressureRegistry.Transfer(flow,___inputCell,___outputCell,request);
+            if (moved<=0) {BridgeEmpty(__instance);return false;}
+            Game.Instance.accumulators.Accumulate(___accumulator,moved);
+            int movedGerms=oldGerms-flow.GetContents(___inputCell).diseaseCount;
+            __instance.OnMassTransfer?.Invoke(contents.element,moved,contents.temperature,contents.diseaseIdx,movedGerms,null);
+            return false;
+        }
+        static void ValveFeedback(ValveBase valve,float moved)
+        {
+            if (moved>0) Game.Instance.accumulators.Accumulate(valve.AccumulatorHandle,moved);
+            ValveMass(valve,moved); ValveAnim(valve);
+        }
+        static bool Valve(ValveBase __instance,float dt,int ___inputCell,int ___outputCell,ConduitType ___conduitType)
+        {
+            if (!PressureDevices.CanUse(__instance,___conduitType,___inputCell)||!PressureDevices.CanUse(__instance,___conduitType,___outputCell)) {ValveFeedback(__instance,0);return false;}
+            if (!PressureDevices.IsHighDevice(__instance)) return true;
+            float moved=PressureRegistry.Transfer(Conduit.GetFlowManager(___conduitType),___inputCell,___outputCell,__instance.CurrentFlow*dt);
+            ValveFeedback(__instance,moved); return false;
+        }
+    }
+}

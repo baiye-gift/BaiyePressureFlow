@@ -1,0 +1,19 @@
+{
+  "authorship": "Original BaiyePressureFlow mechanical illustrations; reproducible geometry in tools/build-assets.py",
+  "pixels_per_cell": 256,
+  "scml_units_per_cell": 100,
+  "colors": {
+    "ink": "#282D35",
+    "shadow": "#34353D",
+    "graphite": "#454953",
+    "steel": "#666C73",
+    "edge": "#8B9294",
+    "ochre": "#C69A49",
+    "ochre_shadow": "#8C6538",
+    "sand": "#E5CE99",
+    "high": "#E47B65",
+    "high_shadow": "#A95248",
+    "low": "#91A7A7",
+    "dark": "#1D232A"
+  }
+}

@@ -19,6 +19,7 @@ static class Program
         Test("configured flow determines power without actual throughput input", () => { Equal(240,Rule("Power",1f,5f)); Equal(1200,Rule("Power",20f,5f)); Equal(720,Rule("Power",10.5f,5f)); Equal(240,Rule("Power",20f,1f)); Equal(4800,Rule("Power",20f,20f)); });
         Test("invalid pump flow repairs safely rather than escaping limits", () => { Equal(1,Rule("ClampMultiplier",float.NaN)); Equal(1,Rule("ClampMultiplier",float.PositiveInfinity)); Equal(1,Rule("ClampMultiplier",-10f)); Equal(20,Rule("ClampMultiplier",100f)); });
         Test("invalid power configuration uses documented safe default", () => { Equal(5,Rule("ClampPower",float.NaN)); Equal(5,Rule("ClampPower",float.NegativeInfinity)); Equal(1,Rule("ClampPower",0f)); Equal(20,Rule("ClampPower",500f)); });
+        Test("pump setting rounds finite input and keeps setpoint based demand", () => { Equal(20,Rule("WholeMultiplier",19.7f)); Equal(1,Rule("WholeMultiplier",float.NaN)); Equal(11,Rule("WholeMultiplier",10.5f)); Equal(1,Rule("WholeMultiplier",-20f)); });
         Console.WriteLine($"TOTAL: {passed} passed, {failed} failed"); return failed == 0 ? 0 : 1;
     }
 }
