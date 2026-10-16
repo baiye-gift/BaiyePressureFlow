@@ -151,6 +151,21 @@ static class Program
     var accumulated=Get(hostGame.accumulators,"accumulated");Eq(5,(float)Call(accumulated,"GetData",handle),"native flow statistic omitted");
    }finally{host.UnpatchAll(host.Id);hostGame=null;}
   });
+  Test("directional barrier splits exact pair and restores requested edge on removal",()=>{
+   var add=AccessTools.Method(Registry,"RegisterBarrier");var remove=AccessTools.Method(Registry,"UnregisterBarrier");Assert(add!=null&&remove!=null,"directional barrier missing");
+   foreach(var pair in new[]{new[]{42,43},new[]{43,42},new[]{42,62},new[]{62,42}}){PressureRegistry.Clear();var m=ManagerFixture(pair);m.SetConnections((UtilityConnections)15,pair[0],true);m.SetConnections((UtilityConnections)15,pair[1],true);add.Invoke(null,new object[]{ConduitType.Liquid,pair[0],pair[1]});Assert(!PressureRegistry.CanConnect(ConduitType.Liquid,pair[0],pair[1])&&!PressureRegistry.CanConnect(ConduitType.Liquid,pair[1],pair[0]),"barrier bypass");Rebuild(m);Assert(!ReferenceEquals(m.GetNetworkForCell(pair[0]),m.GetNetworkForCell(pair[1])),"barrier graphs joined");remove.Invoke(null,new object[]{ConduitType.Liquid,pair[0],pair[1]});Rebuild(m);Assert(ReferenceEquals(m.GetNetworkForCell(pair[0]),m.GetNetworkForCell(pair[1])),"requested edge not restored");}
+  });
+  Test("barrier remembers later physical placement and respects explicit disconnect",()=>{
+   var add=AccessTools.Method(Registry,"RegisterBarrier");var remove=AccessTools.Method(Registry,"UnregisterBarrier");Assert(add!=null,"barrier absent");var m=ManagerFixture(42,43,44);add.Invoke(null,new object[]{ConduitType.Liquid,42,43});m.SetConnections(UtilityConnections.Right,42,true);m.SetConnections(UtilityConnections.Left|UtilityConnections.Right,43,true);m.SetConnections(UtilityConnections.Left,44,true);remove.Invoke(null,new object[]{ConduitType.Liquid,42,43});Assert((m.GetConnections(42,true)&UtilityConnections.Right)!=0,"later pipe intent lost");
+   add.Invoke(null,new object[]{ConduitType.Liquid,42,43});m.SetConnections((UtilityConnections)0,42,true);remove.Invoke(null,new object[]{ConduitType.Liquid,42,43});Assert(m.GetConnections(42,true)==0&&(m.GetConnections(43,true)&UtilityConnections.Left)==0,"explicitly disconnected edge reopened");Assert((m.GetConnections(43,true)&UtilityConnections.Right)!=0,"unrelated edge lost");
+  });
+  Test("conditioned transfer sets only accepted output temperature and conserves mass germs",()=>{
+   var transfer=AccessTools.Method(Registry,"TransferConditioned");Assert(transfer!=null,"conditioned transfer missing");
+   foreach(bool high in new[]{false,true}){PressureRegistry.Clear();var f=Flow(42,43);if(high){PressureRegistry.RegisterPipe(ConduitType.Liquid,42);PressureRegistry.RegisterPipe(ConduitType.Liquid,43);}float cap=high?200:10;f.SetContents(42,new ConduitFlow.ConduitContents(SimHashes.Water,cap,330,0,101));f.SetContents(43,new ConduitFlow.ConduitContents(SimHashes.Water,cap-.5f,298.15f,255,0));float moved=(float)transfer.Invoke(null,new object[]{f,42,43,cap,298.15f});Eq(.5f,moved,"partial conditioned mass");Eq(330,f.GetContents(42).temperature,"source modified before entry");Eq(298.15f,f.GetContents(43).temperature,"output target");Eq(2*cap-.5f,f.GetContents(42).mass+f.GetContents(43).mass,"conditioned mass");Eq(101,f.GetContents(42).diseaseCount+f.GetContents(43).diseaseCount,"conditioned germs");}
+  });
+  Test("conditioned transfer waits for old-temperature output and rejects mixed pipe classes",()=>{
+   var transfer=AccessTools.Method(Registry,"TransferConditioned");Assert(transfer!=null,"conditioned transfer missing");var f=Flow(42,43);f.SetContents(42,new ConduitFlow.ConduitContents(SimHashes.Water,10,330,255,0));f.SetContents(43,new ConduitFlow.ConduitContents(SimHashes.Water,1,310,255,0));Eq(0,(float)transfer.Invoke(null,new object[]{f,42,43,10f,298.15f}),"old output changed");Eq(310,f.GetContents(43).temperature,"old output temperature touched");f.SetContents(43,ConduitFlow.ConduitContents.Empty);PressureRegistry.RegisterPipe(ConduitType.Liquid,42);Eq(0,(float)transfer.Invoke(null,new object[]{f,42,43,10f,298.15f}),"cross class thermostat adapter");
+  });
   Console.WriteLine($"RESULT {pass} passed; {fail} failed; real managed game assembly, no Unity/SimDLL execution"); if(fail>0)Environment.ExitCode=1;else if(benchmark)Benchmark();
  }
  static void Connect(ConduitFlow f,int a,int b) {
@@ -202,6 +217,7 @@ static class Program
   if(!enabled)return null;var go=(UnityEngine.GameObject)Empty(typeof(UnityEngine.GameObject));if(PressureRegistry.IsHigh(ConduitType.Liquid,cell))PressureDevices.RegisterDevice(go);return go;
  }
 }
+
 
 
 

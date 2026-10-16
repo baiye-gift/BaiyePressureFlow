@@ -18,10 +18,13 @@ namespace Baiye.PressureFlow
                 unchecked { ulong key=(ulong)value; key^=key>>33; key*=0xff51afd7ed558ccdUL; key^=key>>33; return (int)(key^(key>>32)); }
             }
         }
+        sealed class Barrier {internal int Count;internal bool Requested;}
         sealed class Layer
         {
             internal bool[] High = Array.Empty<bool>();
             internal byte[] Edges = Array.Empty<byte>();
+            internal byte[] Blocked = Array.Empty<byte>();
+            internal readonly Dictionary<long,Barrier> Barriers=new Dictionary<long,Barrier>(new EdgeKeys());
             internal readonly Dictionary<int,int> Previews = new Dictionary<int,int>();
             internal readonly HashSet<int> Cells = new HashSet<int>();
             internal readonly Dictionary<long,int> Adapters = new Dictionary<long,int>(new EdgeKeys());
@@ -37,7 +40,7 @@ namespace Baiye.PressureFlow
         public static event System.Action<ConduitType,int> TopologyChanged;
         static Layer Get(ConduitType t) => t == ConduitType.Gas ? Gas : t == ConduitType.Liquid ? Liquid : null;
         static bool Valid(int c) => c >= 0 && c < Grid.CellCount;
-        static void Ensure(Layer l) { if(l.High.Length != Grid.CellCount) { l.High=new bool[Grid.CellCount];l.Edges=new byte[Grid.CellCount];l.Cells.Clear();l.Adapters.Clear();l.Previews.Clear();} }
+        static void Ensure(Layer l) { if(l.High.Length != Grid.CellCount) { l.High=new bool[Grid.CellCount];l.Edges=new byte[Grid.CellCount];l.Blocked=new byte[Grid.CellCount];l.Barriers.Clear();l.Cells.Clear();l.Adapters.Clear();l.Previews.Clear();} }
         public static void Bind(ConduitType type, Manager manager) { var l=Get(type);if(l==null)return;if(ReferenceEquals(l.Manager,manager)&&l.High.Length==Grid.CellCount)return;l.Manager=manager;Ensure(l);NormalizeAll(manager); }
         static void ResolveManager(ConduitType t,Layer l) { if(l.Manager==null && !ReferenceEquals(Game.Instance,null)) l.Manager=t==ConduitType.Gas?Game.Instance.gasConduitSystem:Game.Instance.liquidConduitSystem; }
         public static bool IsHigh(ConduitType t,int cell) { var l=Get(t);return l!=null && (uint)cell < (uint)l.High.Length && l.High[cell]; }
@@ -45,7 +48,7 @@ namespace Baiye.PressureFlow
         public static float Capacity(ConduitFlow flow,int cell) => IsHigh(FlowType(flow),cell) ? PressureRules.Capacity(FlowType(flow)==ConduitType.Gas,true) : MaxMass(flow);
         public static float CapacityAtIndex(ConduitFlow flow,int index) => Capacity(flow,Soa(flow).GetCell(index));
         public static void RegisterPipe(ConduitType t,int cell) {var l=Get(t);if(l==null||!Valid(cell))return;Ensure(l);if(l.High[cell])return;l.High[cell]=true;l.Cells.Add(cell);Changed(t,l,cell);}
-        public static void UnregisterPipe(ConduitType t,int cell) {var l=Get(t);if(l==null||(uint)cell>=(uint)l.High.Length)return;l.High[cell]=false;Changed(t,l,cell);if(l.Edges[cell]==0)l.Cells.Remove(cell);}
+        public static void UnregisterPipe(ConduitType t,int cell) {var l=Get(t);if(l==null||(uint)cell>=(uint)l.High.Length)return;l.High[cell]=false;Changed(t,l,cell);if(l.Edges[cell]==0&&l.Blocked[cell]==0)l.Cells.Remove(cell);}
         // Ghosts affect display reads only. They never enter capacity or physical graph identity.
         public static void RegisterPreview(ConduitType t,int cell) {var l=Get(t);if(l==null||!Valid(cell))return;Ensure(l);l.Previews.TryGetValue(cell,out int count);l.Previews[cell]=count+1;}
         public static void UnregisterPreview(ConduitType t,int cell) {var l=Get(t);if(l==null||!l.Previews.TryGetValue(cell,out int count))return;if(count>1)l.Previews[cell]=count-1;else l.Previews.Remove(cell);}
@@ -73,11 +76,39 @@ namespace Baiye.PressureFlow
             int d=Direction(highCell,lowCell);if(d==0)return;
             if(!l.Adapters.ContainsKey(Key(lowCell,highCell))){l.Edges[highCell]&=(byte)~d;l.Edges[lowCell]&=(byte)~Opposite(d);}
             Changed(t,l,highCell);Changed(t,l,lowCell);
-            if(!l.High[highCell]&&l.Edges[highCell]==0)l.Cells.Remove(highCell);if(!l.High[lowCell]&&l.Edges[lowCell]==0)l.Cells.Remove(lowCell);
+            if(!l.High[highCell]&&l.Edges[highCell]==0&&l.Blocked[highCell]==0)l.Cells.Remove(highCell);if(!l.High[lowCell]&&l.Edges[lowCell]==0&&l.Blocked[lowCell]==0)l.Cells.Remove(lowCell);
+        }
+        static long BarrierKey(int a,int b)=>a<b?Key(a,b):Key(b,a);
+        static bool IsBlocked(Layer l,int cell,int direction)=>(uint)cell<(uint)l.Blocked.Length&&(l.Blocked[cell]&direction)!=0;
+        public static void RegisterBarrier(ConduitType t,int a,int b)
+        {
+            var l=Get(t);int d=Direction(a,b);if(l==null||d==0)throw new ArgumentException("Directional device ports must be adjacent.");Ensure(l);
+            long key=BarrierKey(a,b);if(l.Barriers.TryGetValue(key,out var existing)){existing.Count++;return;}
+            ResolveManager(t,l);var p=l.Manager==null?null:Physical(l.Manager);
+            bool requested=p!=null&&(((int)p[a].connections&d)!=0||((int)p[b].connections&Opposite(d))!=0);
+            l.Barriers[key]=new Barrier{Count=1,Requested=requested};l.Blocked[a]|=(byte)d;l.Blocked[b]|=(byte)Opposite(d);l.Cells.Add(a);l.Cells.Add(b);Changed(t,l,a);
+        }
+        public static void UnregisterBarrier(ConduitType t,int a,int b)
+        {
+            var l=Get(t);if(l==null||!l.Barriers.TryGetValue(BarrierKey(a,b),out var barrier))return;
+            if(--barrier.Count>0)return;l.Barriers.Remove(BarrierKey(a,b));int d=Direction(a,b);l.Blocked[a]&=(byte)~d;l.Blocked[b]&=(byte)~Opposite(d);
+            if(l.Manager!=null){var p=Physical(l.Manager);var v=Visual(l.Manager);var nodes=PhysicalNodes(l.Manager);
+                bool restore=barrier.Requested&&nodes.Contains(a)&&nodes.Contains(b)&&CanConnect(t,a,b);
+                if(restore){p[a].connections|=(UtilityConnections)d;p[b].connections|=(UtilityConnections)Opposite(d);}
+                else {p[a].connections&=(UtilityConnections)~d;p[b].connections&=(UtilityConnections)~Opposite(d);}
+                if(v!=null){if(restore){v[a].connections|=(UtilityConnections)d;v[b].connections|=(UtilityConnections)Opposite(d);}else{v[a].connections&=(UtilityConnections)~d;v[b].connections&=(UtilityConnections)~Opposite(d);}}
+                Changed(t,l,a);
+            }
+            if(!l.High[a]&&l.Edges[a]==0&&l.Blocked[a]==0)l.Cells.Remove(a);if(!l.High[b]&&l.Edges[b]==0&&l.Blocked[b]==0)l.Cells.Remove(b);
+        }
+        public static void RecordPhysicalIntent(Manager manager,int cell,UtilityConnections mask,bool additive)
+        {
+            if(!TryType(manager,out var t))return;var l=Get(t);if((uint)cell>=(uint)l.Blocked.Length||l.Blocked[cell]==0)return;
+            for(int d=1;d<=8;d<<=1)if((l.Blocked[cell]&d)!=0&&(!additive||((int)mask&d)!=0))l.Barriers[BarrierKey(cell,Neighbor(cell,d))].Requested=((int)mask&d)!=0;
         }
         public static bool CanConnect(ConduitType t,int a,int b) {
             int d=Direction(a,b);if(d==0)return false;var l=Get(t);if(l==null)return true;
-            bool ah=IsHigh(t,a),bh=IsHigh(t,b);if(ah==bh)return true;
+            if(IsBlocked(l,a,d))return false;bool ah=IsHigh(t,a),bh=IsHigh(t,b);if(ah==bh)return true;
             // Ordered class identity prevents a reversed/replaced adapter from granting a wrong edge.
             return (uint)a<(uint)l.Edges.Length && (l.Edges[a]&d)!=0 && l.Adapters.ContainsKey(ah?Key(a,b):Key(b,a));
         }
@@ -90,8 +121,8 @@ namespace Baiye.PressureFlow
             return (UtilityConnections)result;
         }
         static bool CanConnectVisual(ConduitType t,int a,int b) {
-            int d=Direction(a,b);if(d==0)return false;bool ah=VisualHigh(t,a),bh=VisualHigh(t,b);if(ah==bh)return true;
-            var l=Get(t);return l!=null&&(uint)a<(uint)l.Edges.Length&&(l.Edges[a]&d)!=0&&l.Adapters.ContainsKey(ah?Key(a,b):Key(b,a));
+            int d=Direction(a,b);if(d==0)return false;var l=Get(t);if(l!=null&&IsBlocked(l,a,d))return false;bool ah=VisualHigh(t,a),bh=VisualHigh(t,b);if(ah==bh)return true;
+            return l!=null&&(uint)a<(uint)l.Edges.Length&&(l.Edges[a]&d)!=0&&l.Adapters.ContainsKey(ah?Key(a,b):Key(b,a));
         }
         // Native visual masks are raw intent. Filtering writes would permanently lose ghost edges.
         static void Normalize(Manager m,int c) {var p=Physical(m);if(p!=null&&(uint)c<(uint)p.Length)p[c].connections=Filter(m,c,p[c].connections);}
@@ -123,11 +154,23 @@ namespace Baiye.PressureFlow
         public static float Transfer(ConduitFlow flow,int source,int destination,float requestedMass)
         {
             if(source==destination||!IsHigh(FlowType(flow),source)||!IsHigh(FlowType(flow),destination)||!flow.HasConduit(source)||!flow.HasConduit(destination)||float.IsNaN(requestedMass)||requestedMass<=0)return 0;
+            return TransferPacket(flow,source,destination,requestedMass,flow.GetContents(source).temperature);
+        }
+        public static float TransferConditioned(ConduitFlow flow,int source,int destination,float requestedMass,float target)
+        {
+            var type=FlowType(flow);
+            if(source==destination||IsHigh(type,source)!=IsHigh(type,destination)||!flow.HasConduit(source)||!flow.HasConduit(destination)||float.IsNaN(requestedMass)||requestedMass<=0||float.IsNaN(target)||float.IsInfinity(target)||target<1||target>10000)return 0;
+            var output=flow.GetContents(destination);
+            if(output.mass>0&&ThermostatRules.NeedsConditioning(output.temperature,target))return 0;
+            return TransferPacket(flow,source,destination,requestedMass,target);
+        }
+        static float TransferPacket(ConduitFlow flow,int source,int destination,float requestedMass,float temperature)
+        {
             var from=flow.GetContents(source);var to=flow.GetContents(destination);
             float amount=Math.Min(requestedMass,Math.Min(from.mass,Math.Max(0,Capacity(flow,destination)-to.mass)));
             if(amount<=0)return 0;
             int submitted=(int)(amount/from.mass*from.diseaseCount);
-            float accepted=flow.AddElement(destination,from.element,amount,from.temperature,from.diseaseIdx,submitted);
+            float accepted=flow.AddElement(destination,from.element,amount,temperature,from.diseaseIdx,submitted);
             if(accepted<=0)return 0;
             int transferred=(int)(accepted/amount*submitted);
             flow.RemoveElement(source,accepted);
@@ -135,7 +178,7 @@ namespace Baiye.PressureFlow
             if(remainder.mass>0){remainder.diseaseCount=Math.Max(0,from.diseaseCount-transferred);remainder.diseaseIdx=remainder.diseaseCount>0?from.diseaseIdx:byte.MaxValue;flow.SetContents(source,remainder);}
             return accepted;
         }
-        public static void Clear() { foreach(var l in new[]{Gas,Liquid}) {l.High=Array.Empty<bool>();l.Edges=Array.Empty<byte>();l.Cells.Clear();l.Adapters.Clear();l.Previews.Clear();l.Manager=null;} }
+        public static void Clear() { foreach(var l in new[]{Gas,Liquid}) {l.High=Array.Empty<bool>();l.Edges=Array.Empty<byte>();l.Blocked=Array.Empty<byte>();l.Barriers.Clear();l.Cells.Clear();l.Adapters.Clear();l.Previews.Clear();l.Manager=null;} }
     }
 }
 

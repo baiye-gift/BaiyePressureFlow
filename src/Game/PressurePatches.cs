@@ -20,6 +20,7 @@ namespace Baiye.PressureFlow
                 foreach(string n in new[]{"AddElement","IsConduitFull","UpdateConduit","OnDeserialized","FreezeConduitContents","MeltConduitContents"})
                     harmony.Patch(Require(typeof(ConduitFlow),n),transpiler:Hook(nameof(CapacityPatch)));
 
+                harmony.Patch(Require(typeof(Manager),"SetConnections"),prefix:Hook(nameof(IntentPrefix)));
                 harmony.Patch(Require(typeof(Manager),"AddConnection"),prefix:Hook(nameof(AddPrefix)),postfix:Hook(nameof(LocalPostfix)));
                 harmony.Patch(Require(typeof(Manager),"Reconnect"),postfix:Hook(nameof(LocalPostfix)));
                 harmony.Patch(Require(typeof(Manager),"RebuildNetworks"),prefix:Hook(nameof(RebuildPrefix)));
@@ -51,7 +52,8 @@ namespace Baiye.PressureFlow
             }
             return codes;
         }
-        static void AddPrefix(Manager __instance,int cell,bool is_physical_building,ref UtilityConnections new_connection) {if(is_physical_building)new_connection=PressureRegistry.Filter(__instance,cell,new_connection); }
+        static void IntentPrefix(Manager __instance,int cell,bool is_physical_building,UtilityConnections connections) {if(is_physical_building)PressureRegistry.RecordPhysicalIntent(__instance,cell,connections,false);}
+        static void AddPrefix(Manager __instance,int cell,bool is_physical_building,ref UtilityConnections new_connection) {if(is_physical_building){PressureRegistry.RecordPhysicalIntent(__instance,cell,new_connection,true);new_connection=PressureRegistry.Filter(__instance,cell,new_connection);} }
         static void LocalPostfix(Manager __instance,int cell)=>PressureRegistry.NormalizeLocal(__instance,cell);
         static void RebuildPrefix(Manager __instance)=>PressureRegistry.NormalizeAll(__instance);
         static void MaskPostfix(Manager __instance,int cell,bool is_physical_building,ref UtilityConnections __result)=>__result=is_physical_building?PressureRegistry.Filter(__instance,cell,__result):PressureRegistry.FilterVisual(__instance,cell,__result);

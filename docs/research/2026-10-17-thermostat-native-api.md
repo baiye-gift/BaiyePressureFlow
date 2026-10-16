@@ -1,0 +1,97 @@
+# Thermostat native API evidence (2026-10-17)
+
+Read-only reflection/IL inspection of installed `OxygenNotIncluded_Data/Managed/Assembly-CSharp.dll`.
+SHA256: `A58E04D0FFDF89B86FB28B71AD900625B3B539DB30D67F8C6269F73A9F5AE599`.
+Inspection helper: `C:/Users/Administrator/.codex/visualizations/2026/10/15/01a14033-1c5c-7003-864c-074fb5f167a9/transport-research-inspect.ps1` (`metadata`, `il`).
+This is API/IL evidence, not a game acceptance result. No game was launched or installed.
+
+## Public native signatures
+
+```csharp
+// Static factories, same flow object for normal/radiant/insulated native pipes of a medium.
+ConduitFlow Conduit.GetFlowManager(ConduitType type);
+IUtilityNetworkMgr Conduit.GetNetworkManager(ConduitType type);
+
+void ConduitFlow.AddConduitUpdater(Action<float> callback,
+    ConduitFlowPriority priority = ConduitFlowPriority.Default);
+void ConduitFlow.RemoveConduitUpdater(Action<float> callback);
+bool ConduitFlow.HasConduit(int cell);
+ConduitFlow.ConduitContents ConduitFlow.GetContents(int cell);
+void ConduitFlow.SetContents(int cell, ConduitFlow.ConduitContents contents);
+float ConduitFlow.AddElement(int cell, SimHashes element, float mass,
+    float temperature, byte disease_idx, int disease_count);
+ConduitFlow.ConduitContents ConduitFlow.RemoveElement(int cell, float delta);
+// MaxMass is a public float field; do not hard-code the native capacities.
+
+public FlowUtilityNetwork.NetworkItem(ConduitType conduitType,
+    Endpoint endpointType, int cell, UnityEngine.GameObject parent);
+void IUtilityNetworkMgr.AddToNetworks(int cell, object item, bool is_endpoint);
+void IUtilityNetworkMgr.RemoveFromNetworks(int cell, object item, bool is_endpoint);
+object IUtilityNetworkMgr.GetEndpoint(int cell);
+
+int Building.GetUtilityInputCell();
+int Building.GetUtilityOutputCell();
+CellOffset Building.GetRotatedOffset(CellOffset offset);
+
+bool Operational.IsOperational { get; }
+bool Operational.IsFunctional { get; }
+bool Operational.IsActive { get; }
+void Operational.SetActive(bool value, bool force_ignore = false);
+float EnergyConsumer.BaseWattageRating { get; set; }
+
+float GameUtil.GetConvertedTemperature(float kelvin, bool roundOutput = false);
+float GameUtil.GetTemperatureConvertedFromKelvin(float kelvin,
+    GameUtil.TemperatureUnit targetUnit);
+float GameUtil.GetTemperatureConvertedToKelvin(float displayedTemperature);
+float GameUtil.GetTemperatureConvertedToKelvin(float displayedTemperature,
+    GameUtil.TemperatureUnit fromUnit);
+```
+
+`Element.lowTemp`, `highTemp`, `state`, `lowTempTransitionTarget`, `highTempTransitionTarget` are public fields. Public `IsLiquid`/`IsGas` mask `state & 3`; extra flags are possible. Do not compare the full `state` directly with `Element.State.Liquid`/`Gas`.
+
+## Registration, wall placement, and rotation
+
+Installed `LiquidConduitBridgeConfig.CreateBuildingDef` / gas counterpart use:
+
+- `BuildLocationRule.Conduit` (8).
+- `ObjectLayer.LiquidConduitConnection` (19) or `GasConduitConnection` (15), separate from tile and pipe layers.
+- `Floodable = false`, `Entombable = false`, `Overheatable = false`.
+- `PermittedRotations.R360` (2).
+- Ignore `RequiresFoundation` in `ConfigureBuildingTemplate`.
+
+For a 2x1 footprint, `BuildingDef.GenerateOffsets(2,1)` gives `(0,0)` and `(1,0)`. Put the input/output offsets on these cells. `Building.GetUtilityInputCell` rotates the configured offset via `GetRotatedOffset` and offsets from `GetBottomLeftCell`; use the native utility-cell getters instead of adding world x/y manually. Native bridge ports are 3x1 with offsets `(-1,0)` and `(1,0)`, so copying their offsets into 2x1 is wrong.
+
+`BuildingConduitEndpoints` is the native registration component. Its public `AddEndpoint()` first calls public `RemoveEndPoint()`, creates input `NetworkItem(type, Endpoint.Sink, cell, gameObject)` and output `NetworkItem(type, Endpoint.Source, cell, gameObject)`, then registers each with `AddToNetworks(...,true)`. Its `OnSpawn` calls `AddEndpoint`; its `OnCleanUp` removes endpoints before base cleanup. `BuildingLoader.CreateBuildingComplete` IL 00E6-00FD automatically adds this component whenever either conduit type is nonzero (resolved generic call `AddComponent<BuildingConduitEndpoints>` at 00F7). Do not add duplicate custom native registrations. Native bridge `DoPostConfigureComplete` removes `RequireInputs`, `ConduitConsumer`, `ConduitDispenser`; it retains its native endpoints.
+
+The same building loader automatically creates `EnergyConsumer` for power input, `ConduitConsumer` for gas/liquid input, `RequireInputs` for power or gas/liquid input, and `RequireOutputs` for nonzero output type. A custom direct-flow thermostat must remove competing storage consumers and either configure or remove native pipe-only requirement components, especially when custom high pipes can satisfy its ports. Preserve the power consumer and operational state. `BuildingLoader.CreateBuildingComplete` performs `Util.PreInit` before `DoPostConfigureComplete`, so set definition wattage before creation and runtime overrides after initialization.
+
+`UtilityNetworkManager<TNetwork,TItem>` has exactly one endpoint entry per cell per manager. In `AddToNetworks` IL 0009-0060, an existing endpoint logs a warning, destroys it if it is a `KMonoBehaviour`, then overwrites the dictionary entry. `RemoveFromNetworks` IL 0018-0024 removes the dictionary entry by cell without checking that the supplied object is the current owner. Keep registration ownership explicit; guard removals with `ReferenceEquals(manager.GetEndpoint(cell), ownedItem)`. Never register both `BuildingConduitEndpoints` and another native endpoint for the same cell. High/native changes need distinct ownership tracking and removal only from the manager that actually owns the endpoint.
+
+Source/sink registration is what supplies native direction information. Merely calling `AddElement`/`RemoveElement` does not establish the direction graph. Never call native `AddLink(input,output)` for the thermostat: it is a controlled transfer across two separate ends, not an ordinary bidirectional conduit connection.
+
+## Flow, blockage, temperature, and germs
+
+`ConduitBridge.OnSpawn` uses `AddConduitUpdater(ConduitUpdate, Default)`; cleanup unregisters the same target/method delegate. Installed priorities: `First=-100`, `Default=0`, `Dispense=50`, `LastPostUpdate=100`.
+
+`ConduitFlow.Sim200ms` accumulates until 1 second, completes native flow work and `SOAInfo.EndFrame`, then invokes conduit updater callbacks with `dt=1`. Callback naming must not be mistaken for a 200ms transfer rate.
+
+Native bridge transfer order (`ConduitUpdate` IL 0097-00D0): call outlet `AddElement`, then remove only its returned accepted mass from inlet. Missing outlet, incompatible element, full outlet, invalid state/target, or unavailable required power must not mutate the inlet. `AddElement` caps accepted mass to `MaxMass - output.mass`, rejects incompatible nonempty element, mixes temperatures by mass, and merges disease using native disease-info rules.
+
+Two pitfalls for strict preservation:
+
+1. Native bridge germ rounding is not exactly conservative on partial transfers. Bridge sends `floor(moved/originalMass * originalGerms)` to `AddElement`, while `RemoveElement` preserves `floor(remainingMass/originalMass * originalGerms)` in the inlet. These can sum to one less than the original count. To preserve germs exactly, precompute accepted mass, then transfer `originalGerms - floor(remainingMass/originalMass * originalGerms)`, matching the installed `RemoveElement` arithmetic. `AddElement` must receive the exact precomputed accepted mass so it does not apply a second proportional floor; otherwise reconcile snapshots with `SetContents`.
+2. If an outlet already contains the same element at a different temperature, native `AddElement(target)` leaves a weighted outlet temperature. Decide explicitly whether the design accepts ordinary mixing or only accepts an empty / already-target outlet. Do not silently recondition the preexisting outlet packet without accounting for that operation.
+
+For stability, validate the actual inlet element/medium and a finite positive Kelvin target within the element's configured stable temperature interval, with a small explicit boundary margin if desired. Reject equality at a transition threshold conservatively. `lowTemp`/`highTemp` are element data, not a universal water temperature rule. Native pipe state-damage code also contains a 10%-capacity mass condition; that exemption is not a reason to allow this thermostat to force unstable targets. Keep the element hash unchanged and block with a status instead of converting it.
+
+## Power and lifecycle
+
+`EnergyConsumer.OnPrefabInit` initializes `BaseWattageRating` from `Building.Def.EnergyConsumptionWhenActive`. Set a configurable override after initialization (e.g. spawn), or set the definition's default before prefab initialization. `get_WattsUsed` is exactly `operational.IsActive ? BaseWattageRating : 0`. `get_WattsNeededWhenActive` falls back to `BuildingDef.EnergyConsumptionWhenActive` when the override is <=0; use `Operational.SetActive(false)` for idle zero draw instead of treating zero wattage as the inactive switch.
+
+Gate temperature-changing transfer on `Operational.IsOperational`, and set active only when accepted positive mass is actually changed in temperature. Empty input, blocked output, invalid target, exact-target pass-through, and absent power should leave `IsActive=false`. `Operational.UpdateOperational` automatically calls `SetActive(false)` when any operational flag becomes false. SetActive itself does not enforce operational permission.
+
+If an already-target packet should pass without power, check that path before a blanket `!IsOperational` return, while still honoring the desired enabled/broken functional rules. `IsFunctional` only evaluates `Operational.Flag.Type.Functional` flags; `IsOperational` evaluates all flags, including requirements such as power. Prefer an explicit documented pass-through policy to bypassing all flags indiscriminately.
+
+Keep active-state accounting aligned with the native 1s transfer callbacks. A separate 200ms reset immediately after a transfer can undercount its power use; a callback-only flag can remain active until the next flow tick, which is the natural charged interval. Unregister delegates and owned endpoints on cleanup before references become unavailable. Guard partial spawn failures and world shutdown.
+
+For no ambient heat exchange by the thermostat, avoid storage/`AirConditioner` heat-transfer logic, make self/exhaust heat zero, and configure the building thermal conductivity appropriately. Native pipe segments under its ports retain their ordinary insulation/radiant behavior; this API inspection does not prove thermal isolation in the running game.
