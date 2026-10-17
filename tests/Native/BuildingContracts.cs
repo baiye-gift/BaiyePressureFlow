@@ -38,6 +38,34 @@ static partial class Program
             try { Production("PressureDeviceGuards").GetMethod("Apply").Invoke(null,new object[]{harmony}); harmony.PatchAll(typeof(PressureMod).Assembly); Check(harmony.GetPatchedMethods().Count()>=8,"device hooks missing"); }
             finally { harmony.UnpatchAll(harmony.Id); }
         });
+        Test("device instance field injections never bind to static native callbacks",()=>{
+            var harmony=new HarmonyLib.Harmony("BaiyePressure.Native.StaticInjection");
+            try {
+                Production("PressureDeviceGuards").GetMethod("Apply").Invoke(null,new object[]{harmony});
+                foreach(var original in harmony.GetPatchedMethods())foreach(var patch in HarmonyLib.Harmony.GetPatchInfo(original).Prefixes.Where(p=>p.owner==harmony.Id))foreach(var parameter in patch.PatchMethod.GetParameters()){
+                    if(!parameter.Name.StartsWith("___"))continue;
+                    var field=HarmonyLib.AccessTools.Field(original.DeclaringType,parameter.Name.Substring(3));
+                    Check(field!=null,"injected field missing");
+                    Check(field.IsStatic||!original.IsStatic,original.DeclaringType.Name+"."+original.Name+" injects instance field "+field.Name+" into a static callback");
+                }
+                var callback=HarmonyLib.AccessTools.Method(typeof(AirConditioner),"UpdateStateCb");
+                Check(!harmony.GetPatchedMethods().Contains(callback),"environment sampler must retain native behavior");
+                Check(harmony.GetPatchedMethods().Contains(HarmonyLib.AccessTools.Method(typeof(AirConditioner),"UpdateState")),"actual conditioner transfer path is unguarded");
+            } finally {harmony.UnpatchAll(harmony.Id);}
+        });
+        Test("conditioner guard leaves ordinary pipes native and blocks both high pressure ports",()=>{
+            var guard=HarmonyLib.AccessTools.Method(Production("PressureDeviceGuards"),"Conditioner");
+            var consumer=(ConduitConsumer)RuntimeHelpers.GetUninitializedObject(typeof(ConduitConsumer));
+            HarmonyLib.AccessTools.Field(typeof(ConduitConsumer),"utilityCell").SetValue(consumer,42);
+            HarmonyLib.AccessTools.Field(typeof(Grid),"CellCount").SetValue(null,400);
+            HarmonyLib.AccessTools.Field(typeof(Grid),"WidthInCells").SetValue(null,20);
+            foreach(bool gas in new[]{false,true})foreach(int highCell in new[]{-1,42,43}){
+                PressureRegistry.Clear();var type=gas?ConduitType.Gas:ConduitType.Liquid;if(highCell>=0)PressureRegistry.RegisterPipe(type,highCell);
+                var args=guard.GetParameters().Select(p=>p.Name=="___isLiquidConditioner"?(object)!gas:p.Name=="___cooledAirOutputCell"?43:p.Name=="___consumer"?consumer:p.Name=="__result"?false:null).ToArray();
+                Check((bool)guard.Invoke(null,args)==(highCell<0),"wrong conditioner port gate");
+            }
+            PressureRegistry.Clear();
+        });
         Test("native graph excludes a vanilla endpoint placed on a high pipe", () => {
             var allow=Production("PressureDeviceGuards").GetMethod("AllowEndpoint"); Check(allow!=null,"endpoint graph boundary not implemented");
             HarmonyLib.AccessTools.Field(typeof(Grid),"CellCount").SetValue(null,400);

@@ -68,7 +68,7 @@ namespace Baiye.PressureFlow
             Patch(harmony,typeof(Vent),"IsConnected",nameof(VentConnected));
             Patch(harmony,typeof(FlowUtilityNetwork),"AddItem",nameof(AllowEndpoint));
             Patch(harmony,typeof(ElementFilter),"OnConduitTick",nameof(Filter));
-            Patch(harmony,typeof(AirConditioner),"UpdateStateCb",nameof(Conditioner));
+            Patch(harmony,typeof(AirConditioner),"UpdateState",nameof(Conditioner));
             harmony.Patch(AccessTools.Method(typeof(Exhaust),"OnSpawn"),postfix:new HarmonyMethod(typeof(PressureDeviceGuards),nameof(ExhaustSpawn)));
         }
         static void Patch(Harmony h,Type type,string method,string prefix)
@@ -83,11 +83,11 @@ namespace Baiye.PressureFlow
         }
         static bool Filter(ElementFilter __instance,ConduitPortInfo ___portInfo,int ___inputCell,int ___outputCell,int ___filteredCell)
             => PressureDevices.CanUse(__instance,___portInfo.conduitType,___inputCell) && PressureDevices.CanUse(__instance,___portInfo.conduitType,___outputCell) && PressureDevices.CanUse(__instance,___portInfo.conduitType,___filteredCell);
-        static bool Conditioner(bool ___isLiquidConditioner,int ___cooledAirOutputCell,ConduitConsumer ___consumer,ref bool __result)
+        static bool Conditioner(bool ___isLiquidConditioner,int ___cooledAirOutputCell,ConduitConsumer ___consumer,Operational ___operational)
         {
             var type=___isLiquidConditioner?ConduitType.Liquid:ConduitType.Gas;
             if (!ReferenceEquals(___consumer,null) && !PressureRegistry.IsHigh(type,___cooledAirOutputCell) && !PressureRegistry.IsHigh(type,ConsumerCell(___consumer))) return true;
-            __result=false; return false;
+            ___operational?.SetActive(false); return false;
         }
         public static bool AllowEndpoint(object generic_item)
         {

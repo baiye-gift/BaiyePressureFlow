@@ -1,4 +1,16 @@
-# 验证记录 · 0.2.0
+# 验证记录 · 0.2.1
+
+2026-10-17 启动加载修复：旧日志明确显示 AirConditioner 静态回调被注入实例字段，Mono 在 OnLoad 报 InvalidProgramException。本轮改为保护实际输运的实例 UpdateState。新回归先在旧实现失败，修复后10项规则、12项建筑契约、28项原生输运通过；Release 0错误、2项既有 MSB3277 警告。
+
+托管测试对临时游戏程序集副本的5个 Unity Time 读取作显式替代，以便 CoreCLR 安装实例方法补丁；其余原生IL保留，生产及 Steam DLL 未变。详见 research/2026-10-17-startup-invalid-il.md。原始游戏程序集 SHA256仍为 `a58e04d0ffdf89b86fb28b71ad900625b3b539db30d67f8c6269f73a9f5ae599`。
+
+0.2.1已安装并对57文件逐一核对，旧版及 mods.json 已备份。生产 DLL SHA256 `9c1b02dc355c19130dae97288a6f96675d8266f70349441ddca5257543ba4438`，ZIP SHA256 `7cfe642909b53e1ff8e2cbd30f499069cdef16a94d190ffcb86c676b7f1aa7c9`。资源与0.2.0相同，未额外声称完成美术或性能验收。
+
+真实启动检查已通过：通过 Steam 启动游戏进程49760，2026-10-17本地16:25:37加载生产 BaiyePressureFlow.dll并注册选项；16:26:23到达主菜单，进程恢复响应。当前启动日志没有本 Mod 的 InvalidProgramException、OnLoad异常或16建筑注册异常。首次 Steam 未初始化退出、以及未实际加载模组的基线启动均未计为通过。最终验证为当前用户模组列表下的启动加载检查，没有打开存档；输运、热模拟、嵌墙显示和存读档仍未验收。日志为 `.superpowers/startup-mono-fix/game-0.2.1-enabled.log`。
+
+只调整本模组的启用项：保留 EXPANSION1_ID，并加入当前DLC5_ID；原生 IsEnabledForActiveDlc 使用 GetHighestActiveDlcId，因此只启用EXPANSION1不足以证明本次加载了模组。其他模组条目在本代理写入前后按解析结构比较一致。游戏自己后续的状态更新不归为代理编辑。
+
+# 0.2.0 历史验证记录
 
 日期：2026-10-17。目标游戏 **U59-744825-SCRPA**。本轮仅在开发仓库构建，没有启动游戏、安装 Mod、修改启用列表、改动 Steam/相邻 Mod 或发布。
 

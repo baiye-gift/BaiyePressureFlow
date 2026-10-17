@@ -15,7 +15,7 @@
 | ConduitBridge / ValveBase.ConduitUpdate | 自建高压器件使用真实 AddElement/RemoveElement 搬运并保留原生反馈；普通器件原路径，错规格拒绝。阀门仍调用原生累计器与虚动画方法。 |
 | ConduitConsumer.Consume / ConduitDispenser.Dispense / Vent.IsConnected | 拒绝接口与管段规格不匹配。高压排口在 Exhaust.OnSpawn 或已有 Exhaust 注册其消费者身份和容量。 |
 | FlowUtilityNetwork.AddItem | 普通/高压源汇只能加入对应规格的实际格；普通 Conduit 节点保留原生。 |
-| ElementFilter.OnConduitTick / AirConditioner.UpdateStateCb | 普通设备多端口均需普通管，避免绕过常规消费者/排放器。 |
+| ElementFilter.OnConduitTick / AirConditioner.UpdateState | 普通设备多端口均需普通管，避免绕过常规消费者/排放器。UpdateState 是含实际输出的实例方法；静态 UpdateStateCb 仅作环境温度采样，保持原生。 |
 | Db.Initialize / Game.OnCleanUp | 注册菜单、科技；清空世界身份、器件缓存。 |
 
 转接头授权的只是相邻 HP/LP 两格的连接边，不创建源汇、不存流体、不按质量差判向。原生统一图负责方向与传输。
