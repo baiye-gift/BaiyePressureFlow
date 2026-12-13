@@ -90,7 +90,7 @@
       "idle",
       "ui"
     ],
-    "sha256": "6d5e119563a628dd982bbd50ca884e284b60e61279f21184ff9402d31dee12ab"
+    "sha256": "c1300f8fc41fe109d0da6ce7910348c29ef6d20ebcf5867ea08c86f6b6779892"
   },
   {
     "asset": "baiye_pressure_liquid_bridge",
@@ -123,9 +123,9 @@
     ],
     "atlas": [
       512,
-      512
+      256
     ],
-    "sprites": 3,
+    "sprites": 4,
     "clips": [
       "place",
       "off",
@@ -145,7 +145,7 @@
       "off_pst",
       "on_flow"
     ],
-    "sha256": "461617fba755fe329a8cc6a2ccd94a01b466bdd436c413d22a176d6237c5d6e3"
+    "sha256": "a9aff65bf33d6c0d2c4cb06ba22a7104208039d5e78f0a64d56e07d26f5a0056"
   },
   {
     "asset": "baiye_pressure_liquid_shutoff",
@@ -155,9 +155,9 @@
     ],
     "atlas": [
       512,
-      512
+      256
     ],
-    "sprites": 3,
+    "sprites": 4,
     "clips": [
       "place",
       "off",
@@ -177,7 +177,7 @@
       "off_pst",
       "on_flow"
     ],
-    "sha256": "5357ed0fe306faa63850de030021638078ce7d85508458cd2ee6c3cceacc552a"
+    "sha256": "8180b980c04110ceaf3acdecccafea70f4c4e50fe0839f51f04e70ac03c54aa4"
   },
   {
     "asset": "baiye_pressure_liquid_adapter",
@@ -200,7 +200,7 @@
       "idle",
       "ui"
     ],
-    "sha256": "e61374974edb228a70a655fd46033591754431e0f499e99e67e6fd38611bbc88"
+    "sha256": "b27835cac41ba382e54101532369ef39a82b843414b2971d2c6ce6127189db3a"
   },
   {
     "asset": "baiye_pressure_liquid_vent",
@@ -348,7 +348,7 @@
       "idle",
       "ui"
     ],
-    "sha256": "f92559dbcf7689e8d26a77163e3e84623796ba492f5e760320bc464c1c4bd851"
+    "sha256": "b1706714c09ec9320788a0f143747177dc474b8df23ee295f9491cab5d059a72"
   },
   {
     "asset": "baiye_pressure_gas_bridge",
@@ -381,9 +381,9 @@
     ],
     "atlas": [
       512,
-      512
+      256
     ],
-    "sprites": 3,
+    "sprites": 4,
     "clips": [
       "place",
       "off",
@@ -403,7 +403,7 @@
       "off_pst",
       "on_flow"
     ],
-    "sha256": "ceffbf8a13880c42119985465e9494adbf65cfbe807ba5f864f88a80063b0ac3"
+    "sha256": "357f97b3b27a380030ec5b002ff0da2e4db70eafa3698b8763d4f4c5cdcd32c4"
   },
   {
     "asset": "baiye_pressure_gas_shutoff",
@@ -413,9 +413,9 @@
     ],
     "atlas": [
       512,
-      512
+      256
     ],
-    "sprites": 3,
+    "sprites": 4,
     "clips": [
       "place",
       "off",
@@ -435,7 +435,7 @@
       "off_pst",
       "on_flow"
     ],
-    "sha256": "4d0165c7a0479f35daa65368c4bfc8d1637d5d1ad156c8f22dabf38a99ed2736"
+    "sha256": "fac8099e57d37e8a586e7f11b0aab6518d0c5a3d4c588de67424c58f2b12fc3f"
   },
   {
     "asset": "baiye_pressure_gas_adapter",
@@ -458,7 +458,7 @@
       "idle",
       "ui"
     ],
-    "sha256": "e3b238157ed8c71f663b9eaaa5c49930560bfa606652b378818af0be4a2b292b"
+    "sha256": "9c4ae14a4325e8a88752a66c569510fdbd47284677c33e002f7205b0c041d562"
   },
   {
     "asset": "baiye_pressure_gas_vent",

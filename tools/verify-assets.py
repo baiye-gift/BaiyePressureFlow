@@ -161,12 +161,34 @@ def verify(name,kind):
         for idle_clip in ('off','on','idle'):
             check(len(native[idle_clip][1])==1,'powered idle must not run the pump mechanism')
         check(len({str(f) for f in native['working_loop'][1]})>3,'pump working part does not move')
+    if kind in ('pump','shutoff','vent','thermostat'):
+        signal=decode_frame(native['place'][1][0],build,atlas,(256*SIZES[kind][0],256*SIZES[kind][1])).getchannel('A')
+        sx,sy=128,signal.height-128
+        check(signal.getpixel((sx,sy))>=200,'automation center outside hardware: '+name)
+        check(sum(signal.getpixel((x,y))>=200 for x in range(sx-12,sx+13) for y in range(sy-12,sy+13))>=600,
+              'automation center lacks surrounding housing: '+name)
     if kind=='bridge':
         check({'working_pre','working_loop','working_pst'}<=clips.keys(),'bridge native working compatibility clips')
     if kind in ('valve','shutoff','vent'):
         check({'lo','med','hi','closed','open','opening','closing'}<=clips.keys(),'native control clips')
     if kind=='shutoff':
         check('on_flow' in native,'native powered shutoff working clip missing')
+    if kind in ('valve','shutoff'):
+        casing=[part for part in native['place'][1][0] if hashes.get(part[0])=='body']
+        face=decode_frame(casing,build,atlas,(512,256)).getchannel('A')
+        check(all(face.getpixel((x,y))>=200 for x in range(100,157,8) for y in range(96,161,8)),
+              'automation cell center must sit inside the solid valve casing: '+name)
+        opened=decode_frame(native['on'][1][0],build,atlas,(512,256))
+        closed=decode_frame(native['off'][1][0],build,atlas,(512,256))
+        check(ImageChops.difference(opened,closed).getbbox() is not None,'valve open and closed poses are identical: '+name)
+        pipes=[part for part in native['place'][1][0] if hashes.get(part[0])=='conduit']
+        check(bool(pipes),'valve conduit must remain separate from the signal casing')
+        hardware=decode_frame(pipes,build,atlas,(512,256)).getchannel('A')
+        for x in (128,384):
+            occupied=[y for y in range(256) if hardware.getpixel((x,y))>=128]
+            check(bool(occupied),'control native port has no visible coupling')
+            check(abs((occupied[0]+occupied[-1]+1)/2-128)<=2,
+                  f'control coupling must center on native port: {name} x={x} y={(occupied[0]+occupied[-1]+1)/2}')
     if kind=='vent':
         check('leak' in native and len(native['leak'][1])==4,'native vent emission pulse missing')
         check({'meter_target','leak_ceiling'}<=set(hashes.values()),'native vent meter symbols missing')
@@ -256,6 +278,17 @@ def verify_medium_shapes():
         tree=ET.parse(ROOT/'art/source'/name/(name+'.scml')).getroot()
         build=read_build(dest/(name+'_build.bytes'),len(tree.findall('folder/file')))
         atlas=Image.open(dest/(name+'.png'))
+        for clip in ('LR','UD'):
+            full=decode_frame(clips[clip][1][0],build,atlas,(256,256)).getchannel('A')
+            if clip=='UD':full=full.transpose(Image.Transpose.ROTATE_90)
+            centers=[]
+            # Avoid the deliberately asymmetric mechanical coupling bands.
+            for x in (2,10,60,72,90,128,150,170,192,245,253):
+                occupied=[y for y in range(256) if full.getpixel((x,y))>=128]
+                check(bool(occupied),'straight pipe axis missing')
+                centers.append((occupied[0]+occupied[-1]+1)/2)
+            check(max(centers)-min(centers)<=1 and all(abs(y-128)<=1 for y in centers),
+                  f'compiled straight pipe axis bows or rotates off center: {medium}/{clip}: {centers}')
         decoded[medium]={clip:decode_frame(clips[clip][1][0],build,atlas,(256,256)).resize((32,32),Image.Resampling.LANCZOS) for clip in ('LR','UD','LU','LRU')}
         # Every rotated native center must meet its arms as one connected shape.
         for mask in range(16):
@@ -279,6 +312,59 @@ def main():
     check((ROOT/'art/palette.json').is_file(),'missing art/palette.json')
     report=[verify(f'baiye_pressure_{medium}_{kind}',kind) for medium in ('liquid','gas') for kind in SIZES]
     verify_medium_shapes()
+    # Assemble only decoded compiled frames on the same cell grid. This exposes
+    # registration/rotation errors that a cropped standalone icon can conceal.
+    alignment=Image.new('RGB',(1600,1000),'#282C35');ad=ImageDraw.Draw(alignment)
+    af=ImageFont.truetype('C:/Windows/Fonts/msyh.ttc',22)
+    ad.text((24,14),'管轴与真实端口格对齐 · 编译资源离线解码，非游戏截图',font=af,fill='#F1D8A0')
+    for row,medium in enumerate(('liquid','gas')):
+        y=88+row*450
+        ad.text((24,y-25),'液体：细圆管' if medium=='liquid' else '气体：宽风道',font=af,fill='#D77562')
+        pipe=Image.open(ROOT/'art/native-decoded'/f'baiye_pressure_{medium}_pipe.png')
+        for col,kind in enumerate(('valve','shutoff','adapter')):
+            scene=Image.new('RGBA',(1024,256));sd=ImageDraw.Draw(scene)
+            for xx in range(0,1025,256):sd.line((xx,0,xx,255),fill='#69717D',width=1)
+            sd.line((0,128,1023,128),fill='#92A5A0',width=1)
+            for i in range(4):
+                if kind!='adapter' or i<2:scene.alpha_composite(pipe,(i*256,0))
+            if kind=='adapter':
+                # LP is a schematic ordinary pipe, not another pressure pipe.
+                sd=ImageDraw.Draw(scene)
+                sd.line((512,128,1023,128),fill='#242634',width=28 if medium=='liquid' else 40)
+                sd.line((512,128,1023,128),fill='#92A5A0',width=18 if medium=='liquid' else 30)
+            hardware=Image.open(ROOT/'art/native-decoded'/f'baiye_pressure_{medium}_{kind}.png')
+            scene.alpha_composite(hardware,(256,0))
+            sd=ImageDraw.Draw(scene)
+            for xx in (384,640):sd.ellipse((xx-5,123,xx+5,133),outline='#F1D8A0',width=2)
+            x=24+col*520
+            half=scene.resize((512,128),Image.Resampling.LANCZOS);alignment.paste(half,(x,y),half)
+            caption=kind+(' / LP为普通管示意线' if kind=='adapter' else ' / 中心点为原生端口格中心')
+            ad.text((x,y+138),caption,font=af,fill='#F1D8A0')
+            for i,angle in enumerate((0,90,180,270)):
+                rotated=scene.rotate(angle,expand=True);rotated.thumbnail((112,190),Image.Resampling.LANCZOS)
+                alignment.paste(rotated,(x+i*128+(112-rotated.width)//2,y+200),rotated)
+                ad.text((x+i*128+30,y+400),str(angle)+'°',font=af,fill='#92A5A0')
+    alignment.save(ROOT/'art/native-decoded/port-alignment-preview.png')
+    signal_sheet=Image.new('RGB',(1440,1030),'#282C35');sd=ImageDraw.Draw(signal_sheet)
+    sf=ImageFont.truetype('C:/Windows/Fonts/msyh.ttc',24)
+    sd.text((25,18),'自动化接口与阀门状态 · 实际编译资源离线解码，非游戏截图',font=sf,fill='#F1D8A0')
+    for row,medium in enumerate(('liquid','gas')):
+        for col,kind in enumerate(('pump','shutoff','vent','thermostat')):
+            im=Image.open(ROOT/'art/native-decoded'/f'baiye_pressure_{medium}_{kind}.png').copy()
+            d=ImageDraw.Draw(im);sx,sy=128,im.height-128;d.ellipse((sx-17,sy-17,sx+17,sy+17),fill='#92A5A0',outline='#F1D8A0',width=4)
+            im.thumbnail((300,235),Image.Resampling.LANCZOS);x,y=col*355+25,row*310+70
+            signal_sheet.paste(im,(x,y),im);sd.text((x,y+245),medium+' / '+kind,font=sf,fill='#F1D8A0')
+    for i,(medium,kind) in enumerate((('liquid','valve'),('gas','valve'),('liquid','shutoff'),('gas','shutoff'))):
+        name=f'baiye_pressure_{medium}_{kind}';dest=ROOT/'anim/assets'/name
+        clips,_=read_anim(dest/(name+'_anim.bytes'));count=len(ET.parse(ROOT/'art/source'/name/(name+'.scml')).findall('folder/file'))
+        build=read_build(dest/(name+'_build.bytes'),count);atlas=Image.open(dest/(name+'.png'))
+        for j,clip in enumerate(('open','closed')):
+            im=decode_frame(clips[clip][1][0],build,atlas,(512,256));im.thumbnail((165,83),Image.Resampling.LANCZOS)
+            signal_sheet.paste(im,(i*355+20+j*170,740),im)
+        sd.text((i*355+25,850),medium+' / '+kind,font=sf,fill='#F1D8A0')
+        sd.text((i*355+25,888),'开启          关闭',font=sf,fill='#92A5A0')
+    sd.text((25,969),'浅绿点：逻辑输入格中心；所有端口均由同一建筑旋转。',font=sf,fill='#92A5A0')
+    signal_sheet.save(ROOT/'art/native-decoded/automation-ports-preview.png')
     sheet=Image.new('RGB',(1920,1680),'#282C35');d=ImageDraw.Draw(sheet)
     label_font=ImageFont.truetype('C:/Windows/Fonts/msyh.ttc',23)
     d.text((25,15),'十六种建筑 · 实际编译资源离线解码，非游戏截图',font=label_font,fill='#F1D8A0')

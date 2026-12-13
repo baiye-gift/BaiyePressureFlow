@@ -16,18 +16,31 @@ namespace Baiye.PressureFlow
         }
         static readonly HashSet<object> High = new HashSet<object>(new References());
         static readonly Dictionary<Vent,ConduitConsumer> Exhausts = new Dictionary<Vent,ConduitConsumer>();
+        static readonly Dictionary<ValveBase,PressureValveControl> ValveControls = new Dictionary<ValveBase,PressureValveControl>();
+        static readonly Dictionary<object,bool> AdapterEndpoints = new Dictionary<object,bool>(new References());
         static readonly AccessTools.FieldRef<Vent,Vent.StatesInstance> VentState = AccessTools.FieldRefAccess<Vent,Vent.StatesInstance>("smi");
         static readonly AccessTools.FieldRef<Vent.StatesInstance,Exhaust> VentExhaust = AccessTools.FieldRefAccess<Vent.StatesInstance,Exhaust>("exhaust");
         static readonly AccessTools.FieldRef<Exhaust,ConduitConsumer> ExhaustConsumer = AccessTools.FieldRefAccess<Exhaust,ConduitConsumer>("consumer");
         static readonly AccessTools.FieldRef<Exhaust,Storage> ExhaustStorage = AccessTools.FieldRefAccess<Exhaust,Storage>("storage");
         public static void RegisterDevice(object device) { if (!ReferenceEquals(device,null)) High.Add(device); }
-        public static void UnregisterDevice(object device) { if (!ReferenceEquals(device,null)) High.Remove(device); }
+        public static void UnregisterDevice(object device) { if (!ReferenceEquals(device,null)) High.Remove(device);if(device is ValveBase valve)ValveControls.Remove(valve); }
+        public static void RegisterValveControl(ValveBase valve,PressureValveControl control){if(!ReferenceEquals(valve,null)&&!ReferenceEquals(control,null))ValveControls[valve]=control;}
+        public static bool ValveIsOpen(ValveBase valve)=>!ValveControls.TryGetValue(valve,out var control)||control.IsOpen;
+        public static void RegisterAdapterEndpoint(FlowUtilityNetwork.NetworkItem item,bool high){if(!ReferenceEquals(item,null))AdapterEndpoints[item]=high;}
+        public static void UnregisterAdapterEndpoint(FlowUtilityNetwork.NetworkItem item){if(!ReferenceEquals(item,null))AdapterEndpoints.Remove(item);}
+        public static bool TryAdapterEndpoint(FlowUtilityNetwork.IItem item,out bool allowed)
+        {
+            if(AdapterEndpoints.TryGetValue(item,out bool high)){allowed=PressureRegistry.IsHigh(item.ConduitType,item.Cell)==high;return true;}
+            allowed=false;return false;
+        }
+        internal static bool DrawValve(ValveBase valve){if(!ValveControls.TryGetValue(valve,out var control))return false;control.RefreshAnimation();return true;}
         public static bool IsHighDevice(object device) => !ReferenceEquals(device,null) && High.Contains(device);
         public static bool CanUse(object device, ConduitType type, int cell) => PressureRegistry.IsHigh(type,cell) == IsHighDevice(device);
         public static void Register(GameObject go)
         {
             RegisterDevice(go);
             RegisterDevice(go.GetComponent<ConduitBridge>()); RegisterDevice(go.GetComponent<ValveBase>());
+            RegisterValveControl(go.GetComponent<ValveBase>(),go.GetComponent<PressureValveControl>());
             RegisterDevice(go.GetComponent<ConduitConsumer>()); RegisterDevice(go.GetComponent<ConduitDispenser>()); RegisterDevice(go.GetComponent<Vent>());
             var vent=go.GetComponent<Vent>();
             if (!ReferenceEquals(vent,null))
@@ -51,7 +64,7 @@ namespace Baiye.PressureFlow
             float capacity=PressureRules.Capacity(vent.conduitType==ConduitType.Gas,true);
             consumer.consumptionRate=capacity; consumer.capacityKG=storage.capacityKg=2f*capacity;
         }
-        public static void Clear() { High.Clear(); Exhausts.Clear(); }
+        public static void Clear() { High.Clear(); Exhausts.Clear(); ValveControls.Clear(); AdapterEndpoints.Clear(); }
     }
     public static class PressureDeviceGuards
     {
@@ -63,6 +76,8 @@ namespace Baiye.PressureFlow
         {
             Patch(harmony,typeof(ConduitBridge),"ConduitUpdate",nameof(Bridge));
             Patch(harmony,typeof(ValveBase),"ConduitUpdate",nameof(Valve));
+            Patch(harmony,typeof(ValveBase),"UpdateAnim",nameof(ValveVisual));
+            Patch(harmony,typeof(OperationalValve),"UpdateAnim",nameof(ValveVisual));
             Patch(harmony,typeof(ConduitConsumer),"Consume",nameof(Consumer));
             Patch(harmony,typeof(ConduitDispenser),"Dispense",nameof(Dispenser));
             Patch(harmony,typeof(Vent),"IsConnected",nameof(VentConnected));
@@ -93,6 +108,7 @@ namespace Baiye.PressureFlow
         {
             if (!(generic_item is FlowUtilityNetwork.IItem item) || item.EndpointType == Endpoint.Conduit) return true;
             if (item.ConduitType != ConduitType.Gas && item.ConduitType != ConduitType.Liquid) return true;
+            if(PressureDevices.TryAdapterEndpoint(item,out bool allowed))return allowed;
             return PressureDevices.CanUse(item.GameObject,item.ConduitType,item.Cell);
         }
         static bool Dispenser(ConduitDispenser __instance, ConduitType ___conduitType, int ___utilityCell, ref bool ___blocked)
@@ -132,8 +148,10 @@ namespace Baiye.PressureFlow
         {
             if (!PressureDevices.CanUse(__instance,___conduitType,___inputCell)||!PressureDevices.CanUse(__instance,___conduitType,___outputCell)) {ValveFeedback(__instance,0);return false;}
             if (!PressureDevices.IsHighDevice(__instance)) return true;
+            if (!PressureDevices.ValveIsOpen(__instance)) {ValveFeedback(__instance,0);return false;}
             float moved=PressureRegistry.Transfer(Conduit.GetFlowManager(___conduitType),___inputCell,___outputCell,__instance.CurrentFlow*dt);
             ValveFeedback(__instance,moved); return false;
         }
+        static bool ValveVisual(ValveBase __instance)=>!PressureDevices.DrawValve(__instance);
     }
 }

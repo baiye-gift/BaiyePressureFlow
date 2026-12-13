@@ -80,6 +80,8 @@ class Paint:
                 nicks.putalpha(ImageChops.multiply(nicks.getchannel('A'),mask));self.im.alpha_composite(nicks);self.d=ImageDraw.Draw(self.im)
     def line(self,points,fill='ink',width=6):
         self.d.line(self.coords(self.contour(list(points))),fill=PALETTE.get(fill,fill),width=width*SS,joint='curve')
+    def precise_line(self,points,fill='ink',width=6):
+        self.d.line(self.coords(points),fill=PALETTE.get(fill,fill),width=width*SS,joint='curve')
     def ellipse(self,box,fill,outline='ink',width=6):
         x0,y0,x1,y1=box;cx=(x0+x1)/2;cy=(y0+y1)/2;rx=(x1-x0)/2;ry=(y1-y0)/2
         if min(rx,ry)<7:
@@ -202,13 +204,14 @@ def pipe(medium):
         # Draw unions in two passes; branches have no false internal outlines.
         for color,w in (('ink',width+12),('graphite',width)):
             for path in paths:
-                p.line(path,color,w)
-                for x,y in (path[0],path[-1]):p.ellipse((x-w/2,y-w/2,x+w/2,y+w/2),color,None)
+                p.precise_line(path,color,w)
+                for x,y in (path[0],path[-1]):
+                    p.d.ellipse(tuple(round(v*SS) for v in (x-w/2,y-w/2,x+w/2,y+w/2)),fill=PALETTE[color])
         im=p.finish();q=Paint(256,256)
         for path in paths:
-            q.line([(x,y+width*.2) for x,y in path],'shadow',int(width*.4))
-            q.line([(x,y-width*.28) for x,y in path],'steel',int(width*(.12 if gas else .22)))
-            q.line([(x,y-width*.36) for x,y in path],'edge',3)
+            q.precise_line([(x,y+width*.2) for x,y in path],'shadow',int(width*.4))
+            q.precise_line([(x,y-width*.28) for x,y in path],'steel',int(width*(.12 if gas else .22)))
+            q.precise_line([(x,y-width*.36) for x,y in path],'edge',3)
         shade=q.finish();shade.putalpha(ImageChops.multiply(shade.getchannel('A'),im.getchannel('A')));im.alpha_composite(shade)
         return im
 
@@ -230,7 +233,7 @@ def pipe(medium):
     band=Image.new('L',(256,256));ImageDraw.Draw(band).rectangle((0,0,128-radius+7,255),fill=255)
     west.putalpha(ImageChops.multiply(west.getchannel('A'),band))
     for side,angle in (('west',0),('south',90),('east',180),('north',270)):
-        a.layer('arm_'+side,west.rotate(angle))
+        a.layer('arm_'+side,west.rotate(angle,center=(128,128)))
 
     extent=Image.new('L',(256,256));ImageDraw.Draw(extent).rectangle((128-radius,128-radius,128+radius,128+radius),fill=255)
     for name,mask in (('cap',0),('end',1),('straight',3),('elbow',9),('tee',11),('cross',15)):
@@ -408,8 +411,14 @@ def bridge(medium):
 
 def controls(medium,kind):
     a=Asset(medium,kind);gas=medium=='gas';p=Paint(*a.size)
-    tube(p,54,459,167,40 if gas else 24,gas=gas)
-    for x in (91,361):
+    # Compress around the native cell-center axis, keeping the handwheel in its
+    # one-cell footprint and matching the pipe's broad/narrow medium silhouette.
+    def aligned(im):
+        return im.transform(im.size,Image.Transform.AFFINE,(1,0,0,0,1/.75,167-128/.75),Image.Resampling.BICUBIC)
+    def at_signal_cell(im):
+        return aligned(im.transform(im.size,Image.Transform.AFFINE,(1,0,126,0,1,0),Image.Resampling.BICUBIC))
+    tube(p,128,384,167,69 if gas else 35,gas=gas)
+    for x in (100,356):
         if gas:
             p.rect((x,119,x+56,215),'steel','ink',5,radius=5)
             p.line([(x+10,125),(x+10,207)],'edge',3);p.bolt(x+43,133,5);p.bolt(x+43,200,5)
@@ -418,6 +427,8 @@ def controls(medium,kind):
             p.ellipse((x+29,130,x+50,203),'ochre_shadow','ink',3)
             p.line([(x+14,139),(x+14,193)],'sand',3)
         p.rect((x+15,158,x+38,174),'high',None)
+    a.layer('conduit',aligned(p.finish()))
+    p=Paint(*a.size)
     p.poly([(187,125),(207,110),(297,110),(326,133),(317,198),(294,220),(208,221),(183,195)],'ochre')
     p.poly([(202,184),(316,177),(317,198),(294,220),(208,221)],'ochre_shadow',None)
     p.line([(200,135),(211,122),(292,122)],'sand',4)
@@ -430,7 +441,7 @@ def controls(medium,kind):
     p.gauge(331,94,24)
     p.poly([(226,216),(279,215),(285,231),(224,234)],'graphite','ink',4)
     p.line([(235,224),(272,222)],'sand',3)
-    a.layer('body',p.finish())
+    a.layer('body',at_signal_cell(p.finish()))
     p=Paint(*a.size)
     if kind=='valve':
         # Squared handwheel gives a different silhouette from a circular tank.
@@ -447,18 +458,20 @@ def controls(medium,kind):
         p.rect((247,45,269,76),'high','ink',3,radius=2)
         p.line([(251,49),(264,49)],'sand',2)
         p.bolt(251,96,7)
-    a.layer('control',p.finish())
-    parts=a.parts('body','control');standard(a,parts)
+    a.layer('control',at_signal_cell(p.finish()))
+    parts=a.parts('conduit','body','control');standard(a,parts)
+    closed=copy.deepcopy(parts)
+    if kind=='valve':closed[2][2]['angle']=30;closed[2][2]['y']-=3
+    else:closed[2][2]['y']-=6
+    a.clip('off',closed)
     for name in ('lo','med','hi','closed','open','opening','closing','on_pre','on_pst','off_pre','off_pst','on_flow'):
-        # Native valves choose flow range; engraved hardware does not claim a
-        # numeric mass. Only the actual native state changes the control pose.
-        f=copy.deepcopy(parts)
-        if name in ('closed','closing','off_pre','off_pst'):f[1][2]['y']-=3
-        a.clip(name,f)
+        a.clip(name,closed if name in ('closed','closing','off_pre','off_pst') else parts)
     return a
 
 def adapter(medium):
     a=Asset(medium,'adapter');gas=medium=='gas';p=Paint(*a.size)
+    def shifted(im,dx,dy):
+        return im.transform(im.size,Image.Transform.AFFINE,(1,0,-dx,0,1,-dy),Image.Resampling.BICUBIC)
     tube(p,89,426,137,40 if gas else 27,gas=gas)
     if not gas:
         p.poly([(116,78),(176,68),(350,91),(386,114),(382,161),(345,184),(173,201),(110,183),(94,149),(96,110)],'graphite')
@@ -477,7 +490,7 @@ def adapter(medium):
         p.line([(231,90),(238,186)],'steel',4)
     p.rect((242 if gas else 219,125,292 if gas else 283,165),'dark','ink',4,radius=3)
     glyph(p,266 if gas else 250,140,gas,11)
-    a.layer('body',p.finish())
+    a.layer('body',shifted(p.finish(),0,-9))
     p=Paint(*a.size)
     if gas:
         p.rect((77,86,164,194),'high','ink',5,radius=6)
@@ -490,7 +503,7 @@ def adapter(medium):
     p.poly([(82,54),(103,38),(143,38),(157,53),(153,78),(85,78)],'high','ink',4)
     p.text((122,58),'HP',24,'dark','mm')
     p.bolt(89,177,6);p.bolt(148,181,6)
-    a.layer('port_high',p.finish())
+    a.layer('port_high',shifted(p.finish(),7,-12 if gas else -10))
     p=Paint(*a.size)
     if gas:
         p.rect((359,98,422,182),'low','ink',5,radius=5)
@@ -503,7 +516,7 @@ def adapter(medium):
     p.rect((363,56,423,85),'low','ink',4,radius=12)
     p.text((393,71),'LP',22,'dark','mm')
     p.bolt(368,173,4);p.bolt(413,174,4)
-    a.layer('port_low',p.finish())
+    a.layer('port_low',shifted(p.finish(),-7,-12 if gas else -10))
     # One symbol with three actual bitmap frames; fixed HP/LP sprites never swap.
     for i,direction in enumerate(('neutral','ltr','rtl')):
         p=Paint(*a.size)

@@ -44,6 +44,10 @@ namespace Baiye.PressureFlow
             def.ThermalConductivity = 1f;
             def.ViewMode = gas ? OverlayModes.GasConduits.ID : OverlayModes.LiquidConduits.ID;
             def.AudioCategory = "Metal";
+            bool signal=spec.Kind==PressureKind.Pump||spec.Kind==PressureKind.Shutoff||spec.Kind==PressureKind.Vent||spec.Kind==PressureKind.Thermostat;
+            def.LogicInputPorts=signal?LogicOperationalController.CreateSingleInputPortList(new CellOffset(0,0)):null;
+            def.LogicOutputPorts=null;
+            if(spec.Kind!=PressureKind.Pipe){var overlay=gas?OverlayScreen.GasVentIDs:OverlayScreen.LiquidVentIDs;if(!overlay.Contains(spec.Id))GeneratedBuildings.RegisterWithOverlay(overlay,spec.Id);}
             if (spec.Kind == PressureKind.Pipe)
             {
                 def.ObjectLayer = gas ? ObjectLayer.GasConduit : ObjectLayer.LiquidConduit;
@@ -97,11 +101,16 @@ namespace Baiye.PressureFlow
         {
             NativeConfig()?.DoPostConfigurePreview(def,go); AddPreview(go);
         }
-        void AddPreview(GameObject go) {if(Kind==PressureKind.Pipe)go.AddOrGet<PressurePipePreview>().Gas=Gas;}
+        void AddPreview(GameObject go) {if(Kind==PressureKind.Pipe)go.AddOrGet<PressurePipePreview>().Gas=Gas;else if(Kind==PressureKind.Adapter)go.AddOrGet<PressureAdapterPorts>().Gas=Gas;}
         public override void DoPostConfigureUnderConstruction(GameObject go) { NativeConfig()?.DoPostConfigureUnderConstruction(go); AddPreview(go); }
         public override void DoPostConfigureComplete(GameObject go)
         {
             NativeConfig()?.DoPostConfigureComplete(go);
+            if(Kind==PressureKind.Adapter)
+            {
+                Remove<BuildingConduitEndpoints>(go);Remove<ConduitConsumer>(go);Remove<ConduitDispenser>(go);Remove<RequireInputs>(go);Remove<RequireOutputs>(go);
+                go.AddOrGet<PressureAdapter>().Gas=Gas;go.AddOrGet<PressureAdapterPorts>().Gas=Gas;return;
+            }
             if (Kind==PressureKind.Thermostat)
             {
                 Remove<BuildingConduitEndpoints>(go);Remove<ConduitConsumer>(go);Remove<ConduitDispenser>(go);Remove<RequireOutputs>(go);
@@ -115,8 +124,8 @@ namespace Baiye.PressureFlow
             {
                 var valve = go.GetComponent<ValveBase>();
                 valve.maxFlow = PressureRules.Capacity(Gas,true); valve.CurrentFlow = valve.maxFlow;
+                go.AddOrGet<PressureValveControl>();
             }
-            if (Kind == PressureKind.Adapter) go.AddOrGet<PressureAdapterVisual>();
         }
         static void Remove<T>(GameObject go) where T:UnityEngine.Component {var component=go.GetComponent<T>();if(!ReferenceEquals(component,null))Object.DestroyImmediate(component);}
     }

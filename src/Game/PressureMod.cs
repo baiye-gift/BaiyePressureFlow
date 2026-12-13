@@ -11,13 +11,14 @@ namespace Baiye.PressureFlow
             base.OnLoad(harmony);
             PressureText.Register(); PUtil.InitLibrary();
             new POptions().RegisterOptions(this,typeof(PressureOptions)); PressureOptions.Load();
-            try { PressurePatches.Apply(harmony); PressureDeviceGuards.Apply(harmony); }
+            try { PressurePatches.Apply(harmony); PressureDeviceGuards.Apply(harmony); PressureSidebarBinding.Apply(harmony); PressureCompatibility.Apply(harmony); }
             catch { harmony.UnpatchAll(harmony.Id); throw; }
         }
     }
     [HarmonyPatch(typeof(Db),nameof(Db.Initialize))]
     internal static class PressureRegistration
     {
+        static void Prefix()=>PressureCompatibility.RetryLoadedMods();
         static void Postfix()
         {
             PressureText.Register();

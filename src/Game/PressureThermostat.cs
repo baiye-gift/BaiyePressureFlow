@@ -16,6 +16,7 @@ namespace Baiye.PressureFlow
         FlowUtilityNetwork.NetworkItem inputItem,outputItem;
         int input=-1,output=-1;bool barrier,ownsPorts,highOwner;
         Action<float> updater;
+        bool refreshingSlider;int sidebarBindingDepth;
         Element material;SimHashes lastElement;
         ThermostatState state=(ThermostatState)(-1);string detail="";HashedString currentClip;
         static StatusItem status;
@@ -54,11 +55,28 @@ namespace Baiye.PressureFlow
         void ConduitUpdate(float dt)
         {
             if(!ownsPorts||!ReferenceEquals(manager.GetEndpoint(input),inputItem)||!ReferenceEquals(manager.GetEndpoint(output),outputItem))RefreshPorts();
-            if(!ownsPorts)return;
+            if(!ownsPorts){if(UpdateMaterial(ConduitFlow.ConduitContents.Empty))RefreshSelectedRange();return;}
             var source=flow.GetContents(input);
-            if(source.mass>0&&(material==null||lastElement!=source.element)){lastElement=source.element;material=ElementLoader.FindElementByHash(lastElement);}
+            bool changed=UpdateMaterial(source);
+            if(changed&&state==ThermostatState.PhaseRange)state=(ThermostatState)(-1);
             bool correct=material!=null&&(Gas?material.IsGas:material.IsLiquid);
             SetState(PressureThermostatTransport.Step(flow,input,output,TargetKelvin,operational.IsOperational,correct,material?.lowTemp??0,material?.highTemp??0,dt));
+            if(changed)RefreshSelectedRange();
+        }
+        bool UpdateMaterial(ConduitFlow.ConduitContents source)
+        {
+            if(source.mass<=0){bool changed=material!=null;material=null;lastElement=default;return changed;}
+            if(material!=null&&lastElement==source.element)return false;
+            lastElement=source.element;material=ElementLoader.FindElementByHash(lastElement);return true;
+        }
+        internal void BeginSidebarBinding()=>sidebarBindingDepth++;
+        internal void EndSidebarBinding(){if(sidebarBindingDepth>0)sidebarBindingDepth--;}
+        ThermostatRange SliderRange=>ThermostatRules.DisplayRange(material?.lowTemp??float.NaN,material?.highTemp??float.NaN);
+        void RefreshSelectedRange()
+        {
+            var screen=DetailsScreen.Instance;
+            if(screen==null||!ReferenceEquals(screen.target,gameObject))return;
+            refreshingSlider=true;try{screen.Refresh(gameObject);}finally{refreshingSlider=false;}
         }
         void SetState(ThermostatStep result)
         {
@@ -89,17 +107,17 @@ namespace Baiye.PressureFlow
         public string SliderTitleKey=>"STRINGS.BAIYEPRESSURE.TEMPERATURE.NAME";
         public string SliderUnits=>GameUtil.GetTemperatureUnitSuffix();
         public int SliderDecimalPlaces(int index)=>1;
-        public float GetSliderMin(int index)=>GameUtil.GetConvertedTemperature(ThermostatRules.MinimumTarget);
-        public float GetSliderMax(int index)=>GameUtil.GetConvertedTemperature(ThermostatRules.MaximumTarget);
+        public float GetSliderMin(int index)=>GameUtil.GetConvertedTemperature(SliderRange.Minimum);
+        public float GetSliderMax(int index)=>GameUtil.GetConvertedTemperature(SliderRange.Maximum);
         public float GetSliderValue(int index)=>GameUtil.GetConvertedTemperature(TargetKelvin);
-        public void SetSliderValue(float value,int index)=>SetTarget(GameUtil.GetTemperatureConvertedToKelvin(value));
+        public void SetSliderValue(float value,int index){if(!refreshingSlider&&sidebarBindingDepth==0)SetTarget(GameUtil.GetTemperatureConvertedToKelvin(value));}
         public string GetSliderTooltipKey(int index)=>"STRINGS.BAIYEPRESSURE.TEMPERATURE.TOOLTIP";
         string PortTemperature(int cell)
         {
             if(flow==null||!flow.HasConduit(cell))return PressureText.T("未连接","Disconnected");
             var contents=flow.GetContents(cell);return contents.mass>0?Format(contents.temperature):PressureText.T("无流体","Empty");
         }
-        public string GetSliderTooltip(int index)=>PressureText.T("目标出口：","Target outlet: ")+Format(TargetKelvin)+"\n"+PressureText.T("入口：","Inlet: ")+PortTemperature(input)+"\n"+PressureText.T("出口：","Outlet: ")+PortTemperature(output)+"\n"+detail+"\n"+PressureText.T("调温功率：","Conditioning power: ")+(Gas?PressureOptions.GasThermostatPower:PressureOptions.LiquidThermostatPower).ToString("0")+" W";
+        public string GetSliderTooltip(int index)=>PressureText.T("目标出口：","Target outlet: ")+Format(TargetKelvin)+"\n"+PressureText.T("入口：","Inlet: ")+PortTemperature(input)+"\n"+PressureText.T("出口：","Outlet: ")+PortTemperature(output)+"\n"+(material==null?PressureText.T("等待流体；当前显示常用范围：","Waiting for fluid; showing common range: "):PressureText.T("当前物质物态范围：","Current material phase range: "))+Format(SliderRange.Minimum)+" ~ "+Format(SliderRange.Maximum)+"\n"+detail+"\n"+PressureText.T("调温功率：","Conditioning power: ")+(Gas?PressureOptions.GasThermostatPower:PressureOptions.LiquidThermostatPower).ToString("0")+" W";
         protected override void OnCleanUp()
         {
             if(flow!=null){flow.onConduitsRebuilt-=RefreshPorts;if(updater!=null)flow.RemoveConduitUpdater(updater);}

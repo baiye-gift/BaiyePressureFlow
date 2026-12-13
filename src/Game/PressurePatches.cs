@@ -11,7 +11,7 @@ namespace Baiye.PressureFlow
     public static class PressurePatches
     {
         public static event System.Action<ConduitFlow> DirectionsSolved;
-        static void DirectionsPostfix(ConduitFlow __instance) => DirectionsSolved?.Invoke(__instance);
+        static void DirectionsPostfix(ConduitFlow __instance) {PressureVisualRefresh.Flush(__instance);DirectionsSolved?.Invoke(__instance);}
         static HarmonyMethod Hook(string name)=>new HarmonyMethod(typeof(PressurePatches),name);
         public static void Apply(Harmony harmony)
         {
@@ -20,16 +20,28 @@ namespace Baiye.PressureFlow
                 foreach(string n in new[]{"AddElement","IsConduitFull","UpdateConduit","OnDeserialized","FreezeConduitContents","MeltConduitContents"})
                     harmony.Patch(Require(typeof(ConduitFlow),n),transpiler:Hook(nameof(CapacityPatch)));
 
+                // Unity's Mono shares one native body between every reference-type instantiation of
+                // UtilityNetworkManager<NetworkType,ItemType>. Patching Update or RebuildNetworks on the
+                // closed <FlowUtilityNetwork,Vent> type therefore detours that shared body for the electrical,
+                // logic and solid managers too. The detoured body still constructs a FlowUtilityNetwork and
+                // calls FlowUtilityNetwork.AddItem on their items, so their networks lists fill with the wrong
+                // type and every later GetNetworks()/cast throws InvalidCastException. Only bodies whose IL
+                // never touches NetworkType/ItemType may be patched here.
                 harmony.Patch(Require(typeof(Manager),"SetConnections"),prefix:Hook(nameof(IntentPrefix)));
                 harmony.Patch(Require(typeof(Manager),"AddConnection"),prefix:Hook(nameof(AddPrefix)),postfix:Hook(nameof(LocalPostfix)));
                 harmony.Patch(Require(typeof(Manager),"Reconnect"),postfix:Hook(nameof(LocalPostfix)));
-                harmony.Patch(Require(typeof(Manager),"RebuildNetworks"),prefix:Hook(nameof(RebuildPrefix)));
                 harmony.Patch(Require(typeof(Manager),"GetConnections"),postfix:Hook(nameof(MaskPostfix)));
                 harmony.Patch(Require(typeof(Manager),"GetDisplayConnections"),postfix:Hook(nameof(DisplayPostfix)));
+                // Pre-rebuild sanitize: marking is O(1) and the shared generic ForceRebuildNetworks body
+                // only sets the dirty flag, so this stays safe for foreign managers. The actual scan is
+                // flushed once by the FlowUtilityNetwork constructor, before a rebuild assembles the graph.
+                harmony.Patch(Require(typeof(Manager),"ForceRebuildNetworks"),postfix:Hook(nameof(RebuildMark)));
+                harmony.Patch(RequireCtor(typeof(FlowUtilityNetwork)),prefix:Hook(nameof(FlushBeforeRebuild)));
                 harmony.Patch(Require(typeof(KAnimGraphTileVisualizer),"Refresh"),transpiler:Hook(nameof(VisualizerStoragePatch)));
             } catch(Exception e) {harmony.UnpatchAll(harmony.Id);throw new InvalidOperationException("Pressure Flow: unsupported conduit IL; all patches for this owner removed.",e);}
         }
         static MethodInfo Require(Type t,string n)=>AccessTools.Method(t,n)??throw new MissingMethodException(t.FullName,n);
+        static MethodBase RequireCtor(Type t)=>AccessTools.Constructor(t)??throw new MissingMethodException(t.FullName,".ctor");
         public static UtilityConnections StoredConnections(IUtilityNetworkMgr manager,int cell,bool physical)
         {
             var mask=manager.GetConnections(cell,physical);
@@ -60,15 +72,29 @@ namespace Baiye.PressureFlow
                 var locals=__originalMethod.GetMethodBody().LocalVariables;
                 if(locals.Count<=22||locals[1].LocalType!=typeof(int)||locals[13].LocalType!=typeof(int)||locals[2].LocalType!=typeof(ConduitFlow.GridNode)||locals[18].LocalType!=typeof(int)||locals[21].LocalType!=typeof(int))throw new InvalidOperationException("Unexpected UpdateConduit local layout");
                 int pos=codes.FindIndex(c=>Local(c,OpCodes.Stloc_S,21));
-                if(pos<1||codes[pos-1].opcode!=OpCodes.Conv_I4||codes.Count(c=>Local(c,OpCodes.Stloc_S,21))!=1)throw new InvalidOperationException("Unexpected germ remainder pattern");
+                if(pos<1||!GermConversion(codes[pos-1])||codes.Count(c=>Local(c,OpCodes.Stloc_S,21))!=1)throw new InvalidOperationException("Unexpected germ remainder pattern");
                 codes.InsertRange(pos,new[]{new CodeInstruction(OpCodes.Ldarg_0),new CodeInstruction(OpCodes.Ldloc_1),new CodeInstruction(OpCodes.Ldloc_S,(byte)13),new CodeInstruction(OpCodes.Ldloc_2),new CodeInstruction(OpCodes.Ldfld,AccessTools.Field(typeof(ConduitFlow.GridNode),"contents")),new CodeInstruction(OpCodes.Ldfld,AccessTools.Field(typeof(ConduitFlow.ConduitContents),"diseaseCount")),new CodeInstruction(OpCodes.Ldloc_S,(byte)18),new CodeInstruction(OpCodes.Call,AccessTools.Method(typeof(PressureRegistry),"RemainingGerms"))});
             }
             return codes;
         }
-        static void IntentPrefix(Manager __instance,int cell,bool is_physical_building,UtilityConnections connections) {if(is_physical_building)PressureRegistry.RecordPhysicalIntent(__instance,cell,connections,false);}
-        static void AddPrefix(Manager __instance,int cell,bool is_physical_building,ref UtilityConnections new_connection) {if(is_physical_building){PressureRegistry.RecordPhysicalIntent(__instance,cell,new_connection,true);new_connection=PressureRegistry.Filter(__instance,cell,new_connection);} }
+        static bool GermConversion(CodeInstruction instruction)
+        {
+            if(instruction.opcode==OpCodes.Conv_I4)return true;
+            // Moono replaces float conv.i4 with this call to preserve Mono's overflow semantics.
+            // Leave the conversion itself intact; only recognize its equivalent stack boundary.
+            if(instruction.opcode!=OpCodes.Call||!(instruction.operand is MethodInfo method))return false;
+            var parameters=method.GetParameters();
+            return method.IsStatic&&method.Name=="ToInt32"&&method.ReturnType==typeof(int)
+                &&method.DeclaringType?.FullName=="OniMoono.Host.MonoConversions"
+                &&method.DeclaringType.Assembly.GetName().Name=="OniMoono"
+                &&parameters.Length==1&&parameters[0].ParameterType==typeof(double);
+        }
+        static void IntentPrefix(Manager __instance,int cell,bool is_physical_building,UtilityConnections connections) {if(!is_physical_building)return;PressureRegistry.RecordPhysicalIntent(__instance,cell,connections,false);PressureRegistry.MarkPending(__instance);}
+        static void AddPrefix(Manager __instance,int cell,bool is_physical_building,ref UtilityConnections new_connection) {if(is_physical_building){PressureRegistry.RecordPhysicalIntent(__instance,cell,new_connection,true);new_connection=PressureRegistry.Filter(__instance,cell,new_connection);PressureRegistry.MarkPending(__instance);} }
         static void LocalPostfix(Manager __instance,int cell)=>PressureRegistry.NormalizeLocal(__instance,cell);
-        static void RebuildPrefix(Manager __instance)=>PressureRegistry.NormalizeAll(__instance);
+        // O(1) request marker; the scan runs once in FlushBeforeRebuild, so bulk topology changes stay linear.
+        static void RebuildMark(Manager __instance)=>PressureRegistry.MarkPending(__instance);
+        static void FlushBeforeRebuild()=>PressureRegistry.FlushPending();
         static void MaskPostfix(Manager __instance,int cell,bool is_physical_building,ref UtilityConnections __result)=>__result=is_physical_building?PressureRegistry.Filter(__instance,cell,__result):PressureRegistry.FilterVisual(__instance,cell,__result);
         static void DisplayPostfix(Manager __instance,int cell,ref UtilityConnections __result)=>__result=PressureRegistry.FilterVisual(__instance,cell,__result);
     }

@@ -7,3 +7,4 @@ __pycache__/
 *.log
 tests/**/bin/
 tests/**/obj/
+docs/superpowers/

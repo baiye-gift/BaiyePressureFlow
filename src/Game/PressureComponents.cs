@@ -20,6 +20,9 @@ namespace Baiye.PressureFlow
         protected override void OnSpawn()
         {
             base.OnSpawn();
+            // Old serialized markers must not authorize a direct HP/LP edge.
+            // PressureAdapter now owns the barrier and directional endpoints.
+            if(Kind==PressureKind.Adapter)return;
             building = GetComponent<Building>(); operational = GetComponent<Operational>();
             selectable = GetComponent<KSelectable>();
             flow = Conduit.GetFlowManager(Type);

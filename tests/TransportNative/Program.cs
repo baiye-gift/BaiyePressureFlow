@@ -9,7 +9,7 @@ using HarmonyLib;
 using Baiye.PressureFlow;
 using Manager = UtilityNetworkManager<FlowUtilityNetwork,Vent>;
 
-static class Program
+static partial class Program
 {
  static Game hostGame;
  static bool HostGame(ref Game __result){__result=hostGame;return false;}
@@ -41,7 +41,7 @@ static class Program
   benchmark=args.Contains("--benchmark");
   AppContext.SetData("MonoMod.DMDType", "cecil");
   AppDomain.CurrentDomain.AssemblyResolve += (_,e) => { var p=Path.Combine(@"D:\steam\steamapps\common\OxygenNotIncluded\OxygenNotIncluded_Data\Managed",new AssemblyName(e.Name).Name+".dll"); return File.Exists(p)?Assembly.LoadFrom(p):null; };
-  try { Run(); } catch(Exception e) {Console.WriteLine(e); Environment.ExitCode=1;}
+  try { if(args.Contains("--moono-pattern")) MoonoPatternTests(); else Run(); } catch(Exception e) {Console.WriteLine(e); Environment.ExitCode=1;}
  }
  static void Assert(bool b,string s) {if(!b)throw new Exception(s);}
  static void Eq(float expected,float actual,string s) => Assert(Math.Abs(expected-actual)<.0001f,s+" expected="+expected+" actual="+actual);
@@ -86,7 +86,24 @@ static class Program
    PressureRegistry.RegisterAdapter(ConduitType.Liquid,42,43);Assert((m.GetConnections(42,true)&UtilityConnections.Right)!=0,"adapter did not restore cleared edge");Rebuild(m);Assert(ReferenceEquals(m.GetNetworkForCell(42),m.GetNetworkForCell(44)),"adapter graph missing");
    PressureRegistry.UnregisterAdapter(ConduitType.Liquid,42,43);Rebuild(m);Assert(!ReferenceEquals(m.GetNetworkForCell(42),m.GetNetworkForCell(43)),"removed adapter still joins");
   });
-  Test("final graph boundary rejects foreign raw writer and preserves normal branch",()=>{var m=ManagerFixture(42,43,44);PressureRegistry.RegisterPipe(ConduitType.Liquid,42);var p=(UtilityNetworkGridNode[])Get(m,"physicalGrid");p[42].connections=UtilityConnections.Right;p[43].connections=UtilityConnections.Left|UtilityConnections.Right;p[44].connections=UtilityConnections.Left;Rebuild(m);Assert(!ReferenceEquals(m.GetNetworkForCell(42),m.GetNetworkForCell(43)),"raw mixed edge joined");Assert(ReferenceEquals(m.GetNetworkForCell(43),m.GetNetworkForCell(44)),"normal branch lost");});
+  Test("final graph boundary rejects foreign raw writer and preserves normal branch",()=>{var m=ManagerFixture(42,43,44);PressureRegistry.RegisterPipe(ConduitType.Liquid,42);var p=(UtilityNetworkGridNode[])Get(m,"physicalGrid");p[42].connections=UtilityConnections.Right;p[43].connections=UtilityConnections.Left|UtilityConnections.Right;p[44].connections=UtilityConnections.Left;m.ForceRebuildNetworks();Rebuild(m);Assert(!ReferenceEquals(m.GetNetworkForCell(42),m.GetNetworkForCell(43)),"raw mixed edge joined");Assert(ReferenceEquals(m.GetNetworkForCell(43),m.GetNetworkForCell(44)),"normal branch lost");});
+  Test("foreign utility managers keep their own network type and item contract",()=>{
+   var logicType=typeof(UtilityNetworkManager<LogicCircuitNetwork,LogicWire>);
+   var logic=(UtilityNetworkManager<LogicCircuitNetwork,LogicWire>)Activator.CreateInstance(logicType,BindingFlags.Public|BindingFlags.NonPublic|BindingFlags.Instance,null,new object[]{Grid.WidthInCells,Grid.HeightInCells,(int)ObjectLayer.LogicWire},null);
+   ((System.Collections.Generic.HashSet<int>)Get(logic,"physicalNodes")).Add(42);((IDictionary)Get(logic,"items"))[42]=new object();logic.ForceRebuildNetworks();
+   Call(logic,"Update");var networks=(IList)Get(logic,"networks");
+   Assert(networks.Count==1,"foreign rebuild produced no network");Assert(networks[0].GetType()==typeof(LogicCircuitNetwork),"foreign rebuild built a "+networks[0].GetType().Name);
+   Assert(Harmony.GetPatchInfo(AccessTools.Method(typeof(Manager),"RebuildNetworks"))==null,"shared generic rebuild hook installed");
+   Assert(Harmony.GetPatchInfo(AccessTools.Method(typeof(Manager),"Update"))==null,"shared generic update hook installed");
+   Assert(Harmony.GetPatchInfo(AccessTools.Method(typeof(Manager),"ForceRebuildNetworks")).Postfixes.Any(p=>p.PatchMethod==AccessTools.Method(typeof(PressurePatches),"RebuildMark")),"pre-rebuild sanitize hook missing");
+   Assert(Harmony.GetPatchInfo(AccessTools.Constructor(typeof(FlowUtilityNetwork))).Prefixes.Any(p=>p.PatchMethod==AccessTools.Method(typeof(PressurePatches),"FlushBeforeRebuild")),"pre-rebuild flush hook missing");
+  });
+  Test("repeated rebuild requests sanitize once per dirty window",()=>{
+   var m=ManagerFixture(42,43,44);PressureRegistry.RegisterPipe(ConduitType.Liquid,42);m.ForceRebuildNetworks();
+   int scans=0;System.Action<ConduitType,int> observer=(_,_)=>scans++;PressureRegistry.TopologyChanged+=observer;
+   try{for(int i=0;i<100;i++)m.ForceRebuildNetworks();}finally{PressureRegistry.TopologyChanged-=observer;}
+   Assert(scans==0,"repeated rebuild requests rescanned every cell");
+  });
   Test("registration order and reversed classes do not grant unintended edge",()=>{var m=ManagerFixture(42,43,62);PressureRegistry.RegisterAdapter(ConduitType.Liquid,42,43);PressureRegistry.RegisterPipe(ConduitType.Liquid,42);Assert(PressureRegistry.CanConnect(ConduitType.Liquid,42,43),"late pipe not authorized");Assert(!PressureRegistry.CanConnect(ConduitType.Liquid,42,62),"other adjacent cell authorized");PressureRegistry.UnregisterPipe(ConduitType.Liquid,42);PressureRegistry.RegisterPipe(ConduitType.Liquid,43);Assert(!PressureRegistry.CanConnect(ConduitType.Liquid,42,43),"reversed high/low accepted");Assert(!PressureRegistry.CanConnect(ConduitType.Liquid,39,40),"row wrap");PressureRegistry.RegisterPipe(ConduitType.Gas,62);Assert(!PressureRegistry.IsHigh(ConduitType.Liquid,62),"medium identity leaked");PressureRegistry.Clear();Assert(!PressureRegistry.IsHigh(ConduitType.Gas,62),"clear leaked old world");});
   Test("native solver determines both directions across each adapter orientation",()=>{
    foreach(var pair in new[]{new[]{42,43},new[]{43,42},new[]{42,62},new[]{62,42}})foreach(bool highSource in new[]{true,false}) {
@@ -194,6 +211,33 @@ static class Program
     Assert(m.GetConnections(42,true)==UtilityConnections.Up,"load reopened bypass");PressureRegistry.UnregisterBarrier(ConduitType.Liquid,42,43);Assert(((m.GetConnections(42,true)&UtilityConnections.Right)!=0)==!disconnect,"load lost intended removal behavior");
    }
   });
+  Test("pipe identity registration preserves native requested links across spawn and load orders",()=>{
+   foreach(bool reverse in new[]{false,true})foreach(int phase in new[]{0,1,2}) {
+    PressureRegistry.Clear();PressureDevices.Clear();var m=ManagerFixture(42,43);var f=Flow(42,43);
+    int a=reverse?43:42,b=reverse?42:43;var ab=reverse?UtilityConnections.Left:UtilityConnections.Right;var ba=reverse?UtilityConnections.Right:UtilityConnections.Left;
+    if(phase==0){m.SetConnections(ab,a,true);PressureRegistry.RegisterPipe(ConduitType.Liquid,a);m.SetConnections(ba,b,true);PressureRegistry.RegisterPipe(ConduitType.Liquid,b);}
+    else if(phase==1){m.SetConnections(ab,a,true);m.SetConnections(ba,b,true);PressureRegistry.RegisterPipe(ConduitType.Liquid,a);PressureRegistry.RegisterPipe(ConduitType.Liquid,b);}
+    else {PressureRegistry.RegisterPipe(ConduitType.Liquid,a);m.SetConnections(ab,a,true);PressureRegistry.RegisterPipe(ConduitType.Liquid,b);m.SetConnections(ba,b,true);}
+    Assert((m.GetConnections(a,true)&ab)!=0&& (m.GetConnections(b,true)&ba)!=0,"same-spec requested edge lost phase="+phase+" reverse="+reverse);
+    Solve(m,f,new[]{a},new[]{b},new[]{a,b},true);Assert(f.GetPermittedFlow(a)!=0,"spawn/load native direction missing");
+    f.SetContents(a,new ConduitFlow.ConduitContents(SimHashes.Water,200,300,255,0));Step(f,a);Eq(200,f.GetContents(b).mass,"spawn/load native delivery");
+   }
+  });
+  Test("suppressed spawn links survive save reload and never undo explicit disconnects",()=>{
+   foreach(bool disconnect in new[]{false,true})foreach(bool reverse in new[]{false,true}) {
+    PressureRegistry.Clear();var m=ManagerFixture(42,43);m.SetConnections(UtilityConnections.Right,42,true);m.SetConnections(UtilityConnections.Left,43,true);
+    PressureRegistry.RegisterPipe(ConduitType.Liquid,42);
+    Assert(m.GetConnections(42,true)==0&&m.GetConnections(43,true)==0,"mixed spawn classes connected");
+    if(disconnect){m.SetConnections(0,42,true);m.SetConnections(0,43,true);}
+    var a=PressurePatches.StoredConnections(m,42,true);var b=PressurePatches.StoredConnections(m,43,true);
+    Assert(((a&UtilityConnections.Right)!=0)==!disconnect,"saved pending physical intent lost");
+    PressureRegistry.Clear();m=ManagerFixture(42,43);m.SetConnections(a,42,true);m.SetConnections(b,43,true);
+    PressureRegistry.RegisterPipe(ConduitType.Liquid,reverse?43:42);PressureRegistry.RegisterPipe(ConduitType.Liquid,reverse?42:43);
+    Assert(((m.GetConnections(42,true)&UtilityConnections.Right)!=0)==!disconnect,"load restored disconnected edge or lost requested edge");
+    if(!disconnect){m.SetConnections(0,42,true);m.SetConnections(0,43,true);PressureRegistry.NormalizeLocal(m,42);Assert(m.GetConnections(42,true)==0&&m.GetConnections(43,true)==0,"consumed suppression reopened explicit edit");}
+   }
+  });
+  ValveSwitchTests();RonivanCompatibilityTests();ReloadVisualTests();DirectionalAdapterTests();
   Console.WriteLine($"RESULT {pass} passed; {fail} failed; real managed game assembly, no Unity/SimDLL execution"); if(fail>0)Environment.ExitCode=1;else if(benchmark)Benchmark();
  }
  static void Connect(ConduitFlow f,int a,int b) {

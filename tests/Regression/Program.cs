@@ -30,6 +30,11 @@ static class Program
         Test("thermostat fixed wattage permits zero and repairs invalid config",()=>{Equal(480,(float)Therm("ClampWatts",float.NaN,480f));Equal(0,(float)Therm("ClampWatts",-1f,240f));Equal(10000,(float)Therm("ClampWatts",12000f,240f));});
         Test("thermostat preserves state with one Kelvin boundary margin",()=>{if(!(bool)Therm("TargetAllowed",298.15f,273.15f,373.15f)||(bool)Therm("TargetAllowed",273.5f,273.15f,373.15f)||(bool)Therm("TargetAllowed",373f,273.15f,373.15f))throw new Exception("unsafe phase target accepted");});
         Test("thermostat detects heating cooling and target tolerance",()=>{if(!(bool)Therm("NeedsConditioning",280f,298.15f)||!(bool)Therm("NeedsConditioning",330f,298.15f)||(bool)Therm("NeedsConditioning",298.14f,298.15f))throw new Exception("conditioning decision wrong");});
+        Test("thermostat display range follows material phase instead of universal extreme endpoints",()=>{
+            var water=Therm("DisplayRange",273.15f,373.15f);Equal(274.15f,(float)water.GetType().GetField("Minimum").GetValue(water));Equal(372.15f,(float)water.GetType().GetField("Maximum").GetValue(water));
+            var cold=Therm("DisplayRange",14f,20f);Equal(15,(float)cold.GetType().GetField("Minimum").GetValue(cold));Equal(19,(float)cold.GetType().GetField("Maximum").GetValue(cold));
+            var empty=Therm("DisplayRange",float.NaN,float.NaN);Equal(223.15f,(float)empty.GetType().GetField("Minimum").GetValue(empty));Equal(473.15f,(float)empty.GetType().GetField("Maximum").GetValue(empty));
+        });
         Console.WriteLine($"TOTAL: {passed} passed, {failed} failed"); return failed == 0 ? 0 : 1;
     }
 }
