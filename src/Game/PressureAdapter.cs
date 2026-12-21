@@ -42,7 +42,13 @@ namespace Baiye.PressureFlow
             ReleasePorts();highToLow=value;state=(State)(-1);
             RefreshAnimation();RefreshPorts();
         }
-        void RefreshAnimation()=>anim?.Play(highToLow?"arrow_ltr":"arrow_rtl");
+        void RefreshAnimation()
+        {
+            // Only change the needle when the transfer state or direction changes.
+            bool blocked=state==State.Blocked || state==State.EndpointBusy;
+            if(highToLow) anim?.Play(state==State.Flowing?"arrow_ltr_flow":blocked?"arrow_ltr_blocked":"arrow_ltr");
+            else anim?.Play(state==State.Flowing?"arrow_rtl_flow":blocked?"arrow_rtl_blocked":"arrow_rtl");
+        }
         void ReleasePorts()
         {
             if(manager!=null){
@@ -85,7 +91,7 @@ namespace Baiye.PressureFlow
         string DirectionText=>highToLow?"HP → LP":"LP → HP";
         void SetState(State value)
         {
-            if(state==value)return;state=value;
+            if(state==value)return;state=value;RefreshAnimation();
             // Status strings and selectable updates occur only at state/direction changes.
             if(ReferenceEquals(selectable,null))return;
             detail=DirectionText+"\n"+StateText;

@@ -1,17 +1,33 @@
 <?xml version='1.0' encoding='utf-8'?>
 <spriter_data scml_version="1.0" generator="BaiyePressureFlow Original Art" generator_version="0.1.0">
   <folder id="0">
-    <file id="0" name="arm_west_0.png" width="64" height="135" pivot_x="0.5" pivot_y="0.5" />
-    <file id="1" name="arm_south_0.png" width="135" height="64" pivot_x="0.5" pivot_y="0.5" />
-    <file id="2" name="arm_east_0.png" width="64" height="135" pivot_x="0.5" pivot_y="0.5" />
-    <file id="3" name="arm_north_0.png" width="135" height="64" pivot_x="0.5" pivot_y="0.5" />
+    <file id="0" name="arm_west_0.png" width="64" height="144" pivot_x="0.5" pivot_y="0.5" />
+    <file id="1" name="arm_south_0.png" width="144" height="64" pivot_x="0.5" pivot_y="0.5" />
+    <file id="2" name="arm_east_0.png" width="64" height="144" pivot_x="0.5" pivot_y="0.5" />
+    <file id="3" name="arm_north_0.png" width="144" height="64" pivot_x="0.5" pivot_y="0.5" />
     <file id="4" name="core_cap_0.png" width="117" height="117" pivot_x="0.5" pivot_y="0.5" />
-    <file id="5" name="core_end_0.png" width="133" height="122" pivot_x="0.5" pivot_y="0.5" />
-    <file id="6" name="core_straight_0.png" width="145" height="121" pivot_x="0.5" pivot_y="0.5" />
-    <file id="7" name="core_elbow_0.png" width="133" height="133" pivot_x="0.5" pivot_y="0.5" />
-    <file id="8" name="core_tee_0.png" width="145" height="133" pivot_x="0.5" pivot_y="0.5" />
+    <file id="5" name="core_end_0.png" width="135" height="126" pivot_x="0.5" pivot_y="0.5" />
+    <file id="6" name="core_straight_0.png" width="145" height="125" pivot_x="0.5" pivot_y="0.5" />
+    <file id="7" name="core_elbow_0.png" width="135" height="135" pivot_x="0.5" pivot_y="0.5" />
+    <file id="8" name="core_tee_0.png" width="145" height="135" pivot_x="0.5" pivot_y="0.5" />
     <file id="9" name="core_cross_0.png" width="145" height="145" pivot_x="0.5" pivot_y="0.5" />
     <file id="10" name="ui_0.png" width="128" height="128" pivot_x="0.5" pivot_y="0.5" />
+    <file id="11" name="plannone_0.png" width="45" height="45" pivot_x="0.5" pivot_y="0.5" />
+    <file id="12" name="planl_0.png" width="76" height="56" pivot_x="0.5" pivot_y="0.5" />
+    <file id="13" name="planr_0.png" width="76" height="56" pivot_x="0.5" pivot_y="0.5" />
+    <file id="14" name="planlr_0.png" width="102" height="56" pivot_x="0.5" pivot_y="0.5" />
+    <file id="15" name="pland_0.png" width="56" height="76" pivot_x="0.5" pivot_y="0.5" />
+    <file id="16" name="planld_0.png" width="79" height="79" pivot_x="0.5" pivot_y="0.5" />
+    <file id="17" name="planrd_0.png" width="79" height="79" pivot_x="0.5" pivot_y="0.5" />
+    <file id="18" name="planlrd_0.png" width="102" height="79" pivot_x="0.5" pivot_y="0.5" />
+    <file id="19" name="planu_0.png" width="56" height="76" pivot_x="0.5" pivot_y="0.5" />
+    <file id="20" name="planlu_0.png" width="79" height="79" pivot_x="0.5" pivot_y="0.5" />
+    <file id="21" name="planru_0.png" width="79" height="79" pivot_x="0.5" pivot_y="0.5" />
+    <file id="22" name="planlru_0.png" width="102" height="79" pivot_x="0.5" pivot_y="0.5" />
+    <file id="23" name="planud_0.png" width="56" height="102" pivot_x="0.5" pivot_y="0.5" />
+    <file id="24" name="planlud_0.png" width="79" height="102" pivot_x="0.5" pivot_y="0.5" />
+    <file id="25" name="planrud_0.png" width="79" height="102" pivot_x="0.5" pivot_y="0.5" />
+    <file id="26" name="planlrud_0.png" width="102" height="102" pivot_x="0.5" pivot_y="0.5" />
   </folder>
   <entity id="0" name="baiye_pressure_gas_pipe">
     <animation id="0" name="mask_0" length="80" interval="80" looping="false">
@@ -44,9 +60,9 @@
           <object_ref id="0" timeline="0" key="0" z_index="0" />
         </key>
       </mainline>
-      <timeline id="0" name="core_cap">
+      <timeline id="0" name="plannone">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="4" x="0.195312" y="49.804688" scale_x="0.390625" scale_y="0.390625" angle="0" />
+          <object folder="0" file="11" x="0.195312" y="49.609375" scale_x="0.980903" scale_y="0.972222" />
         </key>
       </timeline>
     </animation>
@@ -59,12 +75,12 @@
       </mainline>
       <timeline id="0" name="arm_west">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-37.5" y="49.804688" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="core_end">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="5" x="-2.148438" y="50.0" scale_x="0.390625" scale_y="0.390625" angle="0" />
+          <object folder="0" file="5" x="-1.757812" y="50.0" scale_x="0.390625" scale_y="0.390625" angle="0" />
         </key>
       </timeline>
     </animation>
@@ -77,12 +93,12 @@
       </mainline>
       <timeline id="0" name="arm_west">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-37.5" y="49.804688" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="core_end">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="5" x="-2.148438" y="50.0" scale_x="0.390625" scale_y="0.390625" angle="0" />
+          <object folder="0" file="5" x="-1.757812" y="50.0" scale_x="0.390625" scale_y="0.390625" angle="0" />
         </key>
       </timeline>
     </animation>
@@ -90,17 +106,11 @@
       <mainline>
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
-          <object_ref id="1" timeline="1" key="0" z_index="1" />
         </key>
       </mainline>
-      <timeline id="0" name="arm_west">
+      <timeline id="0" name="planl">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-37.5" y="49.804688" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="1" name="core_end">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="5" x="-2.148438" y="50.0" scale_x="0.390625" scale_y="0.390625" angle="0" />
+          <object folder="0" file="12" x="-13.085938" y="49.804688" scale_x="0.971423" scale_y="0.969587" />
         </key>
       </timeline>
     </animation>
@@ -113,12 +123,12 @@
       </mainline>
       <timeline id="0" name="arm_east">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="37.5" y="50.195312" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="core_end">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="5" x="2.148438" y="50.0" scale_x="0.390625" scale_y="0.390625" angle="180" />
+          <object folder="0" file="5" x="1.757812" y="50.0" scale_x="0.390625" scale_y="0.390625" angle="180" />
         </key>
       </timeline>
     </animation>
@@ -131,12 +141,12 @@
       </mainline>
       <timeline id="0" name="arm_east">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="37.5" y="50.195312" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="core_end">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="5" x="2.148438" y="50.0" scale_x="0.390625" scale_y="0.390625" angle="180" />
+          <object folder="0" file="5" x="1.757812" y="50.0" scale_x="0.390625" scale_y="0.390625" angle="180" />
         </key>
       </timeline>
     </animation>
@@ -144,17 +154,11 @@
       <mainline>
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
-          <object_ref id="1" timeline="1" key="0" z_index="1" />
         </key>
       </mainline>
-      <timeline id="0" name="arm_east">
+      <timeline id="0" name="planr">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="37.5" y="50.195312" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="1" name="core_end">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="5" x="2.148438" y="50.0" scale_x="0.390625" scale_y="0.390625" angle="180" />
+          <object folder="0" file="13" x="13.085938" y="50.195312" scale_x="0.971423" scale_y="0.969587" />
         </key>
       </timeline>
     </animation>
@@ -168,12 +172,12 @@
       </mainline>
       <timeline id="0" name="arm_west">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-37.5" y="49.804688" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="arm_east">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="37.5" y="50.195312" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="2" name="core_straight">
@@ -192,12 +196,12 @@
       </mainline>
       <timeline id="0" name="arm_west">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-37.5" y="49.804688" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="arm_east">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="37.5" y="50.195312" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="2" name="core_straight">
@@ -210,23 +214,11 @@
       <mainline>
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
-          <object_ref id="1" timeline="1" key="0" z_index="1" />
-          <object_ref id="2" timeline="2" key="0" z_index="2" />
         </key>
       </mainline>
-      <timeline id="0" name="arm_west">
+      <timeline id="0" name="planlr">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-37.5" y="49.804688" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="1" name="arm_east">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="37.5" y="50.195312" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="2" name="core_straight">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="6" x="0.195312" y="49.804688" scale_x="0.390625" scale_y="0.390625" angle="0" />
+          <object folder="0" file="14" x="0.0" y="50.0" scale_x="0.980392" scale_y="0.976562" />
         </key>
       </timeline>
     </animation>
@@ -239,12 +231,12 @@
       </mainline>
       <timeline id="0" name="arm_south">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.195312" y="12.5" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="0.0" y="12.5" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="core_end">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="5" x="-0.0" y="47.851562" scale_x="0.390625" scale_y="0.390625" angle="90" />
+          <object folder="0" file="5" x="-0.0" y="48.242188" scale_x="0.390625" scale_y="0.390625" angle="90" />
         </key>
       </timeline>
     </animation>
@@ -257,12 +249,12 @@
       </mainline>
       <timeline id="0" name="arm_south">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.195312" y="12.5" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="0.0" y="12.5" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="core_end">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="5" x="-0.0" y="47.851562" scale_x="0.390625" scale_y="0.390625" angle="90" />
+          <object folder="0" file="5" x="-0.0" y="48.242188" scale_x="0.390625" scale_y="0.390625" angle="90" />
         </key>
       </timeline>
     </animation>
@@ -270,17 +262,11 @@
       <mainline>
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
-          <object_ref id="1" timeline="1" key="0" z_index="1" />
         </key>
       </mainline>
-      <timeline id="0" name="arm_south">
+      <timeline id="0" name="pland">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.195312" y="12.5" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="1" name="core_end">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="5" x="-0.0" y="47.851562" scale_x="0.390625" scale_y="0.390625" angle="90" />
+          <object folder="0" file="15" x="0.195312" y="36.914062" scale_x="0.969587" scale_y="0.971423" />
         </key>
       </timeline>
     </animation>
@@ -294,17 +280,17 @@
       </mainline>
       <timeline id="0" name="arm_west">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-37.5" y="49.804688" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="arm_south">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.195312" y="12.5" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="0.0" y="12.5" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="2" name="core_elbow">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="7" x="-2.148438" y="47.851562" scale_x="0.390625" scale_y="0.390625" angle="90" />
+          <object folder="0" file="7" x="-1.757812" y="48.242188" scale_x="0.390625" scale_y="0.390625" angle="90" />
         </key>
       </timeline>
     </animation>
@@ -318,17 +304,17 @@
       </mainline>
       <timeline id="0" name="arm_west">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-37.5" y="49.804688" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="arm_south">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.195312" y="12.5" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="0.0" y="12.5" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="2" name="core_elbow">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="7" x="-2.148438" y="47.851562" scale_x="0.390625" scale_y="0.390625" angle="90" />
+          <object folder="0" file="7" x="-1.757812" y="48.242188" scale_x="0.390625" scale_y="0.390625" angle="90" />
         </key>
       </timeline>
     </animation>
@@ -336,23 +322,11 @@
       <mainline>
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
-          <object_ref id="1" timeline="1" key="0" z_index="1" />
-          <object_ref id="2" timeline="2" key="0" z_index="2" />
         </key>
       </mainline>
-      <timeline id="0" name="arm_west">
+      <timeline id="0" name="planld">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-37.5" y="49.804688" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="1" name="arm_south">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.195312" y="12.5" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="2" name="core_elbow">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="7" x="-2.148438" y="47.851562" scale_x="0.390625" scale_y="0.390625" angle="90" />
+          <object folder="0" file="16" x="-11.328125" y="38.476562" scale_x="0.979035" scale_y="0.97409" />
         </key>
       </timeline>
     </animation>
@@ -366,17 +340,17 @@
       </mainline>
       <timeline id="0" name="arm_east">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="37.5" y="50.195312" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="arm_south">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.195312" y="12.5" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="0.0" y="12.5" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="2" name="core_elbow">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="7" x="2.148437" y="47.851562" scale_x="0.390625" scale_y="0.390625" angle="180" />
+          <object folder="0" file="7" x="1.757812" y="48.242188" scale_x="0.390625" scale_y="0.390625" angle="180" />
         </key>
       </timeline>
     </animation>
@@ -390,17 +364,17 @@
       </mainline>
       <timeline id="0" name="arm_east">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="37.5" y="50.195312" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="arm_south">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.195312" y="12.5" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="0.0" y="12.5" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="2" name="core_elbow">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="7" x="2.148437" y="47.851562" scale_x="0.390625" scale_y="0.390625" angle="180" />
+          <object folder="0" file="7" x="1.757812" y="48.242188" scale_x="0.390625" scale_y="0.390625" angle="180" />
         </key>
       </timeline>
     </animation>
@@ -408,23 +382,11 @@
       <mainline>
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
-          <object_ref id="1" timeline="1" key="0" z_index="1" />
-          <object_ref id="2" timeline="2" key="0" z_index="2" />
         </key>
       </mainline>
-      <timeline id="0" name="arm_east">
+      <timeline id="0" name="planrd">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="37.5" y="50.195312" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="1" name="arm_south">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.195312" y="12.5" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="2" name="core_elbow">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="7" x="2.148437" y="47.851562" scale_x="0.390625" scale_y="0.390625" angle="180" />
+          <object folder="0" file="17" x="11.523438" y="38.671875" scale_x="0.97409" scale_y="0.979035" />
         </key>
       </timeline>
     </animation>
@@ -439,22 +401,22 @@
       </mainline>
       <timeline id="0" name="arm_west">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-37.5" y="49.804688" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="arm_east">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="37.5" y="50.195312" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="2" name="arm_south">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.195312" y="12.5" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="0.0" y="12.5" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="3" name="core_tee">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="8" x="-0.195313" y="47.851562" scale_x="0.390625" scale_y="0.390625" angle="180" />
+          <object folder="0" file="8" x="-0.195313" y="48.242188" scale_x="0.390625" scale_y="0.390625" angle="180" />
         </key>
       </timeline>
     </animation>
@@ -469,22 +431,22 @@
       </mainline>
       <timeline id="0" name="arm_west">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-37.5" y="49.804688" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="arm_east">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="37.5" y="50.195312" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="2" name="arm_south">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.195312" y="12.5" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="0.0" y="12.5" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="3" name="core_tee">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="8" x="-0.195313" y="47.851562" scale_x="0.390625" scale_y="0.390625" angle="180" />
+          <object folder="0" file="8" x="-0.195313" y="48.242188" scale_x="0.390625" scale_y="0.390625" angle="180" />
         </key>
       </timeline>
     </animation>
@@ -492,29 +454,11 @@
       <mainline>
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
-          <object_ref id="1" timeline="1" key="0" z_index="1" />
-          <object_ref id="2" timeline="2" key="0" z_index="2" />
-          <object_ref id="3" timeline="3" key="0" z_index="3" />
         </key>
       </mainline>
-      <timeline id="0" name="arm_west">
+      <timeline id="0" name="planlrd">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-37.5" y="49.804688" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="1" name="arm_east">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="37.5" y="50.195312" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="2" name="arm_south">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.195312" y="12.5" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="3" name="core_tee">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="8" x="-0.195313" y="47.851562" scale_x="0.390625" scale_y="0.390625" angle="180" />
+          <object folder="0" file="18" x="0.0" y="38.671875" scale_x="0.980392" scale_y="0.979035" />
         </key>
       </timeline>
     </animation>
@@ -527,12 +471,12 @@
       </mainline>
       <timeline id="0" name="arm_north">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="3" x="-0.195312" y="87.5" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="3" x="0.0" y="87.5" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="core_end">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="5" x="0.0" y="52.148438" scale_x="0.390625" scale_y="0.390625" angle="270" />
+          <object folder="0" file="5" x="0.0" y="51.757812" scale_x="0.390625" scale_y="0.390625" angle="270" />
         </key>
       </timeline>
     </animation>
@@ -545,12 +489,12 @@
       </mainline>
       <timeline id="0" name="arm_north">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="3" x="-0.195312" y="87.5" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="3" x="0.0" y="87.5" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="core_end">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="5" x="0.0" y="52.148438" scale_x="0.390625" scale_y="0.390625" angle="270" />
+          <object folder="0" file="5" x="0.0" y="51.757812" scale_x="0.390625" scale_y="0.390625" angle="270" />
         </key>
       </timeline>
     </animation>
@@ -558,17 +502,11 @@
       <mainline>
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
-          <object_ref id="1" timeline="1" key="0" z_index="1" />
         </key>
       </mainline>
-      <timeline id="0" name="arm_north">
+      <timeline id="0" name="planu">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="3" x="-0.195312" y="87.5" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="1" name="core_end">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="5" x="0.0" y="52.148438" scale_x="0.390625" scale_y="0.390625" angle="270" />
+          <object folder="0" file="19" x="-0.195312" y="63.085938" scale_x="0.969587" scale_y="0.971423" />
         </key>
       </timeline>
     </animation>
@@ -582,17 +520,17 @@
       </mainline>
       <timeline id="0" name="arm_west">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-37.5" y="49.804688" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="arm_north">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="3" x="-0.195312" y="87.5" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="3" x="0.0" y="87.5" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="2" name="core_elbow">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="7" x="-2.148438" y="52.148438" scale_x="0.390625" scale_y="0.390625" angle="0" />
+          <object folder="0" file="7" x="-1.757812" y="51.757812" scale_x="0.390625" scale_y="0.390625" angle="0" />
         </key>
       </timeline>
     </animation>
@@ -606,17 +544,17 @@
       </mainline>
       <timeline id="0" name="arm_west">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-37.5" y="49.804688" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="arm_north">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="3" x="-0.195312" y="87.5" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="3" x="0.0" y="87.5" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="2" name="core_elbow">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="7" x="-2.148438" y="52.148438" scale_x="0.390625" scale_y="0.390625" angle="0" />
+          <object folder="0" file="7" x="-1.757812" y="51.757812" scale_x="0.390625" scale_y="0.390625" angle="0" />
         </key>
       </timeline>
     </animation>
@@ -624,23 +562,11 @@
       <mainline>
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
-          <object_ref id="1" timeline="1" key="0" z_index="1" />
-          <object_ref id="2" timeline="2" key="0" z_index="2" />
         </key>
       </mainline>
-      <timeline id="0" name="arm_west">
+      <timeline id="0" name="planlu">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-37.5" y="49.804688" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="1" name="arm_north">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="3" x="-0.195312" y="87.5" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="2" name="core_elbow">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="7" x="-2.148438" y="52.148438" scale_x="0.390625" scale_y="0.390625" angle="0" />
+          <object folder="0" file="20" x="-11.523438" y="61.328125" scale_x="0.97409" scale_y="0.979035" />
         </key>
       </timeline>
     </animation>
@@ -654,17 +580,17 @@
       </mainline>
       <timeline id="0" name="arm_east">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="37.5" y="50.195312" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="arm_north">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="3" x="-0.195312" y="87.5" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="3" x="0.0" y="87.5" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="2" name="core_elbow">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="7" x="2.148438" y="52.148438" scale_x="0.390625" scale_y="0.390625" angle="270" />
+          <object folder="0" file="7" x="1.757813" y="51.757812" scale_x="0.390625" scale_y="0.390625" angle="270" />
         </key>
       </timeline>
     </animation>
@@ -678,17 +604,17 @@
       </mainline>
       <timeline id="0" name="arm_east">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="37.5" y="50.195312" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="arm_north">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="3" x="-0.195312" y="87.5" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="3" x="0.0" y="87.5" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="2" name="core_elbow">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="7" x="2.148438" y="52.148438" scale_x="0.390625" scale_y="0.390625" angle="270" />
+          <object folder="0" file="7" x="1.757813" y="51.757812" scale_x="0.390625" scale_y="0.390625" angle="270" />
         </key>
       </timeline>
     </animation>
@@ -696,23 +622,11 @@
       <mainline>
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
-          <object_ref id="1" timeline="1" key="0" z_index="1" />
-          <object_ref id="2" timeline="2" key="0" z_index="2" />
         </key>
       </mainline>
-      <timeline id="0" name="arm_east">
+      <timeline id="0" name="planru">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="37.5" y="50.195312" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="1" name="arm_north">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="3" x="-0.195312" y="87.5" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="2" name="core_elbow">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="7" x="2.148438" y="52.148438" scale_x="0.390625" scale_y="0.390625" angle="270" />
+          <object folder="0" file="21" x="11.328125" y="61.523438" scale_x="0.979035" scale_y="0.97409" />
         </key>
       </timeline>
     </animation>
@@ -727,22 +641,22 @@
       </mainline>
       <timeline id="0" name="arm_west">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-37.5" y="49.804688" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="arm_east">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="37.5" y="50.195312" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="2" name="arm_north">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="3" x="-0.195312" y="87.5" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="3" x="0.0" y="87.5" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="3" name="core_tee">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="8" x="0.195312" y="52.148438" scale_x="0.390625" scale_y="0.390625" angle="0" />
+          <object folder="0" file="8" x="0.195312" y="51.757812" scale_x="0.390625" scale_y="0.390625" angle="0" />
         </key>
       </timeline>
     </animation>
@@ -757,22 +671,22 @@
       </mainline>
       <timeline id="0" name="arm_west">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-37.5" y="49.804688" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="arm_east">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="37.5" y="50.195312" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="2" name="arm_north">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="3" x="-0.195312" y="87.5" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="3" x="0.0" y="87.5" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="3" name="core_tee">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="8" x="0.195312" y="52.148438" scale_x="0.390625" scale_y="0.390625" angle="0" />
+          <object folder="0" file="8" x="0.195312" y="51.757812" scale_x="0.390625" scale_y="0.390625" angle="0" />
         </key>
       </timeline>
     </animation>
@@ -780,29 +694,11 @@
       <mainline>
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
-          <object_ref id="1" timeline="1" key="0" z_index="1" />
-          <object_ref id="2" timeline="2" key="0" z_index="2" />
-          <object_ref id="3" timeline="3" key="0" z_index="3" />
         </key>
       </mainline>
-      <timeline id="0" name="arm_west">
+      <timeline id="0" name="planlru">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-37.5" y="49.804688" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="1" name="arm_east">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="37.5" y="50.195312" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="2" name="arm_north">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="3" x="-0.195312" y="87.5" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="3" name="core_tee">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="8" x="0.195312" y="52.148438" scale_x="0.390625" scale_y="0.390625" angle="0" />
+          <object folder="0" file="22" x="0.0" y="61.328125" scale_x="0.980392" scale_y="0.979035" />
         </key>
       </timeline>
     </animation>
@@ -816,12 +712,12 @@
       </mainline>
       <timeline id="0" name="arm_south">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.195312" y="12.5" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="0.0" y="12.5" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="arm_north">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="3" x="-0.195312" y="87.5" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="3" x="0.0" y="87.5" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="2" name="core_straight">
@@ -840,12 +736,12 @@
       </mainline>
       <timeline id="0" name="arm_south">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.195312" y="12.5" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="0.0" y="12.5" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="arm_north">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="3" x="-0.195312" y="87.5" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="3" x="0.0" y="87.5" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="2" name="core_straight">
@@ -858,23 +754,11 @@
       <mainline>
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
-          <object_ref id="1" timeline="1" key="0" z_index="1" />
-          <object_ref id="2" timeline="2" key="0" z_index="2" />
         </key>
       </mainline>
-      <timeline id="0" name="arm_south">
+      <timeline id="0" name="planud">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.195312" y="12.5" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="1" name="arm_north">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="3" x="-0.195312" y="87.5" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="2" name="core_straight">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="6" x="0.195312" y="50.195312" scale_x="0.390625" scale_y="0.390625" angle="90" />
+          <object folder="0" file="23" x="0.0" y="50.0" scale_x="0.976562" scale_y="0.980392" />
         </key>
       </timeline>
     </animation>
@@ -889,22 +773,22 @@
       </mainline>
       <timeline id="0" name="arm_west">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-37.5" y="49.804688" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="arm_south">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.195312" y="12.5" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="0.0" y="12.5" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="2" name="arm_north">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="3" x="-0.195312" y="87.5" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="3" x="0.0" y="87.5" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="3" name="core_tee">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="8" x="-2.148438" y="50.195312" scale_x="0.390625" scale_y="0.390625" angle="90" />
+          <object folder="0" file="8" x="-1.757812" y="50.195312" scale_x="0.390625" scale_y="0.390625" angle="90" />
         </key>
       </timeline>
     </animation>
@@ -919,22 +803,22 @@
       </mainline>
       <timeline id="0" name="arm_west">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-37.5" y="49.804688" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="arm_south">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.195312" y="12.5" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="0.0" y="12.5" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="2" name="arm_north">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="3" x="-0.195312" y="87.5" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="3" x="0.0" y="87.5" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="3" name="core_tee">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="8" x="-2.148438" y="50.195312" scale_x="0.390625" scale_y="0.390625" angle="90" />
+          <object folder="0" file="8" x="-1.757812" y="50.195312" scale_x="0.390625" scale_y="0.390625" angle="90" />
         </key>
       </timeline>
     </animation>
@@ -942,29 +826,11 @@
       <mainline>
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
-          <object_ref id="1" timeline="1" key="0" z_index="1" />
-          <object_ref id="2" timeline="2" key="0" z_index="2" />
-          <object_ref id="3" timeline="3" key="0" z_index="3" />
         </key>
       </mainline>
-      <timeline id="0" name="arm_west">
+      <timeline id="0" name="planlud">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-37.5" y="49.804688" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="1" name="arm_south">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.195312" y="12.5" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="2" name="arm_north">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="3" x="-0.195312" y="87.5" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="3" name="core_tee">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="8" x="-2.148438" y="50.195312" scale_x="0.390625" scale_y="0.390625" angle="90" />
+          <object folder="0" file="24" x="-11.328125" y="50.0" scale_x="0.979035" scale_y="0.980392" />
         </key>
       </timeline>
     </animation>
@@ -979,22 +845,22 @@
       </mainline>
       <timeline id="0" name="arm_east">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="37.5" y="50.195312" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="arm_south">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.195312" y="12.5" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="0.0" y="12.5" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="2" name="arm_north">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="3" x="-0.195312" y="87.5" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="3" x="0.0" y="87.5" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="3" name="core_tee">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="8" x="2.148438" y="49.804688" scale_x="0.390625" scale_y="0.390625" angle="270" />
+          <object folder="0" file="8" x="1.757812" y="49.804688" scale_x="0.390625" scale_y="0.390625" angle="270" />
         </key>
       </timeline>
     </animation>
@@ -1009,22 +875,22 @@
       </mainline>
       <timeline id="0" name="arm_east">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="37.5" y="50.195312" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="arm_south">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.195312" y="12.5" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="0.0" y="12.5" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="2" name="arm_north">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="3" x="-0.195312" y="87.5" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="3" x="0.0" y="87.5" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="3" name="core_tee">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="8" x="2.148438" y="49.804688" scale_x="0.390625" scale_y="0.390625" angle="270" />
+          <object folder="0" file="8" x="1.757812" y="49.804688" scale_x="0.390625" scale_y="0.390625" angle="270" />
         </key>
       </timeline>
     </animation>
@@ -1032,29 +898,11 @@
       <mainline>
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
-          <object_ref id="1" timeline="1" key="0" z_index="1" />
-          <object_ref id="2" timeline="2" key="0" z_index="2" />
-          <object_ref id="3" timeline="3" key="0" z_index="3" />
         </key>
       </mainline>
-      <timeline id="0" name="arm_east">
+      <timeline id="0" name="planrud">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="37.5" y="50.195312" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="1" name="arm_south">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.195312" y="12.5" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="2" name="arm_north">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="3" x="-0.195312" y="87.5" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="3" name="core_tee">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="8" x="2.148438" y="49.804688" scale_x="0.390625" scale_y="0.390625" angle="270" />
+          <object folder="0" file="25" x="11.328125" y="50.0" scale_x="0.979035" scale_y="0.980392" />
         </key>
       </timeline>
     </animation>
@@ -1070,22 +918,22 @@
       </mainline>
       <timeline id="0" name="arm_west">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-37.5" y="49.804688" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="arm_east">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="37.5" y="50.195312" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="2" name="arm_south">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.195312" y="12.5" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="0.0" y="12.5" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="3" name="arm_north">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="3" x="-0.195312" y="87.5" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="3" x="0.0" y="87.5" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="4" name="core_cross">
@@ -1106,22 +954,22 @@
       </mainline>
       <timeline id="0" name="arm_west">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-37.5" y="49.804688" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="arm_east">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="37.5" y="50.195312" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="2" name="arm_south">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.195312" y="12.5" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="0.0" y="12.5" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="3" name="arm_north">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="3" x="-0.195312" y="87.5" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="3" x="0.0" y="87.5" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="4" name="core_cross">
@@ -1134,35 +982,11 @@
       <mainline>
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
-          <object_ref id="1" timeline="1" key="0" z_index="1" />
-          <object_ref id="2" timeline="2" key="0" z_index="2" />
-          <object_ref id="3" timeline="3" key="0" z_index="3" />
-          <object_ref id="4" timeline="4" key="0" z_index="4" />
         </key>
       </mainline>
-      <timeline id="0" name="arm_west">
+      <timeline id="0" name="planlrud">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-37.5" y="49.804688" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="1" name="arm_east">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="37.5" y="50.195312" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="2" name="arm_south">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.195312" y="12.5" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="3" name="arm_north">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="3" x="-0.195312" y="87.5" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="4" name="core_cross">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="9" x="0.195312" y="49.804688" scale_x="0.390625" scale_y="0.390625" angle="0" />
+          <object folder="0" file="26" x="0.0" y="50.0" scale_x="0.980392" scale_y="0.980392" />
         </key>
       </timeline>
     </animation>
@@ -1170,23 +994,11 @@
       <mainline>
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
-          <object_ref id="1" timeline="1" key="0" z_index="1" />
-          <object_ref id="2" timeline="2" key="0" z_index="2" />
         </key>
       </mainline>
-      <timeline id="0" name="arm_west">
+      <timeline id="0" name="plannone">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-37.5" y="49.804688" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="1" name="arm_east">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="37.5" y="50.195312" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="2" name="core_straight">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="6" x="0.195312" y="49.804688" scale_x="0.390625" scale_y="0.390625" angle="0" />
+          <object folder="0" file="11" x="0.195312" y="49.609375" scale_x="0.980903" scale_y="0.972222" />
         </key>
       </timeline>
     </animation>
@@ -1200,12 +1012,12 @@
       </mainline>
       <timeline id="0" name="arm_west">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-37.5" y="49.804688" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="arm_east">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="37.5" y="50.195312" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="2" name="core_straight">
@@ -1224,12 +1036,12 @@
       </mainline>
       <timeline id="0" name="arm_west">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-37.5" y="49.804688" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="arm_east">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="37.5" y="50.195312" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="2" name="core_straight">
@@ -1248,12 +1060,12 @@
       </mainline>
       <timeline id="0" name="arm_west">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-37.5" y="49.804688" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="1" name="arm_east">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="37.5" y="50.195312" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="37.5" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
       <timeline id="2" name="core_straight">

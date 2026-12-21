@@ -31,7 +31,7 @@ namespace Baiye.PressureFlow
             var layer=type==ConduitType.Gas?ObjectLayer.GasConduitTile:ObjectLayer.LiquidConduitTile;
             try {
                 foreach(int cell in batch)if((uint)cell<(uint)Grid.CellCount)
-                    TileVisualizer.RefreshCell(cell,layer,ObjectLayer.NumLayers);
+                    TileVisualizer.RefreshCell(cell,layer,type==ConduitType.Gas?ObjectLayer.ReplacementGasConduit:ObjectLayer.ReplacementLiquidConduit);
             }finally{batch.Clear();}
         }
         internal static void Clear(ConduitType type)

@@ -11,6 +11,7 @@ namespace Baiye.PressureFlow
         static readonly CellOffset[] Neighbors={new CellOffset(-1,0),new CellOffset(1,0),new CellOffset(0,-1),new CellOffset(0,1)};
         ConduitType Type=>Gas?ConduitType.Gas:ConduitType.Liquid;
         ObjectLayer Layer=>Gas?ObjectLayer.GasConduitTile:ObjectLayer.LiquidConduitTile;
+        ObjectLayer Replacement=>Gas?ObjectLayer.ReplacementGasConduit:ObjectLayer.ReplacementLiquidConduit;
         protected override void OnSpawn(){base.OnSpawn();Sync(false);}
         public void Sync(bool refresh=true)
         {
@@ -24,9 +25,9 @@ namespace Baiye.PressureFlow
         void RefreshArea(int center)
         {
             if(!Grid.IsValidCell(center))return;
-            TileVisualizer.RefreshCell(center,Layer,ObjectLayer.NumLayers);
+            TileVisualizer.RefreshCell(center,Layer,Replacement);
             foreach(var offset in Neighbors){
-                int neighbor=Grid.OffsetCell(center,offset);if(Grid.IsValidCell(neighbor))TileVisualizer.RefreshCell(neighbor,Layer,ObjectLayer.NumLayers);
+                int neighbor=Grid.OffsetCell(center,offset);if(Grid.IsValidCell(neighbor))TileVisualizer.RefreshCell(neighbor,Layer,Replacement);
             }
         }
         protected override void OnCleanUp(){int old=cell;cell=-1;PressureRegistry.UnregisterPreview(Type,old);refreshing=true;RefreshArea(old);base.OnCleanUp();}

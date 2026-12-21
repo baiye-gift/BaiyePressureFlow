@@ -8,5 +8,10 @@
  <Reference Include="0Harmony"><HintPath>$(GameManaged)/0Harmony.dll</HintPath><Private>false</Private></Reference>
  <Reference Include="UnityEngine.CoreModule"><HintPath>$(GameManaged)/UnityEngine.CoreModule.dll</HintPath><Private>false</Private></Reference>
  </ItemGroup>
+ <!-- Keep Harmony's simulated pipe-presence check active after JIT warm-up,
+      including direct dotnet run and benchmark invocations. Test host only. -->
+ <PropertyGroup>
+   <TieredCompilation>false</TieredCompilation>
+ </PropertyGroup>
 </Project>
 

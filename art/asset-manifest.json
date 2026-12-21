@@ -9,7 +9,7 @@
       512,
       512
     ],
-    "sprites": 3,
+    "sprites": 6,
     "clips": [
       "place",
       "off",
@@ -22,7 +22,7 @@
       "working",
       "on_loop"
     ],
-    "sha256": "35c946ba033296836a3891615c84f7023cc9cd4e3a6db0e6234c38b81f576671"
+    "sha256": "a49ed0f8fd5959f0234ba5f567e242341288ff5c623eba7a8855b1c81bca4d5e"
   },
   {
     "asset": "baiye_pressure_liquid_pipe",
@@ -32,9 +32,9 @@
     ],
     "atlas": [
       512,
-      256
+      512
     ],
-    "sprites": 11,
+    "sprites": 27,
     "clips": [
       "mask_0",
       "None",
@@ -90,7 +90,7 @@
       "idle",
       "ui"
     ],
-    "sha256": "c1300f8fc41fe109d0da6ce7910348c29ef6d20ebcf5867ea08c86f6b6779892"
+    "sha256": "761fdb684c195f90eee5771eb03ef15c0fe14436a72cbef35219dda0932e5c97"
   },
   {
     "asset": "baiye_pressure_liquid_bridge",
@@ -99,10 +99,10 @@
       1
     ],
     "atlas": [
-      1024,
-      512
+      512,
+      256
     ],
-    "sprites": 2,
+    "sprites": 3,
     "clips": [
       "place",
       "off",
@@ -113,7 +113,7 @@
       "working_loop",
       "working_pst"
     ],
-    "sha256": "74daafa7073050b940c860195b699c9e4c5f5a278ab4af2575c1908df532de15"
+    "sha256": "542dc7e2a88e401e50eaee9649d54ff62954692112977ee5e66e030e73935f0f"
   },
   {
     "asset": "baiye_pressure_liquid_valve",
@@ -125,7 +125,7 @@
       512,
       256
     ],
-    "sprites": 4,
+    "sprites": 6,
     "clips": [
       "place",
       "off",
@@ -145,7 +145,7 @@
       "off_pst",
       "on_flow"
     ],
-    "sha256": "a9aff65bf33d6c0d2c4cb06ba22a7104208039d5e78f0a64d56e07d26f5a0056"
+    "sha256": "c924c3b4f33b87928f54b8015df58a6666b4e36c9530a2353ae538eb3317eab3"
   },
   {
     "asset": "baiye_pressure_liquid_shutoff",
@@ -157,7 +157,7 @@
       512,
       256
     ],
-    "sprites": 4,
+    "sprites": 6,
     "clips": [
       "place",
       "off",
@@ -177,7 +177,7 @@
       "off_pst",
       "on_flow"
     ],
-    "sha256": "8180b980c04110ceaf3acdecccafea70f4c4e50fe0839f51f04e70ac03c54aa4"
+    "sha256": "92243b0202c46c244d47ca7d4b55062da94d7fb9cd4217372daaf584b36be0b0"
   },
   {
     "asset": "baiye_pressure_liquid_adapter",
@@ -189,18 +189,24 @@
       512,
       512
     ],
-    "sprites": 7,
+    "sprites": 11,
     "clips": [
       "arrow_neutral",
+      "arrow_neutral_flow",
+      "arrow_neutral_blocked",
       "arrow_ltr",
+      "arrow_ltr_flow",
+      "arrow_ltr_blocked",
       "arrow_rtl",
+      "arrow_rtl_flow",
+      "arrow_rtl_blocked",
       "place",
       "off",
       "on",
       "idle",
       "ui"
     ],
-    "sha256": "b27835cac41ba382e54101532369ef39a82b843414b2971d2c6ce6127189db3a"
+    "sha256": "d76a22d76e998a8d03fc66e17a04539fd087ae67465a7087fd4bad00aa0dd0a1"
   },
   {
     "asset": "baiye_pressure_liquid_vent",
@@ -212,7 +218,7 @@
       512,
       256
     ],
-    "sprites": 7,
+    "sprites": 10,
     "clips": [
       "place",
       "off",
@@ -231,7 +237,7 @@
       "working_pst",
       "leak"
     ],
-    "sha256": "adf226910f85a9b5d0be9a59a0479fca0724f4003499cb04889242f6ef096228"
+    "sha256": "735bb342688c045cdf7854dae441c4dbcd68852f18db6d00c905b55e7f2ac7d4"
   },
   {
     "asset": "baiye_pressure_liquid_thermostat",
@@ -243,7 +249,7 @@
       512,
       512
     ],
-    "sprites": 10,
+    "sprites": 11,
     "clips": [
       "place",
       "off",
@@ -255,7 +261,7 @@
       "blocked",
       "ui"
     ],
-    "sha256": "fe786cd2efe8e9b269bbf33c1a1df33af6e6a68ce629b37d83495add718cbdfd"
+    "sha256": "c9326173511d4d659640a0989e10834d167a40a8a1bf5ec41a8b54979799feab"
   },
   {
     "asset": "baiye_pressure_gas_pump",
@@ -267,7 +273,7 @@
       512,
       512
     ],
-    "sprites": 3,
+    "sprites": 5,
     "clips": [
       "place",
       "off",
@@ -280,7 +286,7 @@
       "working",
       "on_loop"
     ],
-    "sha256": "24b897a5aca6bbb7919f56dc27c75b5d1f00caba8241b01e85feeff07ac64e24"
+    "sha256": "d772335cd337eeb32ce65286acad05ff33c5b1642623e79a243f3117f877ead2"
   },
   {
     "asset": "baiye_pressure_gas_pipe",
@@ -289,10 +295,10 @@
       1
     ],
     "atlas": [
-      512,
+      1024,
       512
     ],
-    "sprites": 11,
+    "sprites": 27,
     "clips": [
       "mask_0",
       "None",
@@ -348,7 +354,7 @@
       "idle",
       "ui"
     ],
-    "sha256": "b1706714c09ec9320788a0f143747177dc474b8df23ee295f9491cab5d059a72"
+    "sha256": "bb9e849a67a06d2412ebe6cdce3dae017f56611b5a19d9ab8c22349eebd9a465"
   },
   {
     "asset": "baiye_pressure_gas_bridge",
@@ -357,10 +363,10 @@
       1
     ],
     "atlas": [
-      1024,
-      512
+      512,
+      256
     ],
-    "sprites": 2,
+    "sprites": 3,
     "clips": [
       "place",
       "off",
@@ -371,7 +377,7 @@
       "working_loop",
       "working_pst"
     ],
-    "sha256": "4429e2df35fef7a6ff92ba289dbbdd77093b8ebf82c14649d06dcaa831b521aa"
+    "sha256": "10d429096e1d83ce42eb56219264cb1df81a2cc3909285433dc9caf5a2d27eba"
   },
   {
     "asset": "baiye_pressure_gas_valve",
@@ -383,7 +389,7 @@
       512,
       256
     ],
-    "sprites": 4,
+    "sprites": 6,
     "clips": [
       "place",
       "off",
@@ -403,7 +409,7 @@
       "off_pst",
       "on_flow"
     ],
-    "sha256": "357f97b3b27a380030ec5b002ff0da2e4db70eafa3698b8763d4f4c5cdcd32c4"
+    "sha256": "31686c1047ce3de0c4e243bef110173423a2f4a2a43a8792bd221a516ba6a4a3"
   },
   {
     "asset": "baiye_pressure_gas_shutoff",
@@ -415,7 +421,7 @@
       512,
       256
     ],
-    "sprites": 4,
+    "sprites": 6,
     "clips": [
       "place",
       "off",
@@ -435,7 +441,7 @@
       "off_pst",
       "on_flow"
     ],
-    "sha256": "fac8099e57d37e8a586e7f11b0aab6518d0c5a3d4c588de67424c58f2b12fc3f"
+    "sha256": "776ebe6ba3e545bf54507cb304612fd02b3a90b2e81421ededb12b6aeeec78ca"
   },
   {
     "asset": "baiye_pressure_gas_adapter",
@@ -447,18 +453,24 @@
       512,
       512
     ],
-    "sprites": 7,
+    "sprites": 11,
     "clips": [
       "arrow_neutral",
+      "arrow_neutral_flow",
+      "arrow_neutral_blocked",
       "arrow_ltr",
+      "arrow_ltr_flow",
+      "arrow_ltr_blocked",
       "arrow_rtl",
+      "arrow_rtl_flow",
+      "arrow_rtl_blocked",
       "place",
       "off",
       "on",
       "idle",
       "ui"
     ],
-    "sha256": "9c4ae14a4325e8a88752a66c569510fdbd47284677c33e002f7205b0c041d562"
+    "sha256": "d76a22d76e998a8d03fc66e17a04539fd087ae67465a7087fd4bad00aa0dd0a1"
   },
   {
     "asset": "baiye_pressure_gas_vent",
@@ -470,7 +482,7 @@
       512,
       256
     ],
-    "sprites": 7,
+    "sprites": 10,
     "clips": [
       "place",
       "off",
@@ -489,7 +501,7 @@
       "working_pst",
       "leak"
     ],
-    "sha256": "adf226910f85a9b5d0be9a59a0479fca0724f4003499cb04889242f6ef096228"
+    "sha256": "d9188aca528c47c1ff0122b1cb7c8a098f1726e6ab7634e8a7bc18428b918e59"
   },
   {
     "asset": "baiye_pressure_gas_thermostat",
@@ -501,7 +513,7 @@
       512,
       512
     ],
-    "sprites": 10,
+    "sprites": 11,
     "clips": [
       "place",
       "off",
@@ -513,6 +525,6 @@
       "blocked",
       "ui"
     ],
-    "sha256": "6ef00fe0e67fe559befeb15fbf08393032204747dadcce8c4ccb5d0f8ce3115c"
+    "sha256": "12cc6e21a5e13ccc6c4694a86f4e729215908ec1a70708a6853a19e9f57d87ff"
   }
 ]

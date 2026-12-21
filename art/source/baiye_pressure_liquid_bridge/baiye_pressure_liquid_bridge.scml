@@ -1,8 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
 <spriter_data scml_version="1.0" generator="BaiyePressureFlow Original Art" generator_version="0.1.0">
   <folder id="0">
-    <file id="0" name="body_0.png" width="580" height="144" pivot_x="0.5" pivot_y="0.5" />
+    <file id="0" name="body_0.png" width="437" height="118" pivot_x="0.5" pivot_y="0.5" />
     <file id="1" name="ui_0.png" width="128" height="128" pivot_x="0.5" pivot_y="0.5" />
+    <file id="2" name="planplace_0.png" width="297" height="78" pivot_x="0.5" pivot_y="0.5" />
   </folder>
   <entity id="0" name="baiye_pressure_liquid_bridge">
     <animation id="0" name="place" length="80" interval="80" looping="false">
@@ -11,9 +12,9 @@
           <object_ref id="0" timeline="0" key="0" z_index="0" />
         </key>
       </mainline>
-      <timeline id="0" name="body">
+      <timeline id="0" name="planplace">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="60.15625" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="0.195312" y="63.867188" scale_x="0.814131" scale_y="0.816306" />
         </key>
       </timeline>
     </animation>
@@ -25,7 +26,7 @@
       </mainline>
       <timeline id="0" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="60.15625" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="0.0" y="64.0625" scale_x="0.55778" scale_y="0.556144" />
         </key>
       </timeline>
     </animation>
@@ -37,7 +38,7 @@
       </mainline>
       <timeline id="0" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="60.15625" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="0.0" y="64.0625" scale_x="0.55778" scale_y="0.556144" />
         </key>
       </timeline>
     </animation>
@@ -49,7 +50,7 @@
       </mainline>
       <timeline id="0" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="60.15625" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="0.0" y="64.0625" scale_x="0.55778" scale_y="0.556144" />
         </key>
       </timeline>
     </animation>
@@ -73,7 +74,7 @@
       </mainline>
       <timeline id="0" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="60.15625" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="0.0" y="64.0625" scale_x="0.55778" scale_y="0.556144" />
         </key>
       </timeline>
     </animation>
@@ -85,7 +86,7 @@
       </mainline>
       <timeline id="0" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="60.15625" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="0.0" y="64.0625" scale_x="0.55778" scale_y="0.556144" />
         </key>
       </timeline>
     </animation>
@@ -97,7 +98,7 @@
       </mainline>
       <timeline id="0" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="60.15625" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="0.0" y="64.0625" scale_x="0.55778" scale_y="0.556144" />
         </key>
       </timeline>
     </animation>

@@ -1,30 +1,27 @@
 <?xml version='1.0' encoding='utf-8'?>
 <spriter_data scml_version="1.0" generator="BaiyePressureFlow Original Art" generator_version="0.1.0">
   <folder id="0">
-    <file id="0" name="body_0.png" width="205" height="195" pivot_x="0.5" pivot_y="0.5" />
-    <file id="1" name="meter_target_0.png" width="8" height="8" pivot_x="0.5" pivot_y="0.5" />
-    <file id="2" name="ui_0.png" width="128" height="128" pivot_x="0.5" pivot_y="0.5" />
-    <file id="3" name="leak_ceiling_0.png" width="42" height="26" pivot_x="0.5" pivot_y="0.5" />
-    <file id="4" name="leak_ceiling_1.png" width="42" height="26" pivot_x="0.5" pivot_y="0.5" />
-    <file id="5" name="leak_ceiling_2.png" width="42" height="24" pivot_x="0.5" pivot_y="0.5" />
-    <file id="6" name="leak_ceiling_3.png" width="2" height="2" pivot_x="0.5" pivot_y="0.5" />
+    <file id="0" name="body_0.png" width="226" height="233" pivot_x="0.5" pivot_y="0.5" />
+    <file id="1" name="slats_0.png" width="144" height="98" pivot_x="0.5" pivot_y="0.5" />
+    <file id="2" name="sealed_0.png" width="144" height="115" pivot_x="0.5" pivot_y="0.5" />
+    <file id="3" name="meter_target_0.png" width="8" height="8" pivot_x="0.5" pivot_y="0.5" />
+    <file id="4" name="ui_0.png" width="128" height="128" pivot_x="0.5" pivot_y="0.5" />
+    <file id="5" name="leak_ceiling_0.png" width="42" height="26" pivot_x="0.5" pivot_y="0.5" />
+    <file id="6" name="leak_ceiling_1.png" width="42" height="26" pivot_x="0.5" pivot_y="0.5" />
+    <file id="7" name="leak_ceiling_2.png" width="42" height="24" pivot_x="0.5" pivot_y="0.5" />
+    <file id="8" name="leak_ceiling_3.png" width="2" height="2" pivot_x="0.5" pivot_y="0.5" />
+    <file id="9" name="planplace_0.png" width="106" height="109" pivot_x="0.5" pivot_y="0.5" />
   </folder>
   <entity id="0" name="baiye_pressure_liquid_vent">
     <animation id="0" name="place" length="80" interval="80" looping="false">
       <mainline>
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
-          <object_ref id="1" timeline="1" key="0" z_index="1" />
         </key>
       </mainline>
-      <timeline id="0" name="body">
+      <timeline id="0" name="planplace">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-0.195312" y="49.023438" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="1" name="meter_target">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="9" x="0.195312" y="51.171875" scale_x="0.814416" scale_y="0.817087" />
         </key>
       </timeline>
     </animation>
@@ -33,16 +30,22 @@
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
           <object_ref id="1" timeline="1" key="0" z_index="1" />
+          <object_ref id="2" timeline="2" key="0" z_index="2" />
         </key>
       </mainline>
       <timeline id="0" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-0.195312" y="49.023438" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="0.0" y="51.367188" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
-      <timeline id="1" name="meter_target">
+      <timeline id="1" name="sealed">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="0.0" y="45.117188" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="2" name="meter_target">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
     </animation>
@@ -51,16 +54,22 @@
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
           <object_ref id="1" timeline="1" key="0" z_index="1" />
+          <object_ref id="2" timeline="2" key="0" z_index="2" />
         </key>
       </mainline>
       <timeline id="0" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-0.195312" y="49.023438" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="0.0" y="51.367188" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
-      <timeline id="1" name="meter_target">
+      <timeline id="1" name="slats">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="0.0" y="48.4375" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="2" name="meter_target">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
     </animation>
@@ -69,16 +78,22 @@
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
           <object_ref id="1" timeline="1" key="0" z_index="1" />
+          <object_ref id="2" timeline="2" key="0" z_index="2" />
         </key>
       </mainline>
       <timeline id="0" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-0.195312" y="49.023438" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="0.0" y="51.367188" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
-      <timeline id="1" name="meter_target">
+      <timeline id="1" name="slats">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="0.0" y="48.4375" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="2" name="meter_target">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
     </animation>
@@ -90,7 +105,7 @@
       </mainline>
       <timeline id="0" name="ui">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="0" y="50" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="4" x="0" y="50" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
     </animation>
@@ -99,16 +114,22 @@
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
           <object_ref id="1" timeline="1" key="0" z_index="1" />
+          <object_ref id="2" timeline="2" key="0" z_index="2" />
         </key>
       </mainline>
       <timeline id="0" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-0.195312" y="49.023438" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="0.0" y="51.367188" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
-      <timeline id="1" name="meter_target">
+      <timeline id="1" name="slats">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="0.0" y="48.4375" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="2" name="meter_target">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
     </animation>
@@ -117,16 +138,22 @@
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
           <object_ref id="1" timeline="1" key="0" z_index="1" />
+          <object_ref id="2" timeline="2" key="0" z_index="2" />
         </key>
       </mainline>
       <timeline id="0" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-0.195312" y="49.023438" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="0.0" y="51.367188" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
-      <timeline id="1" name="meter_target">
+      <timeline id="1" name="slats">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="0.0" y="48.4375" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="2" name="meter_target">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
     </animation>
@@ -135,16 +162,22 @@
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
           <object_ref id="1" timeline="1" key="0" z_index="1" />
+          <object_ref id="2" timeline="2" key="0" z_index="2" />
         </key>
       </mainline>
       <timeline id="0" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-0.195312" y="49.023438" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="0.0" y="51.367188" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
-      <timeline id="1" name="meter_target">
+      <timeline id="1" name="slats">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="0.0" y="48.4375" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="2" name="meter_target">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
     </animation>
@@ -153,16 +186,22 @@
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
           <object_ref id="1" timeline="1" key="0" z_index="1" />
+          <object_ref id="2" timeline="2" key="0" z_index="2" />
         </key>
       </mainline>
       <timeline id="0" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-0.195312" y="49.023438" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="0.0" y="51.367188" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
-      <timeline id="1" name="meter_target">
+      <timeline id="1" name="sealed">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="0.0" y="45.117188" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="2" name="meter_target">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
     </animation>
@@ -171,16 +210,22 @@
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
           <object_ref id="1" timeline="1" key="0" z_index="1" />
+          <object_ref id="2" timeline="2" key="0" z_index="2" />
         </key>
       </mainline>
       <timeline id="0" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-0.195312" y="49.023438" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="0.0" y="51.367188" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
-      <timeline id="1" name="meter_target">
+      <timeline id="1" name="slats">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="0.0" y="48.4375" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="2" name="meter_target">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
     </animation>
@@ -189,16 +234,22 @@
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
           <object_ref id="1" timeline="1" key="0" z_index="1" />
+          <object_ref id="2" timeline="2" key="0" z_index="2" />
         </key>
       </mainline>
       <timeline id="0" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-0.195312" y="49.023438" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="0.0" y="51.367188" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
-      <timeline id="1" name="meter_target">
+      <timeline id="1" name="slats">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="0.0" y="48.4375" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="2" name="meter_target">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
     </animation>
@@ -207,16 +258,22 @@
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
           <object_ref id="1" timeline="1" key="0" z_index="1" />
+          <object_ref id="2" timeline="2" key="0" z_index="2" />
         </key>
       </mainline>
       <timeline id="0" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-0.195312" y="49.023438" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="0.0" y="51.367188" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
-      <timeline id="1" name="meter_target">
+      <timeline id="1" name="sealed">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="0.0" y="45.117188" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="2" name="meter_target">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
     </animation>
@@ -225,16 +282,22 @@
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
           <object_ref id="1" timeline="1" key="0" z_index="1" />
+          <object_ref id="2" timeline="2" key="0" z_index="2" />
         </key>
       </mainline>
       <timeline id="0" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-0.195312" y="49.023438" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="0.0" y="51.367188" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
-      <timeline id="1" name="meter_target">
+      <timeline id="1" name="slats">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="0.0" y="48.4375" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="2" name="meter_target">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
     </animation>
@@ -243,16 +306,22 @@
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
           <object_ref id="1" timeline="1" key="0" z_index="1" />
+          <object_ref id="2" timeline="2" key="0" z_index="2" />
         </key>
       </mainline>
       <timeline id="0" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-0.195312" y="49.023438" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="0.0" y="51.367188" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
-      <timeline id="1" name="meter_target">
+      <timeline id="1" name="slats">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="0.0" y="48.4375" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="2" name="meter_target">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
     </animation>
@@ -261,16 +330,22 @@
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
           <object_ref id="1" timeline="1" key="0" z_index="1" />
+          <object_ref id="2" timeline="2" key="0" z_index="2" />
         </key>
       </mainline>
       <timeline id="0" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="-0.195312" y="49.023438" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="0.0" y="51.367188" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
-      <timeline id="1" name="meter_target">
+      <timeline id="1" name="slats">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="0.0" y="48.4375" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="2" name="meter_target">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="50.0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
     </animation>
@@ -291,16 +366,16 @@
       </mainline>
       <timeline id="0" name="leak_ceiling">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="3" x="0.78125" y="10.546875" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="5" x="0.78125" y="10.546875" scale_x="0.390625" scale_y="0.390625" />
         </key>
         <key id="1" time="80" curve_type="instant">
-          <object folder="0" file="4" x="0.78125" y="7.421875" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="6" x="0.78125" y="7.421875" scale_x="0.390625" scale_y="0.390625" />
         </key>
         <key id="2" time="160" curve_type="instant">
-          <object folder="0" file="5" x="0.78125" y="4.6875" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="7" x="0.78125" y="4.6875" scale_x="0.390625" scale_y="0.390625" />
         </key>
         <key id="3" time="240" curve_type="instant">
-          <object folder="0" file="6" x="0" y="0" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="8" x="0" y="0" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
     </animation>

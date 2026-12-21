@@ -103,7 +103,7 @@ namespace Baiye.PressureFlow
         void OperationalChanged(object data){if(operational!=null&&!operational.IsOperational)SetState(new ThermostatStep(ThermostatState.Off));}
         void Copy(object data){var other=(data as GameObject)?.GetComponent<PressureThermostat>();if(other!=null)SetTarget(other.TargetKelvin);}
         void SetTarget(float value){targetKelvin=ThermostatRules.ClampTarget(value);if(state==ThermostatState.PhaseRange)state=(ThermostatState)(-1);}
-        static string Format(float kelvin)=>GameUtil.GetConvertedTemperature(kelvin).ToString("0.0")+GameUtil.GetTemperatureUnitSuffix();
+        static string Format(float kelvin)=>GameUtil.GetConvertedTemperature(kelvin).ToString("0.#")+GameUtil.GetTemperatureUnitSuffix();
         public string SliderTitleKey=>"STRINGS.BAIYEPRESSURE.TEMPERATURE.NAME";
         public string SliderUnits=>GameUtil.GetTemperatureUnitSuffix();
         public int SliderDecimalPlaces(int index)=>1;
@@ -117,7 +117,7 @@ namespace Baiye.PressureFlow
             if(flow==null||!flow.HasConduit(cell))return PressureText.T("未连接","Disconnected");
             var contents=flow.GetContents(cell);return contents.mass>0?Format(contents.temperature):PressureText.T("无流体","Empty");
         }
-        public string GetSliderTooltip(int index)=>PressureText.T("目标出口：","Target outlet: ")+Format(TargetKelvin)+"\n"+PressureText.T("入口：","Inlet: ")+PortTemperature(input)+"\n"+PressureText.T("出口：","Outlet: ")+PortTemperature(output)+"\n"+(material==null?PressureText.T("等待流体；当前显示常用范围：","Waiting for fluid; showing common range: "):PressureText.T("当前物质物态范围：","Current material phase range: "))+Format(SliderRange.Minimum)+" ~ "+Format(SliderRange.Maximum)+"\n"+detail+"\n"+PressureText.T("调温功率：","Conditioning power: ")+(Gas?PressureOptions.GasThermostatPower:PressureOptions.LiquidThermostatPower).ToString("0")+" W";
+        public string GetSliderTooltip(int index)=>PressureText.T("目标出口：","Target outlet: ")+Format(TargetKelvin)+"\n"+PressureText.T("入口：","Inlet: ")+PortTemperature(input)+"\n"+PressureText.T("出口：","Outlet: ")+PortTemperature(output)+"\n"+(material==null?PressureText.T("等待流体；当前显示常用范围：","Waiting for fluid; showing common range: "):PressureText.T("当前物质物态范围：","Current material phase range: "))+Format(SliderRange.Minimum)+" ~ "+Format(SliderRange.Maximum)+"\n"+detail+"\n"+PressureText.T("调温功率：","Conditioning power: ")+BaiyeUnits.Power(Gas?PressureOptions.GasThermostatPower:PressureOptions.LiquidThermostatPower);
         protected override void OnCleanUp()
         {
             if(flow!=null){flow.onConduitsRebuilt-=RefreshPorts;if(updater!=null)flow.RemoveConduitUpdater(updater);}

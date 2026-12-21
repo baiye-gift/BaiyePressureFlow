@@ -49,6 +49,7 @@ static partial class Program
                 var spec = PressureCatalog.Get(gas,PressureKind.Pipe);
                 var def = (BuildingDef)RuntimeHelpers.GetUninitializedObject(typeof(BuildingDef));
                 configure.Invoke(null,new object[]{def,spec});
+                Check(def.ReplacementLayer == (gas ? ObjectLayer.ReplacementGasConduit : ObjectLayer.ReplacementLiquidConduit), "native replacement layer disabled");
                 Check(def.WidthInCells == 1 && def.HeightInCells == 1,"pipe footprint changed");
                 Check(def.ObjectLayer == (gas ? ObjectLayer.GasConduit : ObjectLayer.LiquidConduit), "separate overlap layer introduced");
                 Check(def.ThermalConductivity == 1f,"material heat transfer gained special pipe modifier");
@@ -75,7 +76,7 @@ static partial class Program
                 Check(harmony.GetPatchedMethods().Contains(HarmonyLib.AccessTools.Method(typeof(AirConditioner),"UpdateState")),"actual conditioner transfer path is unguarded");
             } finally {harmony.UnpatchAll(harmony.Id);}
         });
-        Test("conditioner guard leaves ordinary pipes native and blocks both high pressure ports",()=>{
+        Test("conditioner guard leaves ordinary pipes native and allows only liquid intake on pressure pipes",()=>{
             var guard=HarmonyLib.AccessTools.Method(Production("PressureDeviceGuards"),"Conditioner");
             var consumer=(ConduitConsumer)RuntimeHelpers.GetUninitializedObject(typeof(ConduitConsumer));
             HarmonyLib.AccessTools.Field(typeof(ConduitConsumer),"utilityCell").SetValue(consumer,42);
@@ -84,7 +85,7 @@ static partial class Program
             foreach(bool gas in new[]{false,true})foreach(int highCell in new[]{-1,42,43}){
                 PressureRegistry.Clear();var type=gas?ConduitType.Gas:ConduitType.Liquid;if(highCell>=0)PressureRegistry.RegisterPipe(type,highCell);
                 var args=guard.GetParameters().Select(p=>p.Name=="___isLiquidConditioner"?(object)!gas:p.Name=="___cooledAirOutputCell"?43:p.Name=="___consumer"?consumer:p.Name=="__result"?false:null).ToArray();
-                Check((bool)guard.Invoke(null,args)==(highCell<0),"wrong conditioner port gate");
+                Check((bool)guard.Invoke(null,args)==(highCell<0 || (!gas && highCell==42)),"wrong conditioner port gate");
             }
             PressureRegistry.Clear();
         });
@@ -101,6 +102,15 @@ static partial class Program
             HarmonyLib.AccessTools.Field(typeof(FlowUtilityNetwork.NetworkItem),"endpointType").SetValue(endpoint,Endpoint.Source);
             HarmonyLib.AccessTools.Field(typeof(FlowUtilityNetwork.NetworkItem),"parent").SetValue(endpoint,owner);
             Check(!(bool)allow.Invoke(null,new object[]{endpoint}),"ordinary endpoint entered pressure graph");
+            var input=(ConduitConsumer)RuntimeHelpers.GetUninitializedObject(typeof(ConduitConsumer));
+            HarmonyLib.AccessTools.Field(typeof(ConduitConsumer),"utilityCell").SetValue(input,142);
+            PressureDevices.TrackLiquidInput(owner,input,true);
+            Check(!PressureDeviceGuards.AllowEndpoint(endpoint),"liquid source allowed");
+            HarmonyLib.AccessTools.Field(typeof(FlowUtilityNetwork.NetworkItem),"endpointType").SetValue(endpoint,Endpoint.Sink);
+            Check(PressureDeviceGuards.AllowEndpoint(endpoint),"ordinary white inlet blocked");
+            Check(PressureDeviceGuards.IntakeStep(1,2)==1 && PressureDeviceGuards.IntakeStep(1,100)==.1f,"ordinary intake rate");
+            PressureDevices.TrackLiquidInput(owner,input,false);
+            Check(!PressureDeviceGuards.AllowEndpoint(endpoint),"removed inlet retained");
             PressureDevices.RegisterDevice(owner); Check((bool)allow.Invoke(null,new object[]{endpoint}),"own pressure endpoint rejected");
             PressureDevices.Clear(); PressureRegistry.Clear();
         });
@@ -146,12 +156,19 @@ static partial class Program
             HarmonyLib.AccessTools.Field(type,"material").SetValue(control,element);
             Check(Math.Abs(control.GetSliderMin(0)-GameUtil.GetConvertedTemperature(274.15f))<.01f&&Math.Abs(control.GetSliderMax(0)-GameUtil.GetConvertedTemperature(372.15f))<.01f,"sidebar still offers universal 10000K");
         });
-        Test("custom device IDs register with their medium overlay idempotently",()=>{
+        Test("all completed and planned buildings register only with their medium overlay",()=>{
             var configure=Production("PressureBuildingConfig").GetMethod("ConfigureDefinition");
-            foreach(bool gas in new[]{false,true})foreach(var spec in PressureCatalog.All.Where(s=>s.Gas==gas&&s.Kind!=PressureKind.Pipe)){
+            foreach(bool gas in new[]{false,true})foreach(var spec in PressureCatalog.All.Where(s=>s.Gas==gas)){
                 var ids=gas?OverlayScreen.GasVentIDs:OverlayScreen.LiquidVentIDs;
                 var def=(BuildingDef)RuntimeHelpers.GetUninitializedObject(typeof(BuildingDef));configure.Invoke(null,new object[]{def,spec});
-                Check(ids.Contains(spec.Id),"custom ID missing from conduit overlay: "+spec.Id);int count=ids.Count;configure.Invoke(null,new object[]{def,spec});Check(ids.Count==count,"duplicate overlay registration");
+                var other=gas?OverlayScreen.LiquidVentIDs:OverlayScreen.GasVentIDs;
+                foreach(string id in new[]{spec.Id,spec.Id+"UnderConstruction"}){
+                    Check(ids.Contains(id),"missing from conduit overlay: "+id);
+                    Check(!other.Contains(id),"wrong conduit overlay: "+id);
+                }
+                int count=ids.Count;
+                configure.Invoke(null,new object[]{def,spec});
+                Check(ids.Count==count,"duplicate overlay registration");
             }
         });
         Test("adapter uses native port rendering and fixed specification cells",()=>{

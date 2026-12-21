@@ -1,33 +1,23 @@
 <?xml version='1.0' encoding='utf-8'?>
 <spriter_data scml_version="1.0" generator="BaiyePressureFlow Original Art" generator_version="0.1.0">
   <folder id="0">
-    <file id="0" name="conduit_0.png" width="310" height="64" pivot_x="0.5" pivot_y="0.5" />
-    <file id="1" name="body_0.png" width="210" height="133" pivot_x="0.5" pivot_y="0.5" />
-    <file id="2" name="control_0.png" width="120" height="57" pivot_x="0.5" pivot_y="0.5" />
-    <file id="3" name="ui_0.png" width="128" height="128" pivot_x="0.5" pivot_y="0.5" />
+    <file id="0" name="conduit_0.png" width="321" height="82" pivot_x="0.5" pivot_y="0.5" />
+    <file id="1" name="body_0.png" width="148" height="145" pivot_x="0.5" pivot_y="0.5" />
+    <file id="2" name="control_0.png" width="165" height="60" pivot_x="0.5" pivot_y="0.5" />
+    <file id="3" name="closed_control_0.png" width="165" height="60" pivot_x="0.5" pivot_y="0.5" />
+    <file id="4" name="ui_0.png" width="128" height="128" pivot_x="0.5" pivot_y="0.5" />
+    <file id="5" name="planplace_0.png" width="193" height="96" pivot_x="0.5" pivot_y="0.5" />
   </folder>
   <entity id="0" name="baiye_pressure_liquid_valve">
     <animation id="0" name="place" length="80" interval="80" looping="false">
       <mainline>
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
-          <object_ref id="1" timeline="1" key="0" z_index="1" />
-          <object_ref id="2" timeline="2" key="0" z_index="2" />
         </key>
       </mainline>
-      <timeline id="0" name="conduit">
+      <timeline id="0" name="planplace">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.390625" y="50.0" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="1" name="body">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="-47.265625" y="54.882812" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="2" name="control">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="-48.828125" y="81.445312" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="5" x="-4.6875" y="58.007812" scale_x="0.813633" scale_y="0.817871" />
         </key>
       </timeline>
     </animation>
@@ -41,17 +31,17 @@
       </mainline>
       <timeline id="0" name="conduit">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.390625" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-3.710938" y="50.0" scale_x="0.487977" scale_y="0.485899" />
         </key>
       </timeline>
       <timeline id="1" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="-47.265625" y="54.882812" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="-41.601562" y="53.320312" scale_x="0.488281" scale_y="0.487608" />
         </key>
       </timeline>
-      <timeline id="2" name="control">
+      <timeline id="2" name="closed_control">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="-48.828125" y="78.445312" scale_x="0.390625" scale_y="0.390625" angle="30" />
+          <object folder="0" file="3" x="-44.140625" y="83.789062" scale_x="0.487689" scale_y="0.488281" />
         </key>
       </timeline>
     </animation>
@@ -65,17 +55,17 @@
       </mainline>
       <timeline id="0" name="conduit">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.390625" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-3.710938" y="50.0" scale_x="0.487977" scale_y="0.485899" />
         </key>
       </timeline>
       <timeline id="1" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="-47.265625" y="54.882812" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="-41.601562" y="53.320312" scale_x="0.488281" scale_y="0.487608" />
         </key>
       </timeline>
       <timeline id="2" name="control">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="-48.828125" y="81.445312" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-44.140625" y="83.789062" scale_x="0.487689" scale_y="0.488281" />
         </key>
       </timeline>
     </animation>
@@ -89,17 +79,17 @@
       </mainline>
       <timeline id="0" name="conduit">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.390625" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-3.710938" y="50.0" scale_x="0.487977" scale_y="0.485899" />
         </key>
       </timeline>
       <timeline id="1" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="-47.265625" y="54.882812" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="-41.601562" y="53.320312" scale_x="0.488281" scale_y="0.487608" />
         </key>
       </timeline>
       <timeline id="2" name="control">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="-48.828125" y="81.445312" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-44.140625" y="83.789062" scale_x="0.487689" scale_y="0.488281" />
         </key>
       </timeline>
     </animation>
@@ -111,7 +101,7 @@
       </mainline>
       <timeline id="0" name="ui">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="3" x="0" y="50" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="4" x="0" y="50" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
     </animation>
@@ -125,17 +115,17 @@
       </mainline>
       <timeline id="0" name="conduit">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.390625" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-3.710938" y="50.0" scale_x="0.487977" scale_y="0.485899" />
         </key>
       </timeline>
       <timeline id="1" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="-47.265625" y="54.882812" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="-41.601562" y="53.320312" scale_x="0.488281" scale_y="0.487608" />
         </key>
       </timeline>
       <timeline id="2" name="control">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="-48.828125" y="81.445312" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-44.140625" y="83.789062" scale_x="0.487689" scale_y="0.488281" />
         </key>
       </timeline>
     </animation>
@@ -149,17 +139,17 @@
       </mainline>
       <timeline id="0" name="conduit">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.390625" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-3.710938" y="50.0" scale_x="0.487977" scale_y="0.485899" />
         </key>
       </timeline>
       <timeline id="1" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="-47.265625" y="54.882812" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="-41.601562" y="53.320312" scale_x="0.488281" scale_y="0.487608" />
         </key>
       </timeline>
       <timeline id="2" name="control">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="-48.828125" y="81.445312" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-44.140625" y="83.789062" scale_x="0.487689" scale_y="0.488281" />
         </key>
       </timeline>
     </animation>
@@ -173,17 +163,17 @@
       </mainline>
       <timeline id="0" name="conduit">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.390625" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-3.710938" y="50.0" scale_x="0.487977" scale_y="0.485899" />
         </key>
       </timeline>
       <timeline id="1" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="-47.265625" y="54.882812" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="-41.601562" y="53.320312" scale_x="0.488281" scale_y="0.487608" />
         </key>
       </timeline>
       <timeline id="2" name="control">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="-48.828125" y="81.445312" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-44.140625" y="83.789062" scale_x="0.487689" scale_y="0.488281" />
         </key>
       </timeline>
     </animation>
@@ -197,17 +187,17 @@
       </mainline>
       <timeline id="0" name="conduit">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.390625" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-3.710938" y="50.0" scale_x="0.487977" scale_y="0.485899" />
         </key>
       </timeline>
       <timeline id="1" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="-47.265625" y="54.882812" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="-41.601562" y="53.320312" scale_x="0.488281" scale_y="0.487608" />
         </key>
       </timeline>
-      <timeline id="2" name="control">
+      <timeline id="2" name="closed_control">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="-48.828125" y="78.445312" scale_x="0.390625" scale_y="0.390625" angle="30" />
+          <object folder="0" file="3" x="-44.140625" y="83.789062" scale_x="0.487689" scale_y="0.488281" />
         </key>
       </timeline>
     </animation>
@@ -221,17 +211,17 @@
       </mainline>
       <timeline id="0" name="conduit">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.390625" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-3.710938" y="50.0" scale_x="0.487977" scale_y="0.485899" />
         </key>
       </timeline>
       <timeline id="1" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="-47.265625" y="54.882812" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="-41.601562" y="53.320312" scale_x="0.488281" scale_y="0.487608" />
         </key>
       </timeline>
       <timeline id="2" name="control">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="-48.828125" y="81.445312" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-44.140625" y="83.789062" scale_x="0.487689" scale_y="0.488281" />
         </key>
       </timeline>
     </animation>
@@ -245,17 +235,17 @@
       </mainline>
       <timeline id="0" name="conduit">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.390625" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-3.710938" y="50.0" scale_x="0.487977" scale_y="0.485899" />
         </key>
       </timeline>
       <timeline id="1" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="-47.265625" y="54.882812" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="-41.601562" y="53.320312" scale_x="0.488281" scale_y="0.487608" />
         </key>
       </timeline>
       <timeline id="2" name="control">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="-48.828125" y="81.445312" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-44.140625" y="83.789062" scale_x="0.487689" scale_y="0.488281" />
         </key>
       </timeline>
     </animation>
@@ -269,17 +259,17 @@
       </mainline>
       <timeline id="0" name="conduit">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.390625" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-3.710938" y="50.0" scale_x="0.487977" scale_y="0.485899" />
         </key>
       </timeline>
       <timeline id="1" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="-47.265625" y="54.882812" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="-41.601562" y="53.320312" scale_x="0.488281" scale_y="0.487608" />
         </key>
       </timeline>
-      <timeline id="2" name="control">
+      <timeline id="2" name="closed_control">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="-48.828125" y="78.445312" scale_x="0.390625" scale_y="0.390625" angle="30" />
+          <object folder="0" file="3" x="-44.140625" y="83.789062" scale_x="0.487689" scale_y="0.488281" />
         </key>
       </timeline>
     </animation>
@@ -293,17 +283,17 @@
       </mainline>
       <timeline id="0" name="conduit">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.390625" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-3.710938" y="50.0" scale_x="0.487977" scale_y="0.485899" />
         </key>
       </timeline>
       <timeline id="1" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="-47.265625" y="54.882812" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="-41.601562" y="53.320312" scale_x="0.488281" scale_y="0.487608" />
         </key>
       </timeline>
       <timeline id="2" name="control">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="-48.828125" y="81.445312" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-44.140625" y="83.789062" scale_x="0.487689" scale_y="0.488281" />
         </key>
       </timeline>
     </animation>
@@ -317,17 +307,17 @@
       </mainline>
       <timeline id="0" name="conduit">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.390625" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-3.710938" y="50.0" scale_x="0.487977" scale_y="0.485899" />
         </key>
       </timeline>
       <timeline id="1" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="-47.265625" y="54.882812" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="-41.601562" y="53.320312" scale_x="0.488281" scale_y="0.487608" />
         </key>
       </timeline>
       <timeline id="2" name="control">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="-48.828125" y="81.445312" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-44.140625" y="83.789062" scale_x="0.487689" scale_y="0.488281" />
         </key>
       </timeline>
     </animation>
@@ -341,17 +331,17 @@
       </mainline>
       <timeline id="0" name="conduit">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.390625" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-3.710938" y="50.0" scale_x="0.487977" scale_y="0.485899" />
         </key>
       </timeline>
       <timeline id="1" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="-47.265625" y="54.882812" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="-41.601562" y="53.320312" scale_x="0.488281" scale_y="0.487608" />
         </key>
       </timeline>
-      <timeline id="2" name="control">
+      <timeline id="2" name="closed_control">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="-48.828125" y="78.445312" scale_x="0.390625" scale_y="0.390625" angle="30" />
+          <object folder="0" file="3" x="-44.140625" y="83.789062" scale_x="0.487689" scale_y="0.488281" />
         </key>
       </timeline>
     </animation>
@@ -365,17 +355,17 @@
       </mainline>
       <timeline id="0" name="conduit">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.390625" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-3.710938" y="50.0" scale_x="0.487977" scale_y="0.485899" />
         </key>
       </timeline>
       <timeline id="1" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="-47.265625" y="54.882812" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="-41.601562" y="53.320312" scale_x="0.488281" scale_y="0.487608" />
         </key>
       </timeline>
-      <timeline id="2" name="control">
+      <timeline id="2" name="closed_control">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="-48.828125" y="78.445312" scale_x="0.390625" scale_y="0.390625" angle="30" />
+          <object folder="0" file="3" x="-44.140625" y="83.789062" scale_x="0.487689" scale_y="0.488281" />
         </key>
       </timeline>
     </animation>
@@ -389,17 +379,17 @@
       </mainline>
       <timeline id="0" name="conduit">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.390625" y="50.0" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-3.710938" y="50.0" scale_x="0.487977" scale_y="0.485899" />
         </key>
       </timeline>
       <timeline id="1" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="-47.265625" y="54.882812" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="1" x="-41.601562" y="53.320312" scale_x="0.488281" scale_y="0.487608" />
         </key>
       </timeline>
       <timeline id="2" name="control">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="-48.828125" y="81.445312" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-44.140625" y="83.789062" scale_x="0.487689" scale_y="0.488281" />
         </key>
       </timeline>
     </animation>

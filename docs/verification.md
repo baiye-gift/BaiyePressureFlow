@@ -1,3 +1,7 @@
+# 验证记录 · 0.3.3
+
+离线 TransportNative 测试项目关闭 .NET 分层编译，让 Harmony 模拟的管道存在性检查在管网重建预热后仍生效。直接运行 dotnet run --project tests/TransportNative -c Release 通过 48 项。配置只写入测试宿主，游戏模组 DLL 哈希与修复前一致。未启动 Unity 或 SimDLL。
+
 # 验证记录 · 0.2.6
 
 2026-10-18，液体与气体转接头同步改为独立原生Sink/Source端点，HP/LP格固定，侧栏切换并保存HP→LP/LP→HP；局部barrier阻断背后直连，只有注册的具体端点获得相应规格授权。分包仍使用实际接收容量，切向不搬动已有流体，不抢占其他设备端点。旧存档缺少方向字段时默认为HP→LP，反向用途需要切换一次。

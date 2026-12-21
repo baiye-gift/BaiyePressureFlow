@@ -15,6 +15,22 @@ namespace Baiye.PressureFlow
             public int GetHashCode(object value) => RuntimeHelpers.GetHashCode(value);
         }
         static readonly HashSet<object> High = new HashSet<object>(new References());
+        static readonly Dictionary<object,HashSet<ConduitConsumer>> LiquidInputs = new Dictionary<object,HashSet<ConduitConsumer>>(new References());
+        public static void TrackLiquidInput(object owner,ConduitConsumer consumer,bool add)
+        {
+            if (!LiquidInputs.TryGetValue(owner,out var inputs)) {
+                if (!add) return;
+                LiquidInputs[owner]=inputs=new HashSet<ConduitConsumer>();
+            }
+            if (add) inputs.Add(consumer);
+            else if (inputs.Remove(consumer) && inputs.Count==0) LiquidInputs.Remove(owner);
+        }
+        internal static bool HasLiquidInput(object owner,int cell)
+        {
+            if (ReferenceEquals(owner,null)||!LiquidInputs.TryGetValue(owner,out var inputs)) return false;
+            foreach(var input in inputs) if(PressureDeviceGuards.ConsumerCell(input)==cell) return true;
+            return false;
+        }
         static readonly Dictionary<Vent,ConduitConsumer> Exhausts = new Dictionary<Vent,ConduitConsumer>();
         static readonly Dictionary<ValveBase,PressureValveControl> ValveControls = new Dictionary<ValveBase,PressureValveControl>();
         static readonly Dictionary<object,bool> AdapterEndpoints = new Dictionary<object,bool>(new References());
@@ -64,20 +80,22 @@ namespace Baiye.PressureFlow
             float capacity=PressureRules.Capacity(vent.conduitType==ConduitType.Gas,true);
             consumer.consumptionRate=capacity; consumer.capacityKG=storage.capacityKg=2f*capacity;
         }
-        public static void Clear() { High.Clear(); Exhausts.Clear(); ValveControls.Clear(); AdapterEndpoints.Clear(); }
+        public static void Clear() { High.Clear(); LiquidInputs.Clear(); Exhausts.Clear(); ValveControls.Clear(); AdapterEndpoints.Clear(); }
     }
     public static class PressureDeviceGuards
     {
         static readonly System.Action<ValveBase> ValveAnim = AccessTools.MethodDelegate<System.Action<ValveBase>>(AccessTools.Method(typeof(ValveBase),"UpdateAnim"));
         static readonly System.Action<ValveBase,float> ValveMass = AccessTools.MethodDelegate<System.Action<ValveBase,float>>(AccessTools.Method(typeof(ValveBase),"OnMassTransfer"));
         static readonly System.Action<ConduitBridgeBase> BridgeEmpty = AccessTools.MethodDelegate<System.Action<ConduitBridgeBase>>(AccessTools.Method(typeof(ConduitBridgeBase),"SendEmptyOnMassTransfer"));
-        static readonly AccessTools.FieldRef<ConduitConsumer,int> ConsumerCell = AccessTools.FieldRefAccess<ConduitConsumer,int>("utilityCell");
+        internal static readonly AccessTools.FieldRef<ConduitConsumer,int> ConsumerCell = AccessTools.FieldRefAccess<ConduitConsumer,int>("utilityCell");
         public static void Apply(Harmony harmony)
         {
             Patch(harmony,typeof(ConduitBridge),"ConduitUpdate",nameof(Bridge));
             Patch(harmony,typeof(ValveBase),"ConduitUpdate",nameof(Valve));
             Patch(harmony,typeof(ValveBase),"UpdateAnim",nameof(ValveVisual));
             Patch(harmony,typeof(OperationalValve),"UpdateAnim",nameof(ValveVisual));
+            harmony.Patch(AccessTools.Method(typeof(ConduitConsumer),"OnSpawn"),postfix:new HarmonyMethod(typeof(PressureDeviceGuards),nameof(InputSpawn)));
+            Patch(harmony,typeof(ConduitConsumer),"OnCleanUp",nameof(InputCleanup));
             Patch(harmony,typeof(ConduitConsumer),"Consume",nameof(Consumer));
             Patch(harmony,typeof(ConduitDispenser),"Dispense",nameof(Dispenser));
             Patch(harmony,typeof(Vent),"IsConnected",nameof(VentConnected));
@@ -91,9 +109,25 @@ namespace Baiye.PressureFlow
             var target=AccessTools.Method(type,method) ?? throw new InvalidOperationException("Pressure device hook missing: "+type.Name+"."+method);
             h.Patch(target,prefix:new HarmonyMethod(typeof(PressureDeviceGuards),prefix));
         }
-        static bool Consumer(ConduitConsumer __instance, ConduitType ___conduitType, int ___utilityCell,ref bool ___consumedLastTick)
+        static void InputSpawn(ConduitConsumer __instance,ConduitType ___conduitType)
+        {
+            if (___conduitType==ConduitType.Liquid) PressureDevices.TrackLiquidInput(__instance.gameObject,__instance,true);
+        }
+        static void InputCleanup(ConduitConsumer __instance,ConduitType ___conduitType)
+        {
+            if (___conduitType==ConduitType.Liquid) PressureDevices.TrackLiquidInput(__instance.gameObject,__instance,false);
+        }
+        // Limit only this Consume call to one vanilla packet. Native storage,
+        // element checks, germ splitting and slower consumption rates still apply.
+        public static float IntakeStep(float dt,float rate)
+            => rate*dt>PressureRules.BaseMass(false) ? PressureRules.BaseMass(false)/rate : dt;
+        static bool Consumer(ConduitConsumer __instance,ref float __0, ConduitType ___conduitType, int ___utilityCell,ref bool ___consumedLastTick)
         {
             if (PressureDevices.CanUse(__instance,___conduitType,___utilityCell)) return true;
+            if (___conduitType==ConduitType.Liquid && PressureRegistry.IsHigh(___conduitType,___utilityCell)) {
+                __0=IntakeStep(__0,__instance.ConsumptionRate);
+                return true;
+            }
             ___consumedLastTick=false; __instance.IsSatisfied=false; return false;
         }
         static bool Filter(ElementFilter __instance,ConduitPortInfo ___portInfo,int ___inputCell,int ___outputCell,int ___filteredCell)
@@ -101,7 +135,7 @@ namespace Baiye.PressureFlow
         static bool Conditioner(bool ___isLiquidConditioner,int ___cooledAirOutputCell,ConduitConsumer ___consumer,Operational ___operational)
         {
             var type=___isLiquidConditioner?ConduitType.Liquid:ConduitType.Gas;
-            if (!ReferenceEquals(___consumer,null) && !PressureRegistry.IsHigh(type,___cooledAirOutputCell) && !PressureRegistry.IsHigh(type,ConsumerCell(___consumer))) return true;
+            if (!ReferenceEquals(___consumer,null) && !PressureRegistry.IsHigh(type,___cooledAirOutputCell) && (___isLiquidConditioner || !PressureRegistry.IsHigh(type,ConsumerCell(___consumer)))) return true;
             ___operational?.SetActive(false); return false;
         }
         public static bool AllowEndpoint(object generic_item)
@@ -109,6 +143,8 @@ namespace Baiye.PressureFlow
             if (!(generic_item is FlowUtilityNetwork.IItem item) || item.EndpointType == Endpoint.Conduit) return true;
             if (item.ConduitType != ConduitType.Gas && item.ConduitType != ConduitType.Liquid) return true;
             if(PressureDevices.TryAdapterEndpoint(item,out bool allowed))return allowed;
+            if (item.ConduitType==ConduitType.Liquid && item.EndpointType==Endpoint.Sink &&
+                PressureRegistry.IsHigh(item.ConduitType,item.Cell) && PressureDevices.HasLiquidInput(item.GameObject,item.Cell)) return true;
             return PressureDevices.CanUse(item.GameObject,item.ConduitType,item.Cell);
         }
         static bool Dispenser(ConduitDispenser __instance, ConduitType ___conduitType, int ___utilityCell, ref bool ___blocked)

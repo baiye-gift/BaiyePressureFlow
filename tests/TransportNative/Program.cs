@@ -143,6 +143,23 @@ static partial class Program
     }
    } finally {combined.UnpatchAll(combined.Id);PressureDevices.Clear();}
   });
+  Test("overbuild preserves branch intent across preview cancellation and staged completion",()=>{
+   var m=ManagerFixture(42,43,44);var t=ConduitType.Liquid;
+   m.SetConnections(UtilityConnections.Right,42,true);m.SetConnections(UtilityConnections.Left|UtilityConnections.Right,43,true);m.SetConnections(UtilityConnections.Left,44,true);
+   PressureRegistry.RegisterPreview(t,43);
+   Assert(m.GetConnections(43,false)==(UtilityConnections.Left|UtilityConnections.Right),"preview erased existing branches from build input");
+   var tile=(KAnimGraphTileVisualizer)Empty(typeof(KAnimGraphTileVisualizer));tile.isPhysicalBuilding=true;
+   Assert(PressurePatches.TileAnimation(m,43,tile)=="LR","existing pipe vanished under replacement");
+   tile.isPhysicalBuilding=false;
+   Assert(PressurePatches.TileAnimation(m,43,tile)=="None","ghost drew illegal ordinary branches");
+   PressureRegistry.UnregisterPreview(t,43);
+   Assert(m.GetDisplayConnections(42)==UtilityConnections.Right,"cancel lost existing pipe");
+   PressureRegistry.RegisterPipe(t,42);PressureRegistry.RegisterPreview(t,43);
+   Assert(m.GetDisplayConnections(42)==UtilityConnections.Right,"pending replacement has a gap");
+   Assert(m.GetConnections(42,true)==0,"premature pressure connection");
+   PressureRegistry.UnregisterPreview(t,43);PressureRegistry.RegisterPipe(t,43);
+   Assert(m.GetConnections(42,true)==UtilityConnections.Right,"completed replacement did not reconnect");
+  });
   Test("planned high pipes retain raw visual intent without altering physical pressure identity",()=>{
    var register=AccessTools.Method(typeof(PressureRegistry),"RegisterPreview");var remove=AccessTools.Method(typeof(PressureRegistry),"UnregisterPreview");Assert(register!=null&&remove!=null,"planned pressure identity missing");
    var m=ManagerFixture(42,43,44);PressureRegistry.RegisterPipe(ConduitType.Liquid,42);m.SetConnections(UtilityConnections.Right,42,true);m.SetConnections(UtilityConnections.Left|UtilityConnections.Right,43,false);m.SetConnections(UtilityConnections.Left,44,false);

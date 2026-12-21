@@ -1,26 +1,23 @@
 <?xml version='1.0' encoding='utf-8'?>
 <spriter_data scml_version="1.0" generator="BaiyePressureFlow Original Art" generator_version="0.1.0">
   <folder id="0">
-    <file id="0" name="body_0.png" width="216" height="476" pivot_x="0.5" pivot_y="0.5" />
-    <file id="1" name="mechanism_0.png" width="88" height="117" pivot_x="0.5" pivot_y="0.5" />
-    <file id="2" name="ui_0.png" width="128" height="128" pivot_x="0.5" pivot_y="0.5" />
+    <file id="0" name="body_0.png" width="221" height="428" pivot_x="0.5" pivot_y="0.5" />
+    <file id="1" name="mechanism_0.png" width="90" height="162" pivot_x="0.5" pivot_y="0.5" />
+    <file id="2" name="ripple_0.png" width="109" height="32" pivot_x="0.5" pivot_y="0.5" />
+    <file id="3" name="sleeve_0.png" width="96" height="109" pivot_x="0.5" pivot_y="0.5" />
+    <file id="4" name="ui_0.png" width="128" height="128" pivot_x="0.5" pivot_y="0.5" />
+    <file id="5" name="planplace_0.png" width="120" height="234" pivot_x="0.5" pivot_y="0.5" />
   </folder>
   <entity id="0" name="baiye_pressure_liquid_pump">
     <animation id="0" name="place" length="80" interval="80" looping="false">
       <mainline>
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
-          <object_ref id="1" timeline="1" key="0" z_index="1" />
         </key>
       </mainline>
-      <timeline id="0" name="body">
+      <timeline id="0" name="planplace">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="102.34375" scale_x="0.390625" scale_y="0.390625" />
-        </key>
-      </timeline>
-      <timeline id="1" name="mechanism">
-        <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="-1.953125" y="113.867188" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="5" x="-0.585938" y="100.195312" scale_x="0.817057" scale_y="0.812967" />
         </key>
       </timeline>
     </animation>
@@ -29,16 +26,28 @@
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
           <object_ref id="1" timeline="1" key="0" z_index="1" />
+          <object_ref id="2" timeline="2" key="0" z_index="2" />
+          <object_ref id="3" timeline="3" key="0" z_index="3" />
         </key>
       </mainline>
       <timeline id="0" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="102.34375" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-0.390625" y="100.390625" scale_x="0.448954" scale_y="0.449036" />
         </key>
       </timeline>
-      <timeline id="1" name="mechanism">
+      <timeline id="1" name="ripple">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="-1.953125" y="113.867188" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-0.195312" y="122.65625" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="2" name="mechanism">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="118.75" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="3" name="sleeve">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="145.507812" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
     </animation>
@@ -47,16 +56,28 @@
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
           <object_ref id="1" timeline="1" key="0" z_index="1" />
+          <object_ref id="2" timeline="2" key="0" z_index="2" />
+          <object_ref id="3" timeline="3" key="0" z_index="3" />
         </key>
       </mainline>
       <timeline id="0" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="102.34375" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-0.390625" y="100.390625" scale_x="0.448954" scale_y="0.449036" />
         </key>
       </timeline>
-      <timeline id="1" name="mechanism">
+      <timeline id="1" name="ripple">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="-1.953125" y="113.867188" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-0.195312" y="122.65625" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="2" name="mechanism">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="118.75" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="3" name="sleeve">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="145.507812" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
     </animation>
@@ -65,16 +86,28 @@
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
           <object_ref id="1" timeline="1" key="0" z_index="1" />
+          <object_ref id="2" timeline="2" key="0" z_index="2" />
+          <object_ref id="3" timeline="3" key="0" z_index="3" />
         </key>
       </mainline>
       <timeline id="0" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="102.34375" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-0.390625" y="100.390625" scale_x="0.448954" scale_y="0.449036" />
         </key>
       </timeline>
-      <timeline id="1" name="mechanism">
+      <timeline id="1" name="ripple">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="-1.953125" y="113.867188" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-0.195312" y="122.65625" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="2" name="mechanism">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="118.75" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="3" name="sleeve">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="145.507812" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
     </animation>
@@ -86,7 +119,7 @@
       </mainline>
       <timeline id="0" name="ui">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="2" x="0" y="50" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="4" x="0" y="50" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
     </animation>
@@ -95,86 +128,154 @@
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
           <object_ref id="1" timeline="1" key="0" z_index="1" />
+          <object_ref id="2" timeline="2" key="0" z_index="2" />
+          <object_ref id="3" timeline="3" key="0" z_index="3" />
         </key>
         <key id="1" time="80">
           <object_ref id="0" timeline="0" key="1" z_index="0" />
           <object_ref id="1" timeline="1" key="1" z_index="1" />
+          <object_ref id="2" timeline="2" key="1" z_index="2" />
+          <object_ref id="3" timeline="3" key="1" z_index="3" />
         </key>
         <key id="2" time="160">
           <object_ref id="0" timeline="0" key="2" z_index="0" />
           <object_ref id="1" timeline="1" key="2" z_index="1" />
+          <object_ref id="2" timeline="2" key="2" z_index="2" />
+          <object_ref id="3" timeline="3" key="2" z_index="3" />
         </key>
         <key id="3" time="240">
           <object_ref id="0" timeline="0" key="3" z_index="0" />
           <object_ref id="1" timeline="1" key="3" z_index="1" />
+          <object_ref id="2" timeline="2" key="3" z_index="2" />
+          <object_ref id="3" timeline="3" key="3" z_index="3" />
         </key>
         <key id="4" time="320">
           <object_ref id="0" timeline="0" key="4" z_index="0" />
           <object_ref id="1" timeline="1" key="4" z_index="1" />
+          <object_ref id="2" timeline="2" key="4" z_index="2" />
+          <object_ref id="3" timeline="3" key="4" z_index="3" />
         </key>
         <key id="5" time="400">
           <object_ref id="0" timeline="0" key="5" z_index="0" />
           <object_ref id="1" timeline="1" key="5" z_index="1" />
+          <object_ref id="2" timeline="2" key="5" z_index="2" />
+          <object_ref id="3" timeline="3" key="5" z_index="3" />
         </key>
         <key id="6" time="480">
           <object_ref id="0" timeline="0" key="6" z_index="0" />
           <object_ref id="1" timeline="1" key="6" z_index="1" />
+          <object_ref id="2" timeline="2" key="6" z_index="2" />
+          <object_ref id="3" timeline="3" key="6" z_index="3" />
         </key>
         <key id="7" time="560">
           <object_ref id="0" timeline="0" key="7" z_index="0" />
           <object_ref id="1" timeline="1" key="7" z_index="1" />
+          <object_ref id="2" timeline="2" key="7" z_index="2" />
+          <object_ref id="3" timeline="3" key="7" z_index="3" />
         </key>
       </mainline>
       <timeline id="0" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="102.34375" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-0.390625" y="100.390625" scale_x="0.448954" scale_y="0.449036" />
         </key>
         <key id="1" time="80" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="102.34375" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-0.390625" y="100.390625" scale_x="0.448954" scale_y="0.449036" />
         </key>
         <key id="2" time="160" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="102.34375" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-0.390625" y="100.390625" scale_x="0.448954" scale_y="0.449036" />
         </key>
         <key id="3" time="240" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="102.34375" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-0.390625" y="100.390625" scale_x="0.448954" scale_y="0.449036" />
         </key>
         <key id="4" time="320" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="102.34375" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-0.390625" y="100.390625" scale_x="0.448954" scale_y="0.449036" />
         </key>
         <key id="5" time="400" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="102.34375" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-0.390625" y="100.390625" scale_x="0.448954" scale_y="0.449036" />
         </key>
         <key id="6" time="480" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="102.34375" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-0.390625" y="100.390625" scale_x="0.448954" scale_y="0.449036" />
         </key>
         <key id="7" time="560" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="102.34375" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-0.390625" y="100.390625" scale_x="0.448954" scale_y="0.449036" />
         </key>
       </timeline>
-      <timeline id="1" name="mechanism">
+      <timeline id="1" name="ripple">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="-1.953125" y="113.867188" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-0.195312" y="122.65625" scale_x="0.390625" scale_y="0.390625" />
         </key>
         <key id="1" time="80" curve_type="instant">
-          <object folder="0" file="1" x="-1.953125" y="116.342061" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-0.195312" y="121.524879" scale_x="0.390625" scale_y="0.390625" />
         </key>
         <key id="2" time="160" curve_type="instant">
-          <object folder="0" file="1" x="-1.953125" y="117.367188" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-0.195312" y="121.05625" scale_x="0.390625" scale_y="0.390625" />
         </key>
         <key id="3" time="240" curve_type="instant">
-          <object folder="0" file="1" x="-1.953125" y="116.342061" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-0.195312" y="121.524879" scale_x="0.390625" scale_y="0.390625" />
         </key>
         <key id="4" time="320" curve_type="instant">
-          <object folder="0" file="1" x="-1.953125" y="113.867188" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-0.195312" y="122.65625" scale_x="0.390625" scale_y="0.390625" />
         </key>
         <key id="5" time="400" curve_type="instant">
-          <object folder="0" file="1" x="-1.953125" y="111.392314" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-0.195312" y="123.787621" scale_x="0.390625" scale_y="0.390625" />
         </key>
         <key id="6" time="480" curve_type="instant">
-          <object folder="0" file="1" x="-1.953125" y="110.367188" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-0.195312" y="124.25625" scale_x="0.390625" scale_y="0.390625" />
         </key>
         <key id="7" time="560" curve_type="instant">
-          <object folder="0" file="1" x="-1.953125" y="111.392314" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-0.195312" y="123.787621" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="2" name="mechanism">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="118.75" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="1" time="80" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="125.821068" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="2" time="160" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="128.75" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="3" time="240" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="125.821068" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="4" time="320" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="118.75" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="5" time="400" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="111.678932" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="6" time="480" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="108.75" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="7" time="560" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="111.678932" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="3" name="sleeve">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="145.507812" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="1" time="80" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="145.507812" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="2" time="160" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="145.507812" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="3" time="240" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="145.507812" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="4" time="320" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="145.507812" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="5" time="400" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="145.507812" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="6" time="480" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="145.507812" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="7" time="560" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="145.507812" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
     </animation>
@@ -183,36 +284,64 @@
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
           <object_ref id="1" timeline="1" key="0" z_index="1" />
+          <object_ref id="2" timeline="2" key="0" z_index="2" />
+          <object_ref id="3" timeline="3" key="0" z_index="3" />
         </key>
         <key id="1" time="80">
           <object_ref id="0" timeline="0" key="1" z_index="0" />
           <object_ref id="1" timeline="1" key="1" z_index="1" />
+          <object_ref id="2" timeline="2" key="1" z_index="2" />
+          <object_ref id="3" timeline="3" key="1" z_index="3" />
         </key>
         <key id="2" time="160">
           <object_ref id="0" timeline="0" key="2" z_index="0" />
           <object_ref id="1" timeline="1" key="2" z_index="1" />
+          <object_ref id="2" timeline="2" key="2" z_index="2" />
+          <object_ref id="3" timeline="3" key="2" z_index="3" />
         </key>
       </mainline>
       <timeline id="0" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="102.34375" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-0.390625" y="100.390625" scale_x="0.448954" scale_y="0.449036" />
         </key>
         <key id="1" time="80" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="102.34375" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-0.390625" y="100.390625" scale_x="0.448954" scale_y="0.449036" />
         </key>
         <key id="2" time="160" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="102.34375" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-0.390625" y="100.390625" scale_x="0.448954" scale_y="0.449036" />
         </key>
       </timeline>
-      <timeline id="1" name="mechanism">
+      <timeline id="1" name="ripple">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="-1.953125" y="113.867188" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-0.195312" y="122.65625" scale_x="0.390625" scale_y="0.390625" />
         </key>
         <key id="1" time="80" curve_type="instant">
-          <object folder="0" file="1" x="-1.953125" y="116.342061" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-0.195312" y="121.524879" scale_x="0.390625" scale_y="0.390625" />
         </key>
         <key id="2" time="160" curve_type="instant">
-          <object folder="0" file="1" x="-1.953125" y="117.367188" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-0.195312" y="121.05625" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="2" name="mechanism">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="118.75" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="1" time="80" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="125.821068" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="2" time="160" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="128.75" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="3" name="sleeve">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="145.507812" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="1" time="80" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="145.507812" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="2" time="160" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="145.507812" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
     </animation>
@@ -221,36 +350,64 @@
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
           <object_ref id="1" timeline="1" key="0" z_index="1" />
+          <object_ref id="2" timeline="2" key="0" z_index="2" />
+          <object_ref id="3" timeline="3" key="0" z_index="3" />
         </key>
         <key id="1" time="80">
           <object_ref id="0" timeline="0" key="1" z_index="0" />
           <object_ref id="1" timeline="1" key="1" z_index="1" />
+          <object_ref id="2" timeline="2" key="1" z_index="2" />
+          <object_ref id="3" timeline="3" key="1" z_index="3" />
         </key>
         <key id="2" time="160">
           <object_ref id="0" timeline="0" key="2" z_index="0" />
           <object_ref id="1" timeline="1" key="2" z_index="1" />
+          <object_ref id="2" timeline="2" key="2" z_index="2" />
+          <object_ref id="3" timeline="3" key="2" z_index="3" />
         </key>
       </mainline>
       <timeline id="0" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="102.34375" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-0.390625" y="100.390625" scale_x="0.448954" scale_y="0.449036" />
         </key>
         <key id="1" time="80" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="102.34375" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-0.390625" y="100.390625" scale_x="0.448954" scale_y="0.449036" />
         </key>
         <key id="2" time="160" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="102.34375" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-0.390625" y="100.390625" scale_x="0.448954" scale_y="0.449036" />
         </key>
       </timeline>
-      <timeline id="1" name="mechanism">
+      <timeline id="1" name="ripple">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="-1.953125" y="117.367188" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-0.195312" y="121.05625" scale_x="0.390625" scale_y="0.390625" />
         </key>
         <key id="1" time="80" curve_type="instant">
-          <object folder="0" file="1" x="-1.953125" y="116.342061" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-0.195312" y="121.524879" scale_x="0.390625" scale_y="0.390625" />
         </key>
         <key id="2" time="160" curve_type="instant">
-          <object folder="0" file="1" x="-1.953125" y="113.867188" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-0.195312" y="122.65625" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="2" name="mechanism">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="128.75" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="1" time="80" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="125.821068" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="2" time="160" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="118.75" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="3" name="sleeve">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="145.507812" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="1" time="80" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="145.507812" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="2" time="160" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="145.507812" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
     </animation>
@@ -259,86 +416,154 @@
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
           <object_ref id="1" timeline="1" key="0" z_index="1" />
+          <object_ref id="2" timeline="2" key="0" z_index="2" />
+          <object_ref id="3" timeline="3" key="0" z_index="3" />
         </key>
         <key id="1" time="80">
           <object_ref id="0" timeline="0" key="1" z_index="0" />
           <object_ref id="1" timeline="1" key="1" z_index="1" />
+          <object_ref id="2" timeline="2" key="1" z_index="2" />
+          <object_ref id="3" timeline="3" key="1" z_index="3" />
         </key>
         <key id="2" time="160">
           <object_ref id="0" timeline="0" key="2" z_index="0" />
           <object_ref id="1" timeline="1" key="2" z_index="1" />
+          <object_ref id="2" timeline="2" key="2" z_index="2" />
+          <object_ref id="3" timeline="3" key="2" z_index="3" />
         </key>
         <key id="3" time="240">
           <object_ref id="0" timeline="0" key="3" z_index="0" />
           <object_ref id="1" timeline="1" key="3" z_index="1" />
+          <object_ref id="2" timeline="2" key="3" z_index="2" />
+          <object_ref id="3" timeline="3" key="3" z_index="3" />
         </key>
         <key id="4" time="320">
           <object_ref id="0" timeline="0" key="4" z_index="0" />
           <object_ref id="1" timeline="1" key="4" z_index="1" />
+          <object_ref id="2" timeline="2" key="4" z_index="2" />
+          <object_ref id="3" timeline="3" key="4" z_index="3" />
         </key>
         <key id="5" time="400">
           <object_ref id="0" timeline="0" key="5" z_index="0" />
           <object_ref id="1" timeline="1" key="5" z_index="1" />
+          <object_ref id="2" timeline="2" key="5" z_index="2" />
+          <object_ref id="3" timeline="3" key="5" z_index="3" />
         </key>
         <key id="6" time="480">
           <object_ref id="0" timeline="0" key="6" z_index="0" />
           <object_ref id="1" timeline="1" key="6" z_index="1" />
+          <object_ref id="2" timeline="2" key="6" z_index="2" />
+          <object_ref id="3" timeline="3" key="6" z_index="3" />
         </key>
         <key id="7" time="560">
           <object_ref id="0" timeline="0" key="7" z_index="0" />
           <object_ref id="1" timeline="1" key="7" z_index="1" />
+          <object_ref id="2" timeline="2" key="7" z_index="2" />
+          <object_ref id="3" timeline="3" key="7" z_index="3" />
         </key>
       </mainline>
       <timeline id="0" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="102.34375" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-0.390625" y="100.390625" scale_x="0.448954" scale_y="0.449036" />
         </key>
         <key id="1" time="80" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="102.34375" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-0.390625" y="100.390625" scale_x="0.448954" scale_y="0.449036" />
         </key>
         <key id="2" time="160" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="102.34375" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-0.390625" y="100.390625" scale_x="0.448954" scale_y="0.449036" />
         </key>
         <key id="3" time="240" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="102.34375" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-0.390625" y="100.390625" scale_x="0.448954" scale_y="0.449036" />
         </key>
         <key id="4" time="320" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="102.34375" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-0.390625" y="100.390625" scale_x="0.448954" scale_y="0.449036" />
         </key>
         <key id="5" time="400" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="102.34375" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-0.390625" y="100.390625" scale_x="0.448954" scale_y="0.449036" />
         </key>
         <key id="6" time="480" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="102.34375" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-0.390625" y="100.390625" scale_x="0.448954" scale_y="0.449036" />
         </key>
         <key id="7" time="560" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="102.34375" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-0.390625" y="100.390625" scale_x="0.448954" scale_y="0.449036" />
         </key>
       </timeline>
-      <timeline id="1" name="mechanism">
+      <timeline id="1" name="ripple">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="-1.953125" y="113.867188" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-0.195312" y="122.65625" scale_x="0.390625" scale_y="0.390625" />
         </key>
         <key id="1" time="80" curve_type="instant">
-          <object folder="0" file="1" x="-1.953125" y="116.342061" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-0.195312" y="121.524879" scale_x="0.390625" scale_y="0.390625" />
         </key>
         <key id="2" time="160" curve_type="instant">
-          <object folder="0" file="1" x="-1.953125" y="117.367188" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-0.195312" y="121.05625" scale_x="0.390625" scale_y="0.390625" />
         </key>
         <key id="3" time="240" curve_type="instant">
-          <object folder="0" file="1" x="-1.953125" y="116.342061" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-0.195312" y="121.524879" scale_x="0.390625" scale_y="0.390625" />
         </key>
         <key id="4" time="320" curve_type="instant">
-          <object folder="0" file="1" x="-1.953125" y="113.867188" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-0.195312" y="122.65625" scale_x="0.390625" scale_y="0.390625" />
         </key>
         <key id="5" time="400" curve_type="instant">
-          <object folder="0" file="1" x="-1.953125" y="111.392314" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-0.195312" y="123.787621" scale_x="0.390625" scale_y="0.390625" />
         </key>
         <key id="6" time="480" curve_type="instant">
-          <object folder="0" file="1" x="-1.953125" y="110.367188" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-0.195312" y="124.25625" scale_x="0.390625" scale_y="0.390625" />
         </key>
         <key id="7" time="560" curve_type="instant">
-          <object folder="0" file="1" x="-1.953125" y="111.392314" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-0.195312" y="123.787621" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="2" name="mechanism">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="118.75" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="1" time="80" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="125.821068" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="2" time="160" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="128.75" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="3" time="240" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="125.821068" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="4" time="320" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="118.75" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="5" time="400" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="111.678932" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="6" time="480" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="108.75" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="7" time="560" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="111.678932" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="3" name="sleeve">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="145.507812" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="1" time="80" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="145.507812" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="2" time="160" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="145.507812" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="3" time="240" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="145.507812" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="4" time="320" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="145.507812" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="5" time="400" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="145.507812" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="6" time="480" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="145.507812" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="7" time="560" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="145.507812" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
     </animation>
@@ -347,86 +572,154 @@
         <key id="0" time="0">
           <object_ref id="0" timeline="0" key="0" z_index="0" />
           <object_ref id="1" timeline="1" key="0" z_index="1" />
+          <object_ref id="2" timeline="2" key="0" z_index="2" />
+          <object_ref id="3" timeline="3" key="0" z_index="3" />
         </key>
         <key id="1" time="80">
           <object_ref id="0" timeline="0" key="1" z_index="0" />
           <object_ref id="1" timeline="1" key="1" z_index="1" />
+          <object_ref id="2" timeline="2" key="1" z_index="2" />
+          <object_ref id="3" timeline="3" key="1" z_index="3" />
         </key>
         <key id="2" time="160">
           <object_ref id="0" timeline="0" key="2" z_index="0" />
           <object_ref id="1" timeline="1" key="2" z_index="1" />
+          <object_ref id="2" timeline="2" key="2" z_index="2" />
+          <object_ref id="3" timeline="3" key="2" z_index="3" />
         </key>
         <key id="3" time="240">
           <object_ref id="0" timeline="0" key="3" z_index="0" />
           <object_ref id="1" timeline="1" key="3" z_index="1" />
+          <object_ref id="2" timeline="2" key="3" z_index="2" />
+          <object_ref id="3" timeline="3" key="3" z_index="3" />
         </key>
         <key id="4" time="320">
           <object_ref id="0" timeline="0" key="4" z_index="0" />
           <object_ref id="1" timeline="1" key="4" z_index="1" />
+          <object_ref id="2" timeline="2" key="4" z_index="2" />
+          <object_ref id="3" timeline="3" key="4" z_index="3" />
         </key>
         <key id="5" time="400">
           <object_ref id="0" timeline="0" key="5" z_index="0" />
           <object_ref id="1" timeline="1" key="5" z_index="1" />
+          <object_ref id="2" timeline="2" key="5" z_index="2" />
+          <object_ref id="3" timeline="3" key="5" z_index="3" />
         </key>
         <key id="6" time="480">
           <object_ref id="0" timeline="0" key="6" z_index="0" />
           <object_ref id="1" timeline="1" key="6" z_index="1" />
+          <object_ref id="2" timeline="2" key="6" z_index="2" />
+          <object_ref id="3" timeline="3" key="6" z_index="3" />
         </key>
         <key id="7" time="560">
           <object_ref id="0" timeline="0" key="7" z_index="0" />
           <object_ref id="1" timeline="1" key="7" z_index="1" />
+          <object_ref id="2" timeline="2" key="7" z_index="2" />
+          <object_ref id="3" timeline="3" key="7" z_index="3" />
         </key>
       </mainline>
       <timeline id="0" name="body">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="102.34375" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-0.390625" y="100.390625" scale_x="0.448954" scale_y="0.449036" />
         </key>
         <key id="1" time="80" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="102.34375" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-0.390625" y="100.390625" scale_x="0.448954" scale_y="0.449036" />
         </key>
         <key id="2" time="160" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="102.34375" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-0.390625" y="100.390625" scale_x="0.448954" scale_y="0.449036" />
         </key>
         <key id="3" time="240" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="102.34375" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-0.390625" y="100.390625" scale_x="0.448954" scale_y="0.449036" />
         </key>
         <key id="4" time="320" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="102.34375" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-0.390625" y="100.390625" scale_x="0.448954" scale_y="0.449036" />
         </key>
         <key id="5" time="400" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="102.34375" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-0.390625" y="100.390625" scale_x="0.448954" scale_y="0.449036" />
         </key>
         <key id="6" time="480" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="102.34375" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-0.390625" y="100.390625" scale_x="0.448954" scale_y="0.449036" />
         </key>
         <key id="7" time="560" curve_type="instant">
-          <object folder="0" file="0" x="0.0" y="102.34375" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="0" x="-0.390625" y="100.390625" scale_x="0.448954" scale_y="0.449036" />
         </key>
       </timeline>
-      <timeline id="1" name="mechanism">
+      <timeline id="1" name="ripple">
         <key id="0" time="0" curve_type="instant">
-          <object folder="0" file="1" x="-1.953125" y="113.867188" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-0.195312" y="122.65625" scale_x="0.390625" scale_y="0.390625" />
         </key>
         <key id="1" time="80" curve_type="instant">
-          <object folder="0" file="1" x="-1.953125" y="116.342061" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-0.195312" y="121.524879" scale_x="0.390625" scale_y="0.390625" />
         </key>
         <key id="2" time="160" curve_type="instant">
-          <object folder="0" file="1" x="-1.953125" y="117.367188" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-0.195312" y="121.05625" scale_x="0.390625" scale_y="0.390625" />
         </key>
         <key id="3" time="240" curve_type="instant">
-          <object folder="0" file="1" x="-1.953125" y="116.342061" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-0.195312" y="121.524879" scale_x="0.390625" scale_y="0.390625" />
         </key>
         <key id="4" time="320" curve_type="instant">
-          <object folder="0" file="1" x="-1.953125" y="113.867188" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-0.195312" y="122.65625" scale_x="0.390625" scale_y="0.390625" />
         </key>
         <key id="5" time="400" curve_type="instant">
-          <object folder="0" file="1" x="-1.953125" y="111.392314" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-0.195312" y="123.787621" scale_x="0.390625" scale_y="0.390625" />
         </key>
         <key id="6" time="480" curve_type="instant">
-          <object folder="0" file="1" x="-1.953125" y="110.367188" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-0.195312" y="124.25625" scale_x="0.390625" scale_y="0.390625" />
         </key>
         <key id="7" time="560" curve_type="instant">
-          <object folder="0" file="1" x="-1.953125" y="111.392314" scale_x="0.390625" scale_y="0.390625" />
+          <object folder="0" file="2" x="-0.195312" y="123.787621" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="2" name="mechanism">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="118.75" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="1" time="80" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="125.821068" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="2" time="160" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="128.75" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="3" time="240" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="125.821068" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="4" time="320" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="118.75" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="5" time="400" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="111.678932" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="6" time="480" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="108.75" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="7" time="560" curve_type="instant">
+          <object folder="0" file="1" x="0.0" y="111.678932" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+      </timeline>
+      <timeline id="3" name="sleeve">
+        <key id="0" time="0" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="145.507812" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="1" time="80" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="145.507812" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="2" time="160" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="145.507812" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="3" time="240" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="145.507812" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="4" time="320" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="145.507812" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="5" time="400" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="145.507812" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="6" time="480" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="145.507812" scale_x="0.390625" scale_y="0.390625" />
+        </key>
+        <key id="7" time="560" curve_type="instant">
+          <object folder="0" file="3" x="0.0" y="145.507812" scale_x="0.390625" scale_y="0.390625" />
         </key>
       </timeline>
     </animation>

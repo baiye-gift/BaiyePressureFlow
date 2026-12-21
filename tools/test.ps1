@@ -5,7 +5,14 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $suites = if ($Suite -eq 'All') { @('Regression','Native','TransportNative') } else { @($Suite) }
-foreach ($name in $suites) {
-    & $Sdk run --project (Join-Path $root "tests/$name/$name.csproj") -c Release
-    if ($LASTEXITCODE -ne 0) { throw "$name tests failed ($LASTEXITCODE)." }
+# Keep Harmony detours active when the test host warms up native graph methods.
+$previousTiering = $env:DOTNET_TieredCompilation
+try {
+    $env:DOTNET_TieredCompilation = '0'
+    foreach ($name in $suites) {
+        & $Sdk run --project (Join-Path $root "tests/$name/$name.csproj") -c Release
+        if ($LASTEXITCODE -ne 0) { throw "$name tests failed ($LASTEXITCODE)." }
+    }
+} finally {
+    $env:DOTNET_TieredCompilation = $previousTiering
 }

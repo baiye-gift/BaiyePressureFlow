@@ -92,6 +92,7 @@ def decode_frame(frame,build,atlas,size):
         b,_=geometry(part,build); f=part[4]; cx,cy,w,h=b[3:7]
         uv=tuple(round(v*n) for v,n in zip(b[-4:],(atlas.width,atlas.height,atlas.width,atlas.height)))
         im=atlas.crop(uv);pw,ph=im.size
+        im.putalpha(im.getchannel("A").point(lambda v:round(v*f[0]*f[3])))
         aa=1.28*f[4]*w/pw;bb=1.28*f[6]*h/ph
         cc=1.28*(f[4]*(cx-w/2)+f[6]*(cy-h/2)+f[8])+size[0]/2
         dd=1.28*f[5]*w/pw;ee=1.28*f[7]*h/ph
@@ -141,6 +142,14 @@ def verify(name,kind):
     check(Image.open(source/'ui_0.png').size==(128,128),'UI icon dimensions')
     w,h=SIZES[kind]
     for clip,(_,frames) in native.items():
+        if (clip=='place' or clip.endswith('_place')):
+            check(len(frames)==1 and len(frames[0])==1 and hashes[frames[0][0][0]].startswith('plan'), 'missing separate plan: '+name+'/'+clip)
+            plan=decode_frame(frames[0],build,atlas,(256*w,256*h))
+            alpha=plan.getchannel('A')
+            uv=geometry(frames[0][0],build)[0][-4:]
+            raw=atlas.crop(tuple(round(t*n) for t,n in zip(uv,atlas.size*2))).getchannel('A')
+            check(180<=raw.getextrema()[1]<=220 and sum(alpha.histogram()[30:90])>500, 'white outline and translucent fill '+name+'/'+clip)
+            check(all(ImageChops.multiply(ImageChops.invert(plan.getchannel(c)),alpha).getextrema()[1]<8 for c in 'RGB'),'colored plan: '+name+'/'+clip)
         check(bool(frames),'empty native clip '+clip)
         for frame in frames:
             check(bool(frame),'empty native frame '+clip)
@@ -155,14 +164,26 @@ def verify(name,kind):
                 check(atlas.crop(uv).getchannel('A').getbbox() is not None or
                       (hashes.get(part[0])=='leak_ceiling' and part[1]==3),
                       'empty compiled UV crop outside native emission end frame')
+    if name in ('baiye_pressure_liquid_pump','baiye_pressure_liquid_pipe'):
+        frame=decode_frame(native['place'][1][0],build,atlas,(256,SIZES[kind][1]*256))
+        check(25<frame.getpixel((128,128))[3]<255,'missing translucent placement ghost')
+        if kind=='pipe':
+            for state in ('None','None_place','place'):
+                alpha=decode_frame(native[state][1][0],build,atlas,(256,256)).getchannel('A')
+                left,top,right,bottom=alpha.point(lambda a:255 if a>=25 else 0).getbbox()
+                check(68<=right-left<=82 and 68<=bottom-top<=82,'isolated liquid fitting must match pipe width: '+state)
+                check(abs(left+right-256)<=3 and abs(top+bottom-256)<=3,'isolated fitting misaligned')
+            check(native['None_place'][1]==native['place'][1],'isolated blueprint mismatch')
     if kind=='pump':
         check({'working_pre','working_loop','working_pst'}<=clips.keys(),'native pump states')
+        for tag in ('mechanism','bellows' if 'gas' in name else 'ripple'):
+            check(len({str(next(v for v in frame if hashes[v[0]]==tag)) for frame in native['working_loop'][1]})>3,'static pump part '+tag)
         check(len(native['working_loop'][1])==8,'pump mechanical loop frames')
         for idle_clip in ('off','on','idle'):
             check(len(native[idle_clip][1])==1,'powered idle must not run the pump mechanism')
         check(len({str(f) for f in native['working_loop'][1]})>3,'pump working part does not move')
     if kind in ('pump','shutoff','vent','thermostat'):
-        signal=decode_frame(native['place'][1][0],build,atlas,(256*SIZES[kind][0],256*SIZES[kind][1])).getchannel('A')
+        signal=decode_frame(native['off'][1][0],build,atlas,(256*SIZES[kind][0],256*SIZES[kind][1])).getchannel('A')
         sx,sy=128,signal.height-128
         check(signal.getpixel((sx,sy))>=200,'automation center outside hardware: '+name)
         check(sum(signal.getpixel((x,y))>=200 for x in range(sx-12,sx+13) for y in range(sy-12,sy+13))>=600,
@@ -174,14 +195,14 @@ def verify(name,kind):
     if kind=='shutoff':
         check('on_flow' in native,'native powered shutoff working clip missing')
     if kind in ('valve','shutoff'):
-        casing=[part for part in native['place'][1][0] if hashes.get(part[0])=='body']
+        casing=[part for part in native['off'][1][0] if hashes.get(part[0])=='body']
         face=decode_frame(casing,build,atlas,(512,256)).getchannel('A')
         check(all(face.getpixel((x,y))>=200 for x in range(100,157,8) for y in range(96,161,8)),
               'automation cell center must sit inside the solid valve casing: '+name)
         opened=decode_frame(native['on'][1][0],build,atlas,(512,256))
         closed=decode_frame(native['off'][1][0],build,atlas,(512,256))
-        check(ImageChops.difference(opened,closed).getbbox() is not None,'valve open and closed poses are identical: '+name)
-        pipes=[part for part in native['place'][1][0] if hashes.get(part[0])=='conduit']
+        check(ImageChops.difference(opened.convert('RGB'),closed.convert('RGB')).getbbox() is not None,'valve open and closed poses are identical: '+name)
+        pipes=[part for part in native['off'][1][0] if hashes.get(part[0])=='conduit']
         check(bool(pipes),'valve conduit must remain separate from the signal casing')
         hardware=decode_frame(pipes,build,atlas,(512,256)).getchannel('A')
         for x in (128,384):
@@ -199,6 +220,11 @@ def verify(name,kind):
             check(all(hashes.get(p[0])!='leak_ceiling' for frame in native[clip][1] for p in frame),'vent falsely emits while idle')
     if kind=='pipe':
         for mask in range(16):
+            planned=native[native_name(mask)+'_place'][1][0]
+            finished=native[native_name(mask)][1][0]
+            ghost=decode_frame(planned,build,atlas,(256,256)).getchannel('A')
+            for bit,xy in ((1,(2,128)),(2,(253,128)),(4,(128,253)),(8,(128,2))):
+                check((ghost.getpixel(xy)>20)==bool(mask&bit),'wrong blueprint connection '+name+'/'+native_name(mask))
             check(f'mask_{mask}' in clips,'missing pipe mask')
             check(native_name(mask) in clips and native_name(mask)+'_place' in clips,'native graph clip')
             parts=native[f'mask_{mask}'][1][0]
@@ -211,7 +237,7 @@ def verify(name,kind):
                     edge={'west':b[0],'east':b[2],'south':b[1],'north':b[3]}[side]
                     check(abs(edge-{'west':-.5,'east':.5,'south':0,'north':1}[side])<.0001,'pipe arm seam')
             check(parts==native[native_name(mask)][1][0],'native clip mapping mismatch')
-        check(len(files)<=12,'pipe must share arms and canonical junction cores in one atlas')
+        check(sum(not file['name'].startswith('plan') for file in files.values())<=12,'pipe must share arms and canonical junction cores in one atlas')
     if kind=='adapter':
         check({'arrow_ltr','arrow_rtl','arrow_neutral'}<=clips.keys(),'adapter arrow clips')
         for clip in ('arrow_ltr','arrow_rtl','arrow_neutral'):
@@ -219,6 +245,11 @@ def verify(name,kind):
             check({'port_high','port_low'}<=names,'fixed HP/LP marks missing')
             check('arrow' in names,'arrow symbol missing')
         check(native['arrow_ltr'][1]!=native['arrow_rtl'][1],'direction arrows identical')
+        for direction in ('arrow_ltr','arrow_rtl'):
+            poses=[native[direction+suffix][1][0] for suffix in ('','_flow','_blocked')]
+            check(len(set(map(str,poses)))==3,'needle poses collapsed')
+            for tag in ('arrow','port_high','port_low'):
+                check(len({str(next(v for v in pose if hashes[v[0]]==tag)) for pose in poses})==1,'gauge moved a fixed mark')
         # Check actual native port sprite bounds contain their own cell center.
         frame=native['arrow_neutral'][1][0]
         for symbol,x in (('port_high',-.5),('port_low',.5)):
@@ -235,13 +266,13 @@ def verify(name,kind):
         required=BASE|{'heating','cooling','passthrough','blocked'}
         check(set(native)==required,'thermostat static clip contract')
         fixed={'port_input','port_output','direction'}
-        reference={hashes.get(p[0]):p for p in native['place'][1][0] if hashes.get(p[0]) in fixed}
+        reference={hashes.get(p[0]):p for p in native['off'][1][0] if hashes.get(p[0]) in fixed}
         check(set(reference)==fixed,'thermostat permanent directional symbols')
         for clip,(_,frames) in native.items():
             check(len(frames)==1,'thermostat must never have ambient animation')
-            if clip!='ui':
+            if clip not in ('ui','place'):
                 current={hashes.get(p[0]):p for p in frames[0] if hashes.get(p[0]) in fixed}
-                check(current==reference,'thermostat flow marks changed with state')
+                check({k:(v[:4],v[4][4:]) for k,v in current.items()}=={k:(v[:4],v[4][4:]) for k,v in reference.items()},'thermostat flow marks changed with state')
         for symbol,x in (('port_input',-.5),('port_output',.5)):
             _,b=geometry(reference[symbol],build)
             check(b[0]<=x<=b[2] and b[1]<=.5<=b[3],'thermostat mark must cover actual port cell')
@@ -308,10 +339,43 @@ def verify_medium_shapes():
         check(intersection/union<.8,'gas/liquid must differ in silhouette at32px, not only in glyph/color: '+clip)
 
 
+def catalogue():
+    canvas=Image.new('RGB',(1380,782),'#292738')
+    d=ImageDraw.Draw(canvas)
+    def write(x,y,text,size,col='#FFE7BE',anchor='lm'):
+        d.text((x,y),text,font=ImageFont.truetype('C:/Windows/Fonts/msyhbd.ttc',size),fill=col,anchor=anchor)
+    write(42,53,'白楪   /   紧凑高压输运',34)
+    write(1335,55,'0.3.2      ·      编译资源预览',21,'#DBCFBE','rm')
+    for row,medium in enumerate(('liquid','gas')):
+        top=101+row*332
+        accent=('#67E4DC','#FFB356')[row]
+        d.line((42,top,1336,top),fill='#514958',width=2)
+        write(44,top+36,('液体输运','气体输运')[row],21,accent)
+        for kind,x,y,width,title,clip in [
+            ('pump',132,top+175,119,'两格泵','working_loop'),
+            ('pipe',309,top+115,128,'高压管','LU'),
+            ('bridge',309,top+239,212,'管桥','on'),
+            ('valve',542,top+105,205,'调节阀','open'),
+            ('shutoff',542,top+246,205,'开关阀','open'),
+            ('adapter',780,top+171,252,'转接头','arrow_ltr_flow'),
+            ('vent',996,top+171,128,'排口','open'),
+            ('thermostat',1221,top+171,255,'恒温器','heating' if not row else 'cooling')]:
+            name='baiye_pressure_'+medium+'_'+kind
+            dest=ROOT/'anim/assets'/name
+            native,_=read_anim(dest/(name+'_anim.bytes'))
+            count=len(ET.parse(ROOT/'art/source'/name/(name+'.scml')).findall('folder/file'))
+            b=read_build(dest/(name+'_build.bytes'),count)
+            im=decode_frame(native[clip][1][0],b,Image.open(dest/(name+'.png')),tuple(256*n for n in SIZES[kind]))
+            im=im.resize((width,round(im.height*width/im.width)),Image.Resampling.LANCZOS)
+            canvas.paste(im,(x-width//2,y-im.height//2),im)
+            write(x,y+im.height//2+11,title,16,'#CFCAD5','mm')
+    canvas.save(ROOT/'docs/workshop-catalogue.png')
+
 def main():
     check((ROOT/'art/palette.json').is_file(),'missing art/palette.json')
     report=[verify(f'baiye_pressure_{medium}_{kind}',kind) for medium in ('liquid','gas') for kind in SIZES]
     verify_medium_shapes()
+    catalogue()
     # Assemble only decoded compiled frames on the same cell grid. This exposes
     # registration/rotation errors that a cropped standalone icon can conceal.
     alignment=Image.new('RGB',(1600,1000),'#282C35');ad=ImageDraw.Draw(alignment)

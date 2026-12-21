@@ -47,12 +47,15 @@ namespace Baiye.PressureFlow
             bool signal=spec.Kind==PressureKind.Pump||spec.Kind==PressureKind.Shutoff||spec.Kind==PressureKind.Vent||spec.Kind==PressureKind.Thermostat;
             def.LogicInputPorts=signal?LogicOperationalController.CreateSingleInputPortList(new CellOffset(0,0)):null;
             def.LogicOutputPorts=null;
-            if(spec.Kind!=PressureKind.Pipe){var overlay=gas?OverlayScreen.GasVentIDs:OverlayScreen.LiquidVentIDs;if(!overlay.Contains(spec.Id))GeneratedBuildings.RegisterWithOverlay(overlay,spec.Id);}
+            // Native configs registered their original IDs before PrefabID changed.
+            // Register both the completed and UnderConstruction tags for our own ID.
+            var overlay = gas ? OverlayScreen.GasVentIDs : OverlayScreen.LiquidVentIDs;
+            GeneratedBuildings.RegisterWithOverlay(overlay, spec.Id);
             if (spec.Kind == PressureKind.Pipe)
             {
                 def.ObjectLayer = gas ? ObjectLayer.GasConduit : ObjectLayer.LiquidConduit;
                 def.TileLayer = gas ? ObjectLayer.GasConduitTile : ObjectLayer.LiquidConduitTile;
-                def.ReplacementLayer = ObjectLayer.NumLayers;
+                def.ReplacementLayer = gas ? ObjectLayer.ReplacementGasConduit : ObjectLayer.ReplacementLiquidConduit;
                 def.Upgradeable = false;
             }
             if (spec.Kind == PressureKind.Pump)

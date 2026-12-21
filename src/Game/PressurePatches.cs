@@ -47,12 +47,29 @@ namespace Baiye.PressureFlow
             var mask=manager.GetConnections(cell,physical);
             return physical&&manager is Manager conduit?PressureRegistry.RestoreRequestedMask(conduit,cell,mask):mask;
         }
+        // Native overbuild reads GetConnections(false) back into both tiles. Keep
+        // requested branches there and filter only the graph used for drawing.
+        public static string TileAnimation(IUtilityNetworkMgr manager,int cell,KAnimGraphTileVisualizer tile)
+        {
+            if(!tile.isPhysicalBuilding || !(manager is Manager conduit))
+                return manager.GetVisualizerString(cell);
+            // A replacement blueprint can have a different pressure class from
+            // the running pipe beneath it. Keep every live branch on that pipe.
+            var live=manager.GetConnections(cell,true);
+            return manager.GetVisualizerString(live | conduit.GetDisplayConnections(cell));
+        }
         public static IEnumerable<CodeInstruction> VisualizerStoragePatch(IEnumerable<CodeInstruction> instructions)
         {
             var codes=new List<CodeInstruction>(instructions);var read=Require(typeof(IUtilityNetworkMgr),"GetConnections");
             var matches=codes.Where(c=>Equals(c.operand,read)).ToArray();
             if(matches.Length!=1)throw new InvalidOperationException("Unexpected visualizer connection storage boundary");
-            matches[0].opcode=OpCodes.Call;matches[0].operand=Require(typeof(PressurePatches),nameof(StoredConnections));return codes;
+            matches[0].opcode=OpCodes.Call;matches[0].operand=Require(typeof(PressurePatches),nameof(StoredConnections));
+            var draw=AccessTools.Method(typeof(IUtilityNetworkMgr),"GetVisualizerString",new[]{typeof(int)});
+            int at=codes.FindIndex(c=>Equals(c.operand,draw));
+            if(at<0)throw new InvalidOperationException("Unexpected tile animation boundary");
+            codes[at].opcode=OpCodes.Call;codes[at].operand=Require(typeof(PressurePatches),nameof(TileAnimation));
+            codes.Insert(at,new CodeInstruction(OpCodes.Ldarg_0));
+            return codes;
         }
         static bool Local(CodeInstruction c,OpCode op,int index)=>c.opcode==op && (c.operand is LocalBuilder l?l.LocalIndex:Convert.ToInt32(c.operand))==index;
         public static IEnumerable<CodeInstruction> CapacityPatch(IEnumerable<CodeInstruction> instructions,MethodBase __originalMethod)
@@ -95,7 +112,7 @@ namespace Baiye.PressureFlow
         // O(1) request marker; the scan runs once in FlushBeforeRebuild, so bulk topology changes stay linear.
         static void RebuildMark(Manager __instance)=>PressureRegistry.MarkPending(__instance);
         static void FlushBeforeRebuild()=>PressureRegistry.FlushPending();
-        static void MaskPostfix(Manager __instance,int cell,bool is_physical_building,ref UtilityConnections __result)=>__result=is_physical_building?PressureRegistry.Filter(__instance,cell,__result):PressureRegistry.FilterVisual(__instance,cell,__result);
-        static void DisplayPostfix(Manager __instance,int cell,ref UtilityConnections __result)=>__result=PressureRegistry.FilterVisual(__instance,cell,__result);
+        static void MaskPostfix(Manager __instance,int cell,bool is_physical_building,ref UtilityConnections __result)=>__result=is_physical_building?PressureRegistry.Filter(__instance,cell,__result):PressureRegistry.RestoreRequestedMask(__instance,cell,__result);
+        static void DisplayPostfix(Manager __instance,int cell,ref UtilityConnections __result)=>__result=PressureRegistry.FilterVisual(__instance,cell,PressureRegistry.RestoreRequestedMask(__instance,cell,__result));
     }
 }

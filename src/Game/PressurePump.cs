@@ -47,6 +47,6 @@ namespace Baiye.PressureFlow
         public float GetSliderValue(int index) => Multiplier;
         public void SetSliderValue(float value, int index) { float next = PressureRules.WholeMultiplier(value); if (next != flowMultiplier) { flowMultiplier = next; Apply(); } }
         public string GetSliderTooltipKey(int index) => "STRINGS.BAIYEPRESSURE.FLOW.TOOLTIP";
-        public string GetSliderTooltip(int index) => PressureText.T("目标流量：", "Target flow: ") + TargetRate.ToString("0.##") + " kg/s\n" + PressureText.T("工作功率：", "Working power: ") + TargetWatts.ToString("0") + " W\n" + PressureText.T("按设定流量计费；供给不足不降低工作功率。", "Power follows the setpoint, even with insufficient fluid supply.");
+        public string GetSliderTooltip(int index) => PressureText.T("目标流量：", "Target flow: ") + BaiyeUnits.Rate(TargetRate) + "\n" + PressureText.T("工作功率：", "Working power: ") + BaiyeUnits.Power(TargetWatts) + "\n" + PressureText.T("按设定流量计费；供给不足不降低工作功率。", "Power follows the setpoint, even with insufficient fluid supply.");
     }
 }

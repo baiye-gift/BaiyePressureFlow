@@ -21,7 +21,7 @@ static partial class Program
  // the renderer would read only when production actually requests a RefreshCell.
  static bool HostTileRefresh(int __0,ObjectLayer __1,ObjectLayer __2)
  {
-  Assert(__1==expectedPipeLayer&&__2==ObjectLayer.NumLayers,"wrong tile refresh layer");
+  Assert(__1==expectedPipeLayer&&__2==(expectedPipeLayer==ObjectLayer.GasConduitTile?ObjectLayer.ReplacementGasConduit:ObjectLayer.ReplacementLiquidConduit),"wrong tile refresh layer");
   displayedPipeAnimations[__0]=visualHostManager.GetVisualizerString(__0);
   refreshedPipeCells.TryGetValue(__0,out int count);refreshedPipeCells[__0]=count+1;
   return false;
@@ -46,7 +46,7 @@ static partial class Program
      PressureRegistry.Clear();m=VisualManager(medium,42,43,44);visualHostManager=m;displayedPipeAnimations.Clear();refreshedPipeCells.Clear();
      for(int i=0;i<3;i++)m.SetConnections(saved[i],42+i,true);
      PressureRegistry.RegisterPipe(medium,43);PressureRegistry.RegisterPipe(medium,reverse?44:42);
-     TileVisualizer.RefreshCell(43,expectedPipeLayer,ObjectLayer.NumLayers);
+     TileVisualizer.RefreshCell(43,expectedPipeLayer,medium==ConduitType.Gas?ObjectLayer.ReplacementGasConduit:ObjectLayer.ReplacementLiquidConduit);
      Assert(displayedPipeAnimations[43]==(reverse?"R":"L"),"fixture did not reproduce half arm");
      PressureRegistry.RegisterPipe(medium,reverse?42:44);
      Assert(m.GetVisualizerString(43)=="LR","real graph did not restore both arms");
