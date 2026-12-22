@@ -52,3 +52,9 @@
 
 
 运行时无需 Python、Kanimal 或开发 SDK。附带 PLib 4.25.0.0，代码许可见 PLib-LICENSE.txt；本项目未使用 PLib 上游图片。
+
+## 许可
+
+白楪（baiye-gift）的原创内容采用 [MIT + NO CLAUDE License（MITNC-1.0）](LICENSE) 源码可用许可。再分发和衍生作品须保留第 2 条对 Anthropic 等主体的授权限制。游戏资源及第三方内容沿用各自的许可条款。
+
+随附的 PLib 由 Peter Han 编写，沿用其 [MIT 许可](lib/PLib-LICENSE.txt)。
